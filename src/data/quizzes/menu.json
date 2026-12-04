@@ -18,6 +18,15 @@
     "path": "/java/java-thread.json"
   },
   {
+    "id": "java/java-jvm",
+    "category": "java",
+    "categoryLabel": "Java",
+    "slug": "java-jvm",
+    "title": "Java虚拟机",
+    "description": "JVM 内存模型与垃圾回收",
+    "path": "/java/java-jvm.json"
+  },
+  {
     "id": "rabbitmq/exchange",
     "category": "rabbitmq",
     "categoryLabel": "RabbitMQ",

@@ -1,0 +1,797 @@
+{
+  "id": "java/java-jvm",
+  "title": "JVM 内存模型与垃圾回收",
+  "category": "java",
+  "questions": [
+    {
+      "id": 1,
+      "type": "single",
+      "question": "在 JVM 运行时数据区中，下列哪个区域是线程私有的？",
+      "options": ["堆（Heap）", "方法区（Metaspace）", "程序计数器（Program Counter Register）", "直接内存（Direct Memory）"],
+      "answer": [2],
+      "explanation": "程序计数器、Java 虚拟机栈、本地方法栈属于线程私有区域；堆和方法区（元空间）属于线程共享区域。"
+    },
+    {
+      "id": 2,
+      "type": "single",
+      "question": "程序计数器在 JVM 中唯一不会出现哪种情况的区域？",
+      "options": ["栈帧溢出", "OutOfMemoryError（内存溢出）", "指令跳转", "线程切换保存行号"],
+      "answer": [1],
+      "explanation": "Java 虚拟机规范中，程序计数器是唯一一个在任何虚拟机规范中都没有规定 OutOfMemoryError 情况的区域，空间极小且随线程生命周期创建与销毁。"
+    },
+    {
+      "id": 3,
+      "type": "single",
+      "question": "方法递归调用层次过深导致栈帧过多，最可能抛出什么错误？",
+      "options": ["OutOfMemoryError: Java heap space", "StackOverflowError", "OutOfMemoryError: Metaspace", "NoClassDefFoundError"],
+      "answer": [1],
+      "explanation": "当线程请求的栈深度大于虚拟机所允许的最大深度时，会抛出 StackOverflowError；若虚拟机栈可动态扩展且扩展时无法申请到足够内存，则会抛出 OutOfMemoryError。"
+    },
+    {
+      "id": 4,
+      "type": "single",
+      "question": "Java 虚拟机栈的栈帧中，不包含下列哪一项？",
+      "options": ["局部变量表", "操作数栈", "动态连接", "常量池引用（运行时常量池本体）"],
+      "answer": [3],
+      "explanation": "每个方法调用对应一个栈帧，包含局部变量表、操作数栈、动态连接（指向运行时常量池的方法引用）和方法返回地址等；运行时常量池位于方法区/元空间。"
+    },
+    {
+      "id": 5,
+      "type": "single",
+      "question": "关于 Java 堆（Heap），下列说法正确的是？",
+      "options": ["堆是线程私有的，用于存放局部变量", "堆是虚拟机管理内存中最大的一块，几乎所有对象实例和数组都在堆上分配", "JDK 8 中字符串常量池位于永久代", "堆内存大小不可通过 JVM 参数调整"],
+      "answer": [1],
+      "explanation": "堆是线程共享的，绝大多数对象实例和数组分配在堆上；字符串常量池自 JDK 7 起已移至堆中；可通过 -Xms 和 -Xmx 调整堆大小。"
+    },
+    {
+      "id": 6,
+      "type": "single",
+      "question": "JDK 8 中，永久代（PermGen）被什么取代？",
+      "options": ["堆新生代", "元空间（Metaspace）", "本地方法栈", "程序计数器"],
+      "answer": [1],
+      "explanation": "JDK 8 移除了永久代，改用元空间（Metaspace），元空间直接使用本地内存（Native Memory）存放类元数据。"
+    },
+    {
+      "id": 7,
+      "type": "single",
+      "question": "字符串常量池在 JDK 7 及之后版本中位于？",
+      "options": ["永久代", "Java 堆中", "程序计数器", "虚拟机栈"],
+      "answer": [1],
+      "explanation": "JDK 7 将字符串常量池和静态变量从永久代迁移到了 Java 堆中，减少永久代内存溢出风险。"
+    },
+    {
+      "id": 8,
+      "type": "single",
+      "question": "使用 ByteBuffer.allocateDirect() 分配的内存位于？",
+      "options": ["新生代 Eden 区", "直接内存（堆外本地内存）", "程序计数器", "局部变量表"],
+      "answer": [1],
+      "explanation": "DirectByteBuffer 分配的是堆外本地内存，可减少用户态与内核态之间的数据拷贝，但分配与回收成本较高，耗尽时可能抛出 OutOfMemoryError。"
+    },
+    {
+      "id": 9,
+      "type": "single",
+      "question": "在主流 HotSpot 虚拟机中，新建的普通对象通常优先分配在？",
+      "options": ["老年代（Old Gen）", "新生代 Eden 区", "元空间（Metaspace）", "直接内存"],
+      "answer": [1],
+      "explanation": "大多数情况下，对象在新生代 Eden 区中分配；若开启了 TLAB（Thread Local Allocation Buffer），则优先在线程私有的 TLAB 中分配。"
+    },
+    {
+      "id": 10,
+      "type": "single",
+      "question": "TLAB（Thread Local Allocation Buffer）的主要作用是？",
+      "options": ["避免新生代对象分配时的多线程竞争，提升分配吞吐量", "替代老年代进行垃圾回收", "存储静态方法字节码", "持久化序列化对象"],
+      "answer": [0],
+      "explanation": "TLAB 是 Eden 区中为每个线程划分的一小块私有分配缓冲区，线程在自身 TLAB 中分配对象无需每次都加锁或 CAS 竞争，加快分配速度。"
+    },
+    {
+      "id": 11,
+      "type": "single",
+      "question": "标量替换（Scalar Replacement）与逃逸分析的关系是？",
+      "options": ["标量替换与逃逸分析无关", "当逃逸分析证明对象不会逃逸出方法或线程时，JIT 可能将其拆分为标量在栈或寄存器分配，避免堆分配", "标量替换会将所有基本类型转为对象", "标量替换仅在解释执行阶段生效"],
+      "answer": [1],
+      "explanation": "逃逸分析判断对象是否逃逸；若对象未逃逸，即时编译器（JIT）可通过标量替换消除堆内存分配，减轻 GC 压力。"
+    },
+    {
+      "id": 12,
+      "type": "single",
+      "question": "对象头（Object Header）在 HotSpot 中通常包含哪两部分？",
+      "options": ["Mark Word 和类型指针（Klass Word）", "类加载器和常量池", "局部变量表和操作数栈", "GC Roots 和引用队列"],
+      "answer": [0],
+      "explanation": "普通 Java 对象头主要包括用于存储哈希码、GC 分代年龄、锁状态标志的 Mark Word，以及指向类元数据的类型指针（数组对象还包含数组长度）。"
+    },
+    {
+      "id": 13,
+      "type": "single",
+      "question": "判断对象是否存活，现代 JVM 主流采用的是？",
+      "options": ["引用计数法", "可达性分析算法（Reachability Analysis）", "时间轮算法", "LRU 算法"],
+      "answer": [1],
+      "explanation": "可达性分析从一系列 GC Roots 出发向下搜索引用链，不可达的对象被判定为可回收；引用计数法无法优雅解决循环引用问题。"
+    },
+    {
+      "id": 14,
+      "type": "single",
+      "question": "下列哪一项通常不属于 GC Roots？",
+      "options": ["虚拟机栈（栈帧中的本地变量表）中引用的对象", "方法区中类静态属性引用的对象", "本地方法栈中 JNI 引用的对象", "堆中两个互相引用但与外部无任何引用的对象"],
+      "answer": [3],
+      "explanation": "堆中孤立且互相引用的对象若无法从任何 GC Roots 到达，在可达性分析中依然属于不可达对象，会被回收。"
+    },
+    {
+      "id": 15,
+      "type": "single",
+      "question": "Java 四种引用中，在系统将要发生内存溢出前，若回收这些对象仍无法满足内存，才会进行第二次回收的是？",
+      "options": ["强引用（Strong Reference）", "软引用（Soft Reference）", "弱引用（Weak Reference）", "虚引用（Phantom Reference）"],
+      "answer": [1],
+      "explanation": "软引用适合缓存场景：内存充足时保留，内存紧张（即将 OOM 前）会被回收；弱引用在下次 GC 时无论内存是否充足都会被回收。"
+    },
+    {
+      "id": 16,
+      "type": "single",
+      "question": "虚引用（PhantomReference）的主要作用是？",
+      "options": ["实现内存敏感的高速缓存", "防止对象被垃圾回收", "在对象被系统回收时收到一个系统通知，跟踪垃圾回收过程", "替代强引用访问对象字段"],
+      "answer": [2],
+      "explanation": "通过 get() 无法直接获取虚引用指向的对象，必须配合 ReferenceQueue 使用，用于在对象进入回收流程时接收通知。"
+    },
+    {
+      "id": 17,
+      "type": "single",
+      "question": "标记-复制算法（Mark-Copy）最适合用于哪个区域？",
+      "options": ["老年代（存活率高）", "新生代（朝生夕死，存活对象少）", "元空间", "直接内存"],
+      "answer": [1],
+      "explanation": "新生代中绝大多数对象生命周期很短，每次回收只需复制少量存活对象到 Survivor 区，效率较高；若存活率高则复制开销大。"
+    },
+    {
+      "id": 18,
+      "type": "single",
+      "question": "经典分代新生代通常划分为？",
+      "options": ["1 个 Eden 区和 1 个 Survivor 区", "1 个 Eden 区和 2 个 Survivor 区（From / To）", "2 个 Eden 区和 1 个 Survivor 区", "仅包含 Old 区"],
+      "answer": [1],
+      "explanation": "新生代通常分为 Eden 区和两个大小相等的 Survivor 区（如 S0/S1 或 From/To），默认比例常为 8:1:1（受参数与自适应策略影响）。"
+    },
+    {
+      "id": 19,
+      "type": "single",
+      "question": "标记-清除算法（Mark-Sweep）的主要缺点是？",
+      "options": ["需要双倍内存空间", "会产生大量不连续的内存碎片，导致大对象分配时可能提前触发 GC", "无法回收循环引用对象", "必须停止所有用户线程且无法整理"],
+      "answer": [1],
+      "explanation": "标记-清除直接回收未标记对象，不移动存活对象，因此会留下内存碎片，后续分配大对象时可能因找不到连续空间而触发额外 GC。"
+    },
+    {
+      "id": 20,
+      "type": "single",
+      "question": "标记-整理算法（Mark-Compact）在标记阶段之后会？",
+      "options": ["直接释放内存不做移动", "将所有存活的对象向内存空间一端移动，然后清理掉边界以外的内存", "把存活对象复制到另一块等大区域", "清空整个堆"],
+      "answer": [1],
+      "explanation": "标记-整理通过移动存活对象消除内存碎片，适合老年代等对象存活率较高的区域，但移动对象有一定停顿开销。"
+    },
+    {
+      "id": 21,
+      "type": "single",
+      "question": "Minor GC（Young GC）通常发生在？",
+      "options": ["老年代空间不足时", "新生代空间不足（如 Eden 区满）时", "元空间满时", "调用 System.gc() 时"],
+      "answer": [1],
+      "explanation": "Minor GC 针对新生代进行垃圾回收，触发频率较高，通常停顿时间相对较短。"
+    },
+    {
+      "id": 22,
+      "type": "single",
+      "question": "对象年龄达到阈值（默认最大通常为 15）后，会发生什么？",
+      "options": ["直接被 GC 回收", "晋升（Promote）进入老年代", "移动到元空间", "重置年龄为 0 并留在 Eden 区"],
+      "answer": [1],
+      "explanation": "对象在 Survivor 区每熬过一次 Minor GC 年龄加 1，达到设定阈值（如 -XX:MaxTenuringThreshold，Mark Word 年龄位宽限制最大为 15）后晋升到老年代。"
+    },
+    {
+      "id": 23,
+      "type": "single",
+      "question": "下列关于 Full GC 的说法，正确的是？",
+      "options": ["Full GC 每次执行都非常快，没有任何停顿", "Full GC 通常范围更大（涉及老年代、新生代及元空间等），停顿时间往往比 Minor GC 长，应尽量避免频繁发生", "Full GC 只清理 Eden 区", "Full GC 不会触发 Stop-The-World"],
+      "answer": [1],
+      "explanation": "Full GC 清理范围广、扫描与整理开销大，容易引起较长的 Stop-The-World 停顿，生产调优中常重点关注 Full GC 频率与原因。"
+    },
+    {
+      "id": 24,
+      "type": "single",
+      "question": "Stop-The-World（STW）指的是？",
+      "options": ["JVM 进程直接退出", "在垃圾回收特定阶段，暂停所有应用线程的执行以保证对象图快照一致性", "禁止新创建任何线程", "关闭网络连接"],
+      "answer": [1],
+      "explanation": "若应用线程在 GC 期间持续修改对象引用关系，可能导致漏标或错标；因此关键阶段需要暂停用户线程（STW）。"
+    },
+    {
+      "id": 25,
+      "type": "single",
+      "question": "Serial 收集器与 Serial Old 收集器的主要特点是？",
+      "options": ["多线程并发收集器，适合超大堆服务端", "单线程工作的收集器，收集时必须暂停其他所有工作线程，简单高效、内存占用低", "基于 Region 分区且支持可预测停顿目标", "亚毫秒级低延迟并发收集器"],
+      "answer": [1],
+      "explanation": "Serial / Serial Old 是单线程收集器，在客户端模式或单核/小内存环境下表现简洁稳定。"
+    },
+    {
+      "id": 26,
+      "type": "single",
+      "question": "Parallel Scavenge 收集器最关注的目标是？",
+      "options": ["尽可能缩短单次 GC 停顿时间", "高吞吐量（Throughput = 运行用户代码时间 / (运行用户代码时间 + 垃圾收集时间)）", "极低的内存占用", "零停顿回收"],
+      "answer": [1],
+      "explanation": "Parallel Scavenge（及 Parallel Old）被称为吞吐量优先收集器，适合后台计算、批处理等注重整体吞吐量的场景。"
+    },
+    {
+      "id": 27,
+      "type": "single",
+      "question": "CMS（Concurrent Mark Sweep）收集器是一种以什么为获取最短回收停顿时间为目标的收集器？",
+      "options": ["并发标记清除（老年代）", "分代复制（新生代）", "全堆 Region 整理", "单线程标记整理"],
+      "answer": [0],
+      "explanation": "CMS 主要针对老年代，采用“标记-清除”算法，初始标记和重新标记需要 STW，并发标记和并发清除可与用户线程并发执行。"
+    },
+    {
+      "id": 28,
+      "type": "single",
+      "question": "CMS 收集器在运行过程中可能遇到的典型问题不包括？",
+      "options": ["并发失败（Concurrent Mode Failure）导致退化为 Serial Old 引起较长停顿", "内存碎片化", "浮动垃圾无法在当次并发清除中回收", "分区 Region 大小固定为 1MB 且不支持大对象"],
+      "answer": [3],
+      "explanation": "CMS 并非基于 Region 分区；其典型痛点在于内存碎片、浮动垃圾以及并发清理期间老年代空间不足触发的 Concurrent Mode Failure。"
+    },
+    {
+      "id": 29,
+      "type": "single",
+      "question": "G1（Garbage First）收集器将 Java 堆划分为？",
+      "options": ["固定的 Eden、Survivor 和 Old 三块连续大区域", "多个大小相等（可配置为 1MB~32MB 的 2 的幂次方）的独立区域（Region）", "仅单个连续大块内存", "永久代与堆两部分"],
+      "answer": [1],
+      "explanation": "G1 采用 Region 化内存布局，Region 角色可动态充当 Eden、Survivor 或 Old，并维护回收价值列表优先回收垃圾最多的区域。"
+    },
+    {
+      "id": 30,
+      "type": "single",
+      "question": "G1 收集器可以通过哪个参数设置期望的最大 GC 停顿时间目标？",
+      "options": ["-XX:MaxGCPauseMillis", "-XX:NewRatio", "-XX:SurvivorRatio", "-XX:MetaspaceSize"],
+      "answer": [0],
+      "explanation": "-XX:MaxGCPauseMillis 用于设定 G1 期望的停顿时间（毫秒），但该值为软目标，设得过小可能导致回收不及时或吞吐量下降。"
+    },
+    {
+      "id": 31,
+      "type": "single",
+      "question": "G1 中的 Humongous 对象（巨型对象）指的是？",
+      "options": ["大小超过单个 Region 容量一半（或整个 Region）的大对象", "所有字符串对象", "类元数据对象", "线程栈帧对象"],
+      "answer": [0],
+      "explanation": "在 G1 中，大小达到或超过单个 Region 一半的对象会被视为 Humongous 对象，存放在连续的 Humongous Region 中，分配与回收需特别留意避免碎片与频繁 GC。"
+    },
+    {
+      "id": 32,
+      "type": "single",
+      "question": "在三色标记算法中，对象刚被访问到、但其引用的子对象尚未全部扫描完时，该对象处于什么颜色？",
+      "options": ["白色", "灰色", "黑色", "紫色"],
+      "answer": [1],
+      "explanation": "白色表示尚未访问（回收阶段视为可回收）；灰色表示自身已访问，但至少有一个引用字段尚未扫描；黑色表示自身已访问且所有引用字段均已扫描完毕。"
+    },
+    {
+      "id": 33,
+      "type": "single",
+      "question": "并发标记过程中，若不采取特殊机制，对象“漏标”需要同时满足哪两个条件？",
+      "options": ["黑色对象新增指向白色对象的引用，且原有灰色对象删除了对该白色对象的引用", "白色对象被分配在 Eden 区", "GC 线程数大于 CPU 核心数", "堆内存大于 4GB"],
+      "answer": [0],
+      "explanation": "破坏“黑色指向白色”或“灰色丢失对白色的引用链”任一条件即可防止漏标；常见解决思路包括增量更新（Incremental Update，如 CMS）和原始快照（SATB，如 G1）。"
+    },
+    {
+      "id": 34,
+      "type": "single",
+      "question": "SATB（Snapshot At The Beginning）通常用于哪种收集器以解决并发标记漏标问题？",
+      "options": ["G1", "Serial", "Parallel Scavenge", "以上都不是"],
+      "answer": [0],
+      "explanation": "G1 采用 SATB 机制，在并发标记开始时记录对象图快照，当引用关系发生变化时将原本指向白色对象的引用记录下来，保证快照内可达对象不被误回收。"
+    },
+    {
+      "id": 35,
+      "type": "single",
+      "question": "ZGC（及 Shenandoah）这类现代低延迟收集器的核心设计目标之一是？",
+      "options": ["将 GC 停顿时间控制在极低水平（通常在几毫秒甚至亚毫秒级），且停顿时间基本不随堆大小线性增长", "仅支持 512MB 以下的小堆", "完全依赖 Stop-The-World 标记整理", "禁止并发执行"],
+      "answer": [0],
+      "explanation": "ZGC 通过染色指针（Colored Pointers）和读屏障（Load Barrier）等技术实现并发标记、并发转移，即便在超大堆下也能保持极低停顿。"
+    },
+    {
+      "id": 36,
+      "type": "single",
+      "question": "JVM 类加载过程的正确顺序是？",
+      "options": ["加载 -> 连接（验证、准备、解析） -> 初始化", "初始化 -> 加载 -> 连接", "验证 -> 加载 -> 准备 -> 初始化", "加载 -> 初始化 -> 连接"],
+      "answer": [0],
+      "explanation": "类加载生命周期包括加载（Loading）、连接（Linking：验证、准备、解析）和初始化（Initialization），之后经过使用和卸载。"
+    },
+    {
+      "id": 37,
+      "type": "single",
+      "question": "类加载的“准备”阶段主要完成什么工作？",
+      "options": ["执行类的 <clinit>() 方法和静态代码块", "为类变量（static 变量）分配内存并设置零值（如 0、false、null）", "检查字节码文件格式合法性", "将符号引用替换为直接引用"],
+      "answer": [1],
+      "explanation": "准备阶段为 static 变量分配内存并赋默认值（零值）；static final 编译期常量通常在编译期就确定 ConstantValue；显式赋值和静态代码块在“初始化”阶段执行。"
+    },
+    {
+      "id": 38,
+      "type": "single",
+      "question": "双亲委派模型（Parent Delegation Model）的工作过程是？",
+      "options": ["类加载器收到请求后先自己加载，失败再委派给父类加载器", "类加载器收到请求后先委派给父加载器尝试加载，父加载器无法完成时再由自己加载", "随机选择一个类加载器加载", "只由应用程序类加载器加载所有类"],
+      "answer": [1],
+      "explanation": "双亲委派模型先向上委派给父加载器，层层向上直到启动类加载器，无法加载时再逐级向下尝试自己加载。"
+    },
+    {
+      "id": 39,
+      "type": "single",
+      "question": "双亲委派模型的主要优势不包括？",
+      "options": ["保证核心类库（如 java.lang.String）的统一性与安全性，防止被恶意替换或重复加载", "避免类重复加载", "完全禁止任何框架或容器打破双亲委派", "简化类加载层级管理"],
+      "answer": [2],
+      "explanation": "双亲委派并非强制不可打破的铁律，例如 SPI（ServiceLoader 配合线程上下文类加载器）、OSGi、Tomcat 等场景都会按需调整或打破双亲委派。"
+    },
+    {
+      "id": 40,
+      "type": "single",
+      "question": "线程上下文类加载器（ContextClassLoader）常用于解决什么问题？",
+      "options": ["核心接口由启动类加载器加载，但具体实现类在应用 classpath 下（如 JDBC、SPI）", "替代字节码验证器", "分配堆内存", "清理线程池"],
+      "answer": [0],
+      "explanation": "如 java.sql.DriverManager 位于 rt.jar/核心模块，但具体数据库驱动实现位于业务依赖中，可通过线程上下文类加载器委托应用类加载器加载实现类。"
+    },
+    {
+      "id": 41,
+      "type": "single",
+      "question": "判断两个类在 JVM 中是否“相等”（即 equals / instanceof / isAssignableFrom 等类型同一性），需要满足？",
+      "options": ["只要类名相同即可", "必须由同一个类加载器加载的同一个 Class 文件（全限定类名相同且类加载器相同）", "只要包名相同即可", "只要父类相同即可"],
+      "answer": [1],
+      "explanation": "在 JVM 中，即使来源于同一个 Class 文件，若由两个不同的类加载器实例加载，它们在运行时也是两个不同的 Class 对象。"
+    },
+    {
+      "id": 42,
+      "type": "single",
+      "question": "下列哪种操作不会触发类的“初始化”阶段？",
+      "options": ["new 实例化对象或访问/设置非 final 的静态字段", "通过子类引用父类的静态字段（仅触发父类初始化）", "调用类的静态方法", "反射调用 Class.forName(name, true, loader)"],
+      "answer": [1],
+      "explanation": "通过子类引用父类定义的静态字段，只会触发真正定义该字段的父类的初始化，不会直接触发子类的初始化。"
+    },
+    {
+      "id": 43,
+      "type": "single",
+      "question": "JIT（Just-In-Time）即时编译器的主要作用是？",
+      "options": ["将 Java 源码编译成 Class 文件", "在运行时将频繁执行的热点代码（热点方法、热点循环）编译为本地机器码，提升执行性能", "替代垃圾回收器", "管理网络 Socket 连接"],
+      "answer": [1],
+      "explanation": "JVM 采用解释执行与即时编译结合的方式，JIT 对热点代码进行编译优化（如方法内联、逃逸分析、锁消除）后直接执行机器码，显著提高运行效率。"
+    },
+    {
+      "id": 44,
+      "type": "single",
+      "question": "JIT 优化中的“方法内联（Method Inlining）”主要好处是？",
+      "options": ["消除方法调用栈帧开销，并为后续进一步优化（如逃逸分析、死代码消除）创造条件", "增加类文件体积", "禁用垃圾回收", "将所有方法变为 synchronized"],
+      "answer": [0],
+      "explanation": "方法内联将被调用方法的代码直接嵌入调用方，减少调用开销并扩大编译器可见的代码上下文，利于做更深度的优化。"
+    },
+    {
+      "id": 45,
+      "type": "single",
+      "question": "JVM 诊断排查中，用于查看当前运行的 Java 进程 ID 的命令是？",
+      "options": ["jps", "javac", "jar", "javadoc"],
+      "answer": [0],
+      "explanation": "jps（JVM Process Status Tool）用于列出目标系统中运行的 Java 进程及其主类/JAR 信息与 PID。"
+    },
+    {
+      "id": 46,
+      "type": "single",
+      "question": "排查线程死锁或 CPU 飙高线程栈时，最常用的命令是？",
+      "options": ["jstack <pid>", "jmap", "javap", "jdb"],
+      "answer": [0],
+      "explanation": "jstack 用于生成指定 Java 进程的线程快照（Thread Dump），可查看各线程状态、持锁/等锁信息及死锁检测结果。"
+    },
+    {
+      "id": 47,
+      "type": "single",
+      "question": "用于查看堆内存分布、生成堆转储快照（Heap Dump，如 .hprof）的常用工具是？",
+      "options": ["jmap", "jconsole", "javap", "keytool"],
+      "answer": [0],
+      "explanation": "jmap 可打印堆配置/回收摘要或导出堆转储文件（如 jmap -dump:live,format=b,file=heap.hprof <pid>），随后可用 MAT、VisualVM、JProfiler 等分析。"
+    },
+    {
+      "id": 48,
+      "type": "single",
+      "question": "排查内存泄漏时，在堆转储分析工具中重点关注？",
+      "options": ["支配树（Dominator Tree）中 Retained Heap 较大的对象及 GC Roots 引用链", "仅看类名字母排序", "关闭 GC 日志", "删除所有静态变量"],
+      "answer": [0],
+      "explanation": "Retained Heap 表示若某对象被回收，总共可释放的内存大小；结合 GC Roots 路径可定位是谁阻止了这些对象被回收。"
+    },
+    {
+      "id": 49,
+      "type": "single",
+      "question": "下列哪种情况最容易导致 Java 应用发生内存泄漏？",
+      "options": ["静态集合（如 static List/Map）持续添加对象且未清理", "方法内局部基本变量超出作用域", "短生命周期对象在 Eden 区被回收", "及时调用 close() 释放的资源"],
+      "answer": [0],
+      "explanation": "静态集合生命周期通常与类/应用一致，若只往里放不清理，会导致不再使用的对象一直可达，引发内存泄漏甚至 OOM。"
+    },
+    {
+      "id": 50,
+      "type": "single",
+      "question": "内存泄漏（Memory Leak）与内存溢出（OutOfMemoryError）的关系是？",
+      "options": ["两者完全等同", "内存泄漏指无用对象无法被回收导致可用内存逐步减少，长期累积可能诱发内存溢出；内存溢出也可能由堆/元空间配置过小或瞬时大对象分配引起", "内存溢出一定不会由内存泄漏引起", "内存泄漏只发生在 C/C++ 中"],
+      "answer": [1],
+      "explanation": "内存泄漏是“该放没放”，内存溢出是“内存不够分”；持续的内存泄漏往往是导致生产 OOM 的常见原因之一。"
+    },
+    {
+      "id": 51,
+      "type": "single",
+      "question": "当应用抛出 java.lang.OutOfMemoryError: Java heap space 时，通常表示？",
+      "options": ["Java 堆内存不足，无法为新对象分配空间", "元空间类元数据溢出", "线程无法创建新的本地线程", "栈深度超过限制"],
+      "answer": [0],
+      "explanation": "Java heap space 说明堆空间已耗尽（可能是存在内存泄漏、大对象/大集合加载过多，或 -Xmx 设置偏小）。"
+    },
+    {
+      "id": 52,
+      "type": "single",
+      "question": "当应用抛出 java.lang.OutOfMemoryError: Metaspace 时，通常与什么有关？",
+      "options": ["元空间内存耗尽（如动态生成大量类、CGLIB/反射/热部署或类加载器泄漏）", "数组下标越界", "除数为零", "空指针解引用"],
+      "answer": [0],
+      "explanation": "元空间存放类元数据等信息，若大量动态生成类且类加载器无法回收，或 -XX:MaxMetaspaceSize 限制过小，可能触发该错误。"
+    },
+    {
+      "id": 53,
+      "type": "single",
+      "question": "当抛出 unable to create new native thread 时，可能的原因是？",
+      "options": ["系统可用内存不足或操作系统/用户线程数限制（如 ulimit -u）达到上限，无法创建更多操作系统线程", "字符串常量池已满", "字节码校验失败", "数组长度超过了 int 最大值"],
+      "answer": [0],
+      "explanation": "每个 Java 线程通常会对应一个操作系统线程并占用一定栈内存，线程过多或系统进程/线程数受限时会出现无法创建新本地线程。"
+    },
+    {
+      "id": 54,
+      "type": "single",
+      "question": "JVM 参数 -Xms 和 -Xmx 分别用于设置？",
+      "options": ["初始堆内存大小和最大堆内存大小", "最小线程数和最大线程数", "新生代大小和老年代大小", "元空间初始大小和最大值"],
+      "answer": [0],
+      "explanation": "-Xms 设置 JVM 启动时初始堆大小，-Xmx 设置最大堆大小；生产环境常将两者设为相同值以减少运行期扩缩容带来的波动。"
+    },
+    {
+      "id": 55,
+      "type": "single",
+      "question": "JVM 参数 -Xmn 主要用于设置？",
+      "options": ["新生代（Young Generation）的大小", "元空间大小", "单个线程栈大小", "直接内存大小"],
+      "answer": [0],
+      "explanation": "-Xmn 可直接指定新生代大小，进而影响 Eden 与 Survivor 空间及新生代/老年代比例。"
+    },
+    {
+      "id": 56,
+      "type": "single",
+      "question": "JVM 参数 -Xss 用于设置？",
+      "options": ["每个线程的虚拟机栈（调用栈）内存大小", "堆内存最大值", "GC 停顿毫秒数", "并行 GC 线程数"],
+      "answer": [0],
+      "explanation": "-Xss 控制单个线程栈大小；设得过小易触发 StackOverflowError，设得过大在高并发线程数多时会消耗更多总内存。"
+    },
+    {
+      "id": 57,
+      "type": "single",
+      "question": "在代码中调用 System.gc() 时，下列说法正确的是？",
+      "options": ["会立即强制触发一次完整的 Full GC 且必定成功", "只是向 JVM 发送一个垃圾回收建议，是否执行及何时执行由 JVM 实现与参数决定", "会直接杀死当前进程", "会清空所有静态变量"],
+      "answer": [1],
+      "explanation": "System.gc() 只是建议 JVM 进行垃圾回收，并不保证立即执行；可通过 -XX:+DisableExplicitGC 禁用显式 System.gc()。"
+    },
+    {
+      "id": 58,
+      "type": "single",
+      "question": "关于对象的 finalize() 方法，现代 Java 开发中的正确做法是？",
+      "options": ["广泛重写 finalize() 来关闭文件流和数据库连接", "避免使用 finalize()（自 JDK 9 起已标记为废弃），改用 try-with-resources 或显式 close() / Cleaner 等更可控机制", "把所有清理逻辑都放进 finalize()", "依靠 finalize() 保证对象永不被回收"],
+      "answer": [1],
+      "explanation": "finalize() 执行时机不确定、可能影响对象回收效率甚至导致复活或死锁，现代 Java 已不推荐使用。"
+    },
+    {
+      "id": 59,
+      "type": "single",
+      "question": "关于“大对象直接进入老年代”的常见考量是？",
+      "options": ["避免在新生代复制移动体积庞大的对象带来较高的内存拷贝开销", "老年代没有垃圾回收", "大对象无法放在 Eden 区", "减少字节码指令数量"],
+      "answer": [0],
+      "explanation": "若大对象在新生代反复复制移动，开销较大；部分收集器/配置下大对象会直接分配在老年代（如 G1 中达到阈值则作为 Humongous 对象处理）。"
+    },
+    {
+      "id": 60,
+      "type": "single",
+      "question": "关于动态年龄判定规则，当 Survivor 区中相同年龄所有对象大小的总和大于该 Survivor 空间的一半时，会发生什么？",
+      "options": ["所有 Survivor 对象立即被回收", "年龄大于或等于该年龄的对象就可以直接进入老年代，无需等到 MaxTenuringThreshold", "JVM 抛出 OutOfMemoryError", "所有对象回到 Eden 区"],
+      "answer": [1],
+      "explanation": "动态年龄判定允许在达到最大年龄阈值前，将达到一定年龄的对象提前晋升到老年代，避免 Survivor 空间过早被填满。"
+    },
+    {
+      "id": 61,
+      "type": "single",
+      "question": "跨代引用（例如老年代对象引用新生代对象）在 Minor GC 时是如何高效处理的？",
+      "options": ["每次 Minor GC 都全量扫描整个老年代", "借助记忆集（Remembered Set）与卡表（Card Table），只扫描包含跨代引用的老年代脏卡区域", "禁止老年代对象引用新生代对象", "每次都触发 Full GC"],
+      "answer": [1],
+      "explanation": "为避免 Minor GC 扫描整个老年代，JVM 使用卡表将老年代划分为多个卡页，结合写屏障更新脏卡，扫描时只需关注存在跨代引用的区域。"
+    },
+    {
+      "id": 62,
+      "type": "single",
+      "question": "写屏障（Write Barrier，注意不是硬件内存屏障）在 GC 中的常见作用是？",
+      "options": ["在引用字段赋值前后插入额外逻辑，用于维护卡表、记忆集或并发标记所需的引用记录", "加快算术运算速度", "加密对象序列化数据", "管理线程池队列"],
+      "answer": [0],
+      "explanation": "GC 中的写屏障可视为引用赋值的“切面钩子”，用于在修改引用时同步维护卡表状态或 SATB/增量更新信息。"
+    },
+    {
+      "id": 63,
+      "type": "single",
+      "question": "安全点（Safepoint）是指线程执行过程中可以暂停下来进行 GC 等操作的特定位置，通常选在？",
+      "options": ["任意一条字节码指令之间", "方法调用、循环跳转、异常跳转等具有“长时间执行可能”特征的指令处", "仅在程序启动第一行", "仅在线程结束时"],
+      "answer": [1],
+      "explanation": "若在每条指令后都设安全点开销太大，一般选在方法返回、循环回边、异常抛出等位置，使线程能较快到达安全点响应 GC 暂停。"
+    },
+    {
+      "id": 64,
+      "type": "single",
+      "question": "安全区域（Safe Region）主要用于解决什么场景下的线程暂停问题？",
+      "options": ["线程正在高速执行循环计算时", "线程处于 Sleep 或 Blocked 等非运行状态，无法主动走到安全点响应 GC 请求时", "类加载验证阶段", "编译期语法检查阶段"],
+      "answer": [1],
+      "explanation": "处于阻塞/休眠状态的线程没有分配 CPU 时间片，无法主动到达安全点；进入安全区域前标识状态，GC 时无需等它醒来，离开安全区域时若 GC 未完成则等待。"
+    },
+    {
+      "id": 65,
+      "type": "single",
+      "question": "在 JVM 调优时，以下哪项做法通常更科学？",
+      "options": ["盲目调大 -Xmx 而不看监控与 Dump 分析", "先通过监控指标与日志定位瓶颈（如 GC 次数/耗时、线程栈、堆内存），再结合业务特征验证调整", "把所有参数改成网上随意搜来的数值", "彻底关闭 GC 日志"],
+      "answer": [1],
+      "explanation": "性能调优应遵循“监控发现 -> 证据分析（GC 日志、Heap Dump、Thread Dump） -> 针对性调整 -> 压测验证”的闭环，避免盲调。"
+    },
+    {
+      "id": 66,
+      "type": "single",
+      "question": "Java 字节码文件（.class）的魔数（Magic Number）前四个字节十六进制表示为？",
+      "options": ["CAFEBABE", "DEADBEEF", "89504E47", "504B0304"],
+      "answer": [0],
+      "explanation": "Class 文件开头的 4 个字节固定为 0xCAFEBABE，用于标识这是一个 Java Class 文件。"
+    },
+    {
+      "id": 67,
+      "type": "single",
+      "question": "Class 文件结构中，紧跟在魔数（4 字节）之后的是？",
+      "options": ["常量池计数器", "次版本号（minor_version）和主版本号（major_version）", "访问标志", "接口索引集合"],
+      "answer": [1],
+      "explanation": "Class 文件第 5~6 字节为次版本号，第 7~8 字节为主版本号（如 JDK 8 对应主版本号 52 / 0x34）。"
+    },
+    {
+      "id": 68,
+      "type": "single",
+      "question": "常量池（Constant Pool）主要存放？",
+      "options": ["方法内的所有局部变量值", "字面量（如文本字符串、final 常量值）和符号引用（如类和接口全限定名、字段名称和描述符、方法名称和描述符）", "操作系统进程表", "网卡 MAC 地址"],
+      "answer": [1],
+      "explanation": "Class 文件常量池用于存放编译期生成的各种字面量和符号引用，类加载解析阶段会将部分符号引用转为直接引用。"
+    },
+    {
+      "id": 69,
+      "type": "single",
+      "question": "下列关于锁消除（Lock Elimination）与锁粗化（Lock Coarsening）的说法，正确的是？",
+      "options": ["锁消除是指 JIT 经逃逸分析确认某锁对象不可能被其他线程访问，从而去掉同步锁开销；锁粗化是将相邻的多次频繁加锁解锁合并为更大范围的一次锁操作", "两者都会增加锁竞争", "锁消除只针对 ReentrantLock", "锁粗化会拆分大锁为多个小锁"],
+      "answer": [0],
+      "explanation": "锁消除去掉无共享竞争的锁；锁粗化避免循环或连续语句中反复加解锁带来的额外开销。"
+    },
+    {
+      "id": 70,
+      "type": "single",
+      "question": "在云原生与容器环境（如 Docker / Kubernetes）中运行 JVM，需要注意的一个常见问题是？",
+      "options": ["容器内存限制（cgroup）与宿主机物理内存不同，若 JVM 未正确识别容器资源上限，可能因申请超出容器限额的内存而被系统 OOM Killed", "容器内无法运行 Java", "容器环境不需要设置堆内存", "容器内 GC 不会发生"],
+      "answer": [0],
+      "explanation": "在容器环境中，若 JVM 依据宿主机总内存而非容器 cgroup 限额估算堆大小，可能超出容器内存限制导致容器被直接杀死（Exit Code 137 / OOMKilled）。"
+    },
+    {
+      "id": 71,
+      "type": "multiple",
+      "question": "下列哪些属于 JVM 线程共享的运行时数据区域？",
+      "options": ["Java 堆（Heap）", "方法区（Metaspace）", "程序计数器（Program Counter）", "Java 虚拟机栈（VM Stack）"],
+      "answer": [0, 1],
+      "explanation": "堆和方法区（元空间）由所有线程共享；程序计数器、虚拟机栈和本地方法栈为每个线程私有。"
+    },
+    {
+      "id": 72,
+      "type": "multiple",
+      "question": "关于 Java 虚拟机栈的栈帧，下列说法正确的有？",
+      "options": ["每次方法调用都会创建一个新的栈帧，方法执行结束（正常返回或抛出异常）栈帧出栈", "局部变量表存放编译期可知的基本数据类型、对象引用和 returnAddress 类型", "操作数栈用于字节码指令的计算与中间结果暂存", "所有线程共享同一个虚拟机栈"],
+      "answer": [0, 1, 2],
+      "explanation": "虚拟机栈是线程私有的，每个线程拥有独立的栈，内部由一个个栈帧组成。"
+    },
+    {
+      "id": 73,
+      "type": "multiple",
+      "question": "下列哪些对象或引用可以作为 JVM 可达性分析中的 GC Roots？",
+      "options": ["虚拟机栈中当前执行方法栈帧引用的对象", "方法区中类静态属性引用的对象", "方法区中常量引用的对象", "本地方法栈中 JNI 引用的对象"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "栈帧局部变量引用、静态属性引用、常量引用以及 JNI 本地方法引用等都是典型的 GC Roots。"
+    },
+    {
+      "id": 74,
+      "type": "multiple",
+      "question": "关于 Java 中的四种引用类型，下列说法正确的有？",
+      "options": ["强引用只要可达，垃圾收集器宁可抛出 OOM 也不会回收该对象", "软引用在内存不足即将发生 OOM 前会被回收", "弱引用生命周期更短，下一次 GC 发生时通常就会被回收", "虚引用无法通过 get() 获取对象实例，主要用于回收跟踪"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "四种引用强弱依次递减：强引用 > 软引用 > 弱引用 > 虚引用。"
+    },
+    {
+      "id": 75,
+      "type": "multiple",
+      "question": "下列哪些属于常见的垃圾回收算法？",
+      "options": ["标记-清除算法（Mark-Sweep）", "标记-复制算法（Mark-Copy）", "标记-整理算法（Mark-Compact）", "分代收集思想（结合不同区域特点采用合适算法）"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "现代 JVM 通常结合分代或分区思想，在不同区域综合运用标记-复制、标记-清除和标记-整理算法。"
+    },
+    {
+      "id": 76,
+      "type": "multiple",
+      "question": "关于 CMS 垃圾收集器，下列说法正确的有？",
+      "options": ["主要面向老年代，目标是获取最短回收停顿时间", "采用标记-清除算法，因此会产生内存碎片", "初始标记和重新标记阶段需要 Stop-The-World", "不会出现并发失败（Concurrent Mode Failure）"],
+      "answer": [0, 1, 2],
+      "explanation": "CMS 在并发标记与并发清除期间若老年代剩余空间不足以容纳新晋升对象或分配大对象，可能触发 Concurrent Mode Failure。"
+    },
+    {
+      "id": 77,
+      "type": "multiple",
+      "question": "关于 G1（Garbage First）垃圾收集器，下列说法正确的有？",
+      "options": ["将堆划分为多个独立 Region，采用分治与价值优先回收策略", "支持设定期望的最大停顿时间目标（-XX:MaxGCPauseMillis）", "整体上类似“标记-整理”算法，Region 之间有复制过程，能有效减少内存碎片", "完全没有 Stop-The-World 阶段"],
+      "answer": [0, 1, 2],
+      "explanation": "G1 在年轻代回收和混合回收（Mixed GC）阶段仍存在 STW 停顿，但其通过增量回收控制单次停顿时长。"
+    },
+    {
+      "id": 78,
+      "type": "multiple",
+      "question": "类加载过程的“连接（Linking）”阶段包含哪几个子步骤？",
+      "options": ["验证（Verification）", "准备（Preparation）", "解析（Resolution）", "初始化（Initialization）"],
+      "answer": [0, 1, 2],
+      "explanation": "连接阶段包括验证、准备和解析三个步骤；初始化是独立的后续阶段。"
+    },
+    {
+      "id": 79,
+      "type": "multiple",
+      "question": "关于双亲委派模型，下列说法正确的有？",
+      "options": ["类加载请求优先向上委派给父加载器处理", "可防止 Java 核心类库被用户自定义同名类覆盖或破坏", "存在一些典型场景会打破或扩展双亲委派模型（如 SPI/线程上下文类加载器、OSGi、Tomcat 等）", "自定义类加载器必须重写 findClass() 而不是直接破坏核心逻辑"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "规范建议自定义类加载器时将自定义加载逻辑写在 findClass() 中，以遵循双亲委派；特殊场景则按需采用线程上下文类加载器等机制。"
+    },
+    {
+      "id": 80,
+      "type": "multiple",
+      "question": "在 JVM 故障排查中，常用的命令行工具包括哪些？",
+      "options": ["jps", "jstack", "jmap", "jstat"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "jps 查进程，jstack 查线程栈/死锁，jmap 查堆状态/导出 Dump，jstat 可监控类加载、GC 与编译统计信息。"
+    },
+    {
+      "id": 81,
+      "type": "multiple",
+      "question": "下列哪些现象可能提示应用存在内存泄漏或内存配置不合理？",
+      "options": ["老年代内存占用在每次 GC 后呈现阶梯式上升，几乎无法回落", "Full GC 频繁发生且每次回收释放的内存极少", "应用运行一段时间后抛出 OutOfMemoryError", "堆内存中存在大量不再使用的对象仍被静态集合或长生命周期对象持有"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "GC 后老年代持续增长、频繁 Full GC 效果差、OOM 以及无用对象被长期引用都是典型信号。"
+    },
+    {
+      "id": 82,
+      "type": "multiple",
+      "question": "关于逃逸分析（Escape Analysis），基于逃逸分析结果 JIT 可以实施哪些优化？",
+      "options": ["栈上分配 / 标量替换（消除堆分配）", "同步消除（锁消除）", "将所有对象变为不可变对象", "跳过类加载阶段"],
+      "answer": [0, 1],
+      "explanation": "若对象不会逃逸出方法或线程，JIT 可将其拆分为标量或消除无竞争的同步锁，从而提升性能。"
+    },
+    {
+      "id": 83,
+      "type": "multiple",
+      "question": "关于元空间（Metaspace），下列说法正确的有？",
+      "options": ["JDK 8 中取代了传统的永久代（PermGen）", "默认情况下使用本地内存（受系统可用内存限制，也可通过 -XX:MaxMetaspaceSize 设上限）", "主要存放类元数据、方法信息、运行时常量池等", "字符串常量池在 JDK 8 中位于元空间内"],
+      "answer": [0, 1, 2],
+      "explanation": "字符串常量池在 JDK 7 就已移至 Java 堆中，不在元空间内。"
+    },
+    {
+      "id": 84,
+      "type": "multiple",
+      "question": "对象从新生代晋升到老年代的常见触发条件包括？",
+      "options": ["对象年龄达到设定的阈值（如 MaxTenuringThreshold）", "Survivor 区中相同年龄所有对象大小总和超过 Survivor 空间的一半（动态年龄判定）", "大对象直接分配在老年代（视收集器与参数而定）", "对象被标记为 private"],
+      "answer": [0, 1, 2],
+      "explanation": "年龄阈值、动态年龄判定和大对象分配策略都是对象进入老年代的常见机制。"
+    },
+    {
+      "id": 85,
+      "type": "multiple",
+      "question": "关于三色标记算法中的“漏标”问题，常见的解决思路包括？",
+      "options": ["增量更新（Incremental Update）：记录新增的黑色到白色的引用，重新扫描", "原始快照（SATB）：记录并发标记开始时的引用快照或拦截引用断开操作，保证快照可达对象被保留", "关闭所有垃圾回收", "在并发标记阶段禁止任何对象分配"],
+      "answer": [0, 1],
+      "explanation": "增量更新和 SATB 是解决并发标记期间引用变更导致漏标的两种经典方案。"
+    },
+    {
+      "id": 86,
+      "type": "multiple",
+      "question": "关于 Java 字节码指令与 Class 文件，下列说法正确的有？",
+      "options": ["字节码是面向栈（基于操作数栈）的指令集，与具体硬件架构解耦", "Class 文件以 0xCAFEBABE 魔数开头", "不同版本的 JDK 对应不同的 Class 文件主版本号", "字节码只能在 Windows 平台上运行"],
+      "answer": [0, 1, 2],
+      "explanation": "Java 字节码基于栈架构设计，跨平台运行依赖于各平台对应的 JVM 实现。"
+    },
+    {
+      "id": 87,
+      "type": "multiple",
+      "question": "在 Java 并发与 JVM 层面，可能导致线程停顿或性能下降的因素包括？",
+      "options": ["频繁的 Minor GC 或长时间的 Full GC（Stop-The-World）", "严重的多线程锁竞争与频繁上下文切换", "大对象分配、内存碎片或内存泄漏引发的频繁回收", "合理设置线程池与对象复用"],
+      "answer": [0, 1, 2],
+      "explanation": "频繁 GC 停顿、锁竞争/上下文切换以及内存问题都会拉低吞吐量或增加响应延迟。"
+    },
+    {
+      "id": 88,
+      "type": "multiple",
+      "question": "生成堆转储快照（Heap Dump）时，线上生产环境需要注意哪些事项？",
+      "options": ["生成大堆快照可能耗时较长且占用较多内存/磁盘空间，可能引起短暂停顿或影响业务", "导出文件可能包含敏感业务数据，应妥善保管与清理", "尽量在低峰期或按规范操作，并结合监控确认磁盘空间充足", "导出后无需分析即可直接删除日志文件"],
+      "answer": [0, 1, 2],
+      "explanation": "生产环境 dump 堆内存需注意磁盘空间、耗时影响与数据安全合规。"
+    },
+    {
+      "id": 89,
+      "type": "multiple",
+      "question": "关于 JDK 8 到更高版本（如 JDK 11 / 17 / 21）的演进，下列说法正确的有？",
+      "options": ["JDK 11 起 CMS 收集器被正式移除", "G1 在 JDK 9 及之后成为服务端默认垃圾收集器", "ZGC、Shenandoah 等低延迟收集器在现代 JDK 中持续演进，支持更低停顿与更大堆", "所有老旧 JVM 参数在所有版本中都完全不变"],
+      "answer": [0, 1, 2],
+      "explanation": "现代 JDK 逐步淘汰 CMS 等过时收集器，将 G1 作为默认收集器，并引入/完善 ZGC、Shenandoah 等低延迟收集器。"
+    },
+    {
+      "id": 90,
+      "type": "multiple",
+      "question": "编写高性能、低 GC 压力的 Java 代码时，良好的工程实践包括？",
+      "options": ["避免在高频循环中无意义创建大量短命临时对象或大集合", "合理控制集合初始容量，减少频繁扩容与数组拷贝", "及时清理静态缓存、监听器与 ThreadLocal，防止内存泄漏", "对 I/O 资源使用 try-with-resources 及时释放"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "减少不必要的对象分配、合理预估容量、防止泄漏与及时释放资源，是从源头降低 GC 压力的有效方式。"
+    },
+    {
+      "id": 91,
+      "type": "short",
+      "question": "请简述 JVM 运行时数据区中，哪些区域是线程私有的，哪些是线程共享的？",
+      "answer": "线程私有的区域包括：程序计数器（Program Counter Register）、Java 虚拟机栈（VM Stack）和本地方法栈（Native Method Stack），它们随线程创建而创建、随线程销毁而销毁。线程共享的区域包括：Java 堆（Heap）和方法区（在 JDK 8 及以后主要体现为元空间 Metaspace，此外还有直接内存等本地内存区域）。",
+      "explanation": "线程私有区域隔离各线程的执行状态与栈帧；线程共享区域存放对象实例、类元数据等共享数据，并发访问需注意线程安全。"
+    },
+    {
+      "id": 92,
+      "type": "short",
+      "question": "请简述可达性分析算法（GC Roots）的原理，并说明为什么现代 JVM 多采用它而非引用计数法？",
+      "answer": "可达性分析通过一系列称为“GC Roots”的根对象作为起始节点集，从这些节点开始根据引用关系向下搜索，走过的路径称为引用链。如果某个对象到 GC Roots 没有任何引用链相连（即不可达），则说明该对象已不再被使用，可判定为可回收。引用计数法虽然实现简单，但难以解决对象之间“循环引用”的问题（两个相互引用的对象即使外部已不再引用它们，引用计数仍大于 0 而无法回收），因此现代 JVM 主流采用可达性分析。",
+      "explanation": "常见 GC Roots 包括虚拟机栈局部变量表引用的对象、静态属性引用的对象、常量引用的对象、JNI 引用的对象等。"
+    },
+    {
+      "id": 93,
+      "type": "short",
+      "question": "请简述新生代、老年代与元空间（JDK 8+）各自的主要职责及垃圾回收特点。",
+      "answer": "新生代主要存放新创建的对象，绝大多数对象朝生夕死，通常采用标记-复制算法（如 Eden 与 Survivor 区配合），回收频繁但单次耗时相对较短；老年代存放经过多次 GC 仍存活的对象或较大对象，对象存活率高，通常采用标记-清除或标记-整理算法，回收频率较低但单次回收范围大、耗时相对较长；元空间（JDK 8 起替代永久代）使用本地内存存放类元数据、方法信息等，不再占用 Java 堆空间。",
+      "explanation": "分代设计的依据是“弱分代假说”：绝大多数对象很快就会变得不可达。"
+    },
+    {
+      "id": 94,
+      "type": "short",
+      "question": "请简述标记-清除、标记-复制和标记-整理三种垃圾回收算法的优缺点及适用场景。",
+      "answer": "1）标记-清除：标记可回收对象后统一清理，优点是实现简单、不移动对象；缺点是会产生内存碎片，影响大对象分配；2）标记-复制：将存活对象复制到另一块空间并清理原区域，优点是无内存碎片、存活对象少时效率高；缺点是可用内存减半（或需预留空间），存活率高时复制成本大，适合新生代；3）标记-整理：标记后将存活对象向一端移动再清理边界外空间，优点是既无内存碎片又无需预留一半空间；缺点是移动对象有开销，适合老年代。",
+      "explanation": "现代收集器往往在不同阶段或不同分区组合使用这些算法。"
+    },
+    {
+      "id": 95,
+      "type": "short",
+      "question": "请简述 CMS 和 G1 垃圾收集器的主要区别。",
+      "answer": "1）内存布局不同：CMS 基于传统连续分代（新生代与老年代）；G1 将堆划分为多个大小相等的独立 Region，动态分配角色并按回收价值排序优先回收；2）回收算法不同：CMS 老年代主要采用标记-清除，易产生内存碎片；G1 整体上基于 Region 间复制与标记-整理思路，能有效减少碎片；3）停顿控制不同：G1 支持设置期望的最大停顿时间目标（-XX:MaxGCPauseMillis），并能根据停顿预测模型控制回收的 Region 数量。",
+      "explanation": "G1 在现代服务端应用中更为常见，CMS 自 JDK 9 起逐步废弃、JDK 11 移除。"
+    },
+    {
+      "id": 96,
+      "type": "short",
+      "question": "请简述 JVM 类加载的完整过程（加载、验证、准备、解析、初始化）中各阶段的核心任务。",
+      "answer": "1）加载：通过全限定名获取类的二进制字节流，在方法区/元空间生成运行时数据结构，并在堆中创建对应的 java.lang.Class 对象；2）验证：确保 Class 文件字节流符合 JVM 规范，不危害虚拟机安全；3）准备：为 static 类变量分配内存并赋默认零值；4）解析：将常量池中的符号引用替换为直接引用；5）初始化：执行类构造器 <clinit>() 方法，完成静态变量显式赋值和静态代码块初始化。",
+      "explanation": "解析阶段在具体实现中可能发生在初始化之前，也可能延迟到符号引用真正被使用时再解析。"
+    },
+    {
+      "id": 97,
+      "type": "short",
+      "question": "请简述什么是双亲委派模型，以及它的核心作用与打破场景。",
+      "answer": "双亲委派模型是指当一个类加载器收到类加载请求时，不会自己先去加载，而是先委派给父加载器去完成，层层向上直到启动类加载器；只有当父加载器反馈无法加载该类时，子加载器才会尝试自己加载。核心作用是保证核心类库（如 java.lang.*）由顶层加载器统一加载，避免类重复加载和核心类被篡改。打破双亲委派的常见场景包括 SPI（通过线程上下文类加载器加载实现类）、OSGi 模块化热部署以及 Web 容器（如 Tomcat）隔离不同 Web 应用的类。",
+      "explanation": "理解双亲委派有助于排查 ClassNotFoundException、NoClassDefFoundError 与 ClassCastException/LinkageError 等类加载问题。"
+    },
+    {
+      "id": 98,
+      "type": "short",
+      "question": "请简述什么是内存泄漏，以及线上排查内存溢出（OOM）的常规步骤。",
+      "answer": "内存泄漏是指不再使用的对象由于仍被 GC Roots 可达的引用持有而无法被垃圾回收，导致可用内存逐步减少；若问题持续或瞬时内存需求超出上限，就会引发 OutOfMemoryError。线上排查 OOM 的常规步骤：1）查看错误类型（如 Java heap space、Metaspace、unable to create new native thread）与 GC/应用日志；2）获取堆转储快照（如通过 -XX:+HeapDumpOnOutOfMemoryError 或 jmap 导出）；3）使用 MAT / VisualVM 等工具分析支配树、Retained Heap 与 GC Roots 引用链，定位泄漏对象或大对象来源；4）结合代码审查修复泄漏或合理调整内存参数，并通过压测验证。",
+      "explanation": "排查时尽量保留现场日志与快照，避免反复重启掩盖真实根因。"
+    },
+    {
+      "id": 99,
+      "type": "short",
+      "question": "请简述三色标记算法以及并发标记阶段可能出现的“漏标”问题与解决思路。",
+      "answer": "三色标记将对象分为白色（未访问/潜在可回收）、灰色（已访问但子引用未完全扫描）和黑色（已访问且子引用均已扫描）。在并发标记阶段，若用户线程修改引用关系，可能导致原本可达的白色对象被漏标而误回收——这通常需要同时满足“黑色对象建立了指向白色对象的引用”且“灰色对象删除了指向该白色对象的引用”。常见解决思路包括：1）增量更新（记录新增的黑色到白色引用，标记结束后重新扫描）；2）原始快照（SATB，记录并发标记开始时的引用快照或保存被删除的白色引用，确保快照内可达对象不被回收）。",
+      "explanation": "G1 采用 SATB 机制，CMS 则主要采用增量更新思路。"
+    },
+    {
+      "id": 100,
+      "type": "short",
+      "question": "请简述为什么生产环境进行 JVM 调优时应结合监控指标与实际业务场景，避免盲目调参？",
+      "answer": "不同业务系统的对象生命周期、吞吐量要求、延迟敏感度和部署资源（如物理机或容器内存/CPU 限额）差异很大，脱离业务特征的通用参数往往适得其反（例如过小的停顿目标可能导致频繁 GC 降低吞吐，过大的堆内存可能拉长单次 Full GC 停顿）。正确的做法是先通过监控（GC 频率与停顿、堆与元空间使用率、线程状态、接口延迟）和 Dump/日志定位瓶颈，结合业务特征制定针对性方案，并在测试/压测环境中对比验证效果。",
+      "explanation": "多数 Java 应用在默认或合理基础参数下即可稳定运行，优先优化代码逻辑、SQL/IO 与数据结构往往比死抠 JVM 参数收益更高。"
+    }
+  ]
+}

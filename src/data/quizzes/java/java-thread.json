@@ -25,6 +25,772 @@
       "question": "请简述 synchronized 和 ReentrantLock 的主要区别。",
       "answer": "synchronized 是关键字，由 JVM 自动加锁和释放，支持可重入，默认非公平；ReentrantLock 是 JUC 提供的显式锁，需要手动 lock/unlock，支持公平锁、可中断获取锁、tryLock 超时尝试和多个 Condition 条件队列。",
       "explanation": "使用 ReentrantLock 时通常在 finally 中释放锁，避免异常导致锁无法释放。"
+    },
+    {
+      "id": 4,
+      "type": "single",
+      "question": "在 Java 中，下列哪种方式创建线程可以获取任务执行返回值并声明抛出受检异常？",
+      "options": ["继承 Thread 类", "实现 Runnable 接口", "实现 Callable 接口并配合 FutureTask", "调用 Object.wait()"],
+      "answer": [2],
+      "explanation": "Callable 的 call() 方法有返回值且声明 throws Exception，通常包装进 FutureTask 后提交给 Thread 或线程池执行。"
+    },
+    {
+      "id": 5,
+      "type": "single",
+      "question": "调用 Thread 对象的 start() 方法后，线程会立即进入什么状态？",
+      "options": ["RUNNING", "RUNNABLE", "BLOCKED", "TIMED_WAITING"],
+      "answer": [1],
+      "explanation": "Java 的 Thread.State 中没有 RUNNING 状态，start() 后线程进入 RUNNABLE 状态，等待操作系统线程调度器分配时间片执行。"
+    },
+    {
+      "id": 6,
+      "type": "single",
+      "question": "对同一个 Thread 实例连续调用两次 start() 方法，通常会发生什么？",
+      "options": ["重新执行一次 run() 方法", "抛出 IllegalThreadStateException", "静默忽略第二次调用", "导致当前线程死锁"],
+      "answer": [1],
+      "explanation": "线程只能启动一次，状态不为 NEW 时再次调用 start() 会抛出 IllegalThreadStateException。"
+    },
+    {
+      "id": 7,
+      "type": "single",
+      "question": "下列关于 Thread.sleep() 和 Object.wait() 的说法，正确的是？",
+      "options": ["sleep() 会释放对象锁，wait() 不会", "wait() 会释放当前持有的对象锁，sleep() 不会释放锁", "两者都会释放锁", "两者都不会释放锁"],
+      "answer": [1],
+      "explanation": "Thread.sleep() 不会释放持有的锁；Object.wait() 会释放当前对象锁并进入等待队列，唤醒后需重新竞争锁。"
+    },
+    {
+      "id": 8,
+      "type": "single",
+      "question": "调用 Thread.yield() 方法的主要作用是？",
+      "options": ["让线程永久终止", "释放已持有的 synchronized 锁", "提示线程调度器当前线程愿意让出 CPU 时间片", "将线程置为 WAITING 状态"],
+      "answer": [2],
+      "explanation": "yield() 只是给调度器一个建议，让出当前 CPU 时间片（仍处于 RUNNABLE 状态），且不会释放锁，具体调度仍取决于系统实现。"
+    },
+    {
+      "id": 9,
+      "type": "single",
+      "question": "在线程 t1 中调用 t2.join()，其含义是？",
+      "options": ["让 t2 等待 t1 结束", "让 t1 等待 t2 终止后再继续执行", "立即中断 t2 线程", "将 t2 设为守护线程"],
+      "answer": [1],
+      "explanation": "谁调用 t2.join()，当前执行线程就会等待 t2 执行完毕（或超时）后再继续往下执行，常用于等待子线程结果。"
+    },
+    {
+      "id": 10,
+      "type": "single",
+      "question": "关于守护线程（Daemon Thread），下列说法正确的是？",
+      "options": ["JVM 退出前必须等待所有守护线程执行完毕", "当所有非守护（用户）线程结束时，JVM 会直接退出，守护线程可能被强行终止", "守护线程不能创建新的线程", "setDaemon(true) 可以在线程 start() 之后调用"],
+      "answer": [1],
+      "explanation": "JVM 仅等待用户线程结束；仅剩守护线程时 JVM 会退出。setDaemon(true) 必须在 start() 之前调用，否则抛 IllegalThreadStateException。"
+    },
+    {
+      "id": 11,
+      "type": "single",
+      "question": "线程中断机制中，调用 thread.interrupt() 对处于阻塞状态（如 sleep/wait/join）的线程会产生什么效果？",
+      "options": ["直接杀死线程并释放所有锁", "清除中断状态并抛出 InterruptedException", "暂停线程直到手动 resume()", "没有任何影响"],
+      "answer": [1],
+      "explanation": "处于 sleep、wait、join 等可中断阻塞状态时被 interrupt()，会抛出 InterruptedException，并将线程的中断标志位重置为 false。"
+    },
+    {
+      "id": 12,
+      "type": "single",
+      "question": "Thread.interrupted() 与 thread.isInterrupted() 的主要区别是？",
+      "options": ["interrupted() 是静态方法且会清除当前线程的中断状态", "isInterrupted() 是静态方法", "两者完全相同", "interrupted() 会直接中断目标线程"],
+      "answer": [0],
+      "explanation": "Thread.interrupted() 是静态方法，检测当前线程中断状态后会将其清零（重置为 false）；实例方法 isInterrupted() 仅查询状态不清除。"
+    },
+    {
+      "id": 13,
+      "type": "single",
+      "question": "volatile 关键字可以保证下列哪一项？",
+      "options": ["复合操作（如 count++）的原子性", "变量的内存可见性与禁止指令重排", "线程的互斥执行", "自动为变量加分布式锁"],
+      "answer": [1],
+      "explanation": "volatile 通过插入内存屏障保证写操作对其他线程立即可见，并禁止相关指令重排，但不保证读-改-写复合操作的原子性。"
+    },
+    {
+      "id": 14,
+      "type": "single",
+      "question": "在双重检查锁定（DCL）单例模式中，实例引用通常需要加上 volatile 修饰，主要原因是？",
+      "options": ["防止多线程同时调用 getInstance() 抛异常", "防止 new 对象时的指令重排导致其他线程拿到未初始化完成的对象引用", "提高单例对象的序列化速度", "减少堆内存占用"],
+      "answer": [1],
+      "explanation": "对象实例化包含分配内存、初始化对象、将引用指向内存地址三步；若发生重排，其他线程可能看到非 null 但尚未初始化的实例。"
+    },
+    {
+      "id": 15,
+      "type": "single",
+      "question": "关于 Java 内存模型（JMM）中的 happens-before 原则，下列说法正确的是？",
+      "options": ["happens-before 等价于时间上的先后执行", "若 A happens-before B，则 A 的内存操作结果对 B 可见", "解锁操作不需要 happens-before 后续对同一锁的加锁操作", "线程 start() 之前的写操作对新线程不可见"],
+      "answer": [1],
+      "explanation": "happens-before 是一种内存可见性契约：A happens-before B 意味着 A 操作的结果在内存层面对 B 可见，不一定代表物理时间上严格串行。"
+    },
+    {
+      "id": 16,
+      "type": "single",
+      "question": "synchronized 锁升级的常规路径是？",
+      "options": ["无锁 -> 偏向锁 -> 轻量级锁 -> 重量级锁", "无锁 -> 重量级锁 -> 轻量级锁 -> 偏向锁", "轻量级锁 -> 偏向锁 -> 无锁 -> 重量级锁", "偏向锁 -> 无锁 -> 重量级锁 -> 轻量级锁"],
+      "answer": [0],
+      "explanation": "在支持偏向锁的 JDK 版本中，锁通常按无锁、偏向锁、轻量级锁（CAS 自旋）、重量级锁（ObjectMonitor 操作系统互斥量）逐步升级（注：高版本 JDK 默认禁用或废弃偏向锁）。"
+    },
+    {
+      "id": 17,
+      "type": "single",
+      "question": "synchronized 修饰静态方法时，它锁定的对象是？",
+      "options": ["当前线程对象", "当前类的 Class 对象（如 Foo.class）", "一个随机生成的 Object 实例", "所有静态字段的集合"],
+      "answer": [1],
+      "explanation": "实例同步方法锁定的是当前实例（this），而静态同步方法锁定的是当前类的 Class 对象。"
+    },
+    {
+      "id": 18,
+      "type": "single",
+      "question": "CAS（Compare-And-Swap）操作通常包含三个操作数，它们是？",
+      "options": ["内存位置 V、预期原值 A、新值 B", "线程 ID、锁状态、等待队列", "主内存值、工作内存值、版本号", "核心数、队列长度、超时时间"],
+      "answer": [0],
+      "explanation": "CAS 比较内存位置 V 的当前值是否等于预期原值 A，若相等则原子地更新为新值 B，否则失败并通常由调用方自旋重试。"
+    },
+    {
+      "id": 19,
+      "type": "single",
+      "question": "CAS 机制中经典的 ABA 问题，通常可以通过哪个类来缓解或解决？",
+      "options": ["AtomicInteger", "AtomicStampedReference", "CountDownLatch", "Semaphore"],
+      "answer": [1],
+      "explanation": "ABA 期间值从 A 变 B 再变回 A，CAS 会误认为未修改；AtomicStampedReference 通过绑定版本号（stamp）可识别状态变化。"
+    },
+    {
+      "id": 20,
+      "type": "single",
+      "question": "LongAdder 相比 AtomicLong 在高并发计数场景下性能更好的主要原因是？",
+      "options": ["使用了全局互斥锁", "采用“base + 分段 Cell 数组”分散热点竞争，读取时再汇总", "完全不需要原子操作", "只支持单线程累加"],
+      "answer": [1],
+      "explanation": "高并发下多个线程争抢同一个 AtomicLong 的 CAS 会导致频繁失败自旋；LongAdder 将更新分散到多个 Cell 槽位，降低冲突概率。"
+    },
+    {
+      "id": 21,
+      "type": "single",
+      "question": "AQS（AbstractQueuedSynchronizer）的核心组成部分不包括？",
+      "options": ["volatile int state 状态变量", "CLH 变种双向等待队列", "tryAcquire / tryRelease 等模板钩子方法", "红黑树索引"],
+      "answer": [3],
+      "explanation": "AQS 依靠 volatile 修饰的 state 表示同步状态，配合 FIFO 双向等待队列管理阻塞线程，子类重写 tryAcquire/tryRelease 等方法实现独占或共享模式。"
+    },
+    {
+      "id": 22,
+      "type": "single",
+      "question": "ReentrantLock 默认采用的是哪种锁模式？",
+      "options": ["公平锁", "非公平锁", "读写锁", "自旋锁"],
+      "answer": [1],
+      "explanation": "new ReentrantLock() 默认是非公平锁（NonfairSync），吞吐量通常更高；传入 true（new ReentrantLock(true)）可创建公平锁。"
+    },
+    {
+      "id": 23,
+      "type": "single",
+      "question": "使用 ReentrantLock 时，unlock() 通常放在 finally 块中的原因是？",
+      "options": ["编译期强制要求", "确保即使业务代码抛出异常，锁也能被释放，防止死锁", "加快加锁速度", "自动唤醒所有等待线程"],
+      "answer": [1],
+      "explanation": "显式锁不会随方法或代码块结束自动释放，必须在 finally 中调用 unlock() 避免异常导致其他线程永久阻塞。"
+    },
+    {
+      "id": 24,
+      "type": "single",
+      "question": "ReentrantReadWriteLock 的锁降级指的是？",
+      "options": ["先获取读锁，再直接升级为写锁", "持有写锁的同时获取读锁，随后释放写锁", "将公平锁降级为非公平锁", "将可重入锁降级为不可重入锁"],
+      "answer": [1],
+      "explanation": "锁降级指线程先持有写锁，再获取读锁，然后释放写锁（逆向的“锁升级”在 ReentrantReadWriteLock 中不支持，否则易导致死锁）。"
+    },
+    {
+      "id": 25,
+      "type": "single",
+      "question": "StampedLock 相比 ReentrantReadWriteLock 引入了哪种模式以进一步提升读多写少场景性能？",
+      "options": ["乐观读（tryOptimisticRead）", "公平写锁", "分段锁", "可中断写锁"],
+      "answer": [0],
+      "explanation": "StampedLock 支持乐观读，读线程先拿邮戳（stamp）读取数据，再用 validate(stamp) 检查期间是否有写操作，避免加读锁开销。"
+    },
+    {
+      "id": 26,
+      "type": "single",
+      "question": "CountDownLatch 的主要作用是？",
+      "options": ["允许一组线程互相等待到达同一屏障后再继续", "允许一个或多个线程等待其他线程完成一组操作后再继续", "限制同时访问某资源的线程数量", "替代阻塞队列传递数据"],
+      "answer": [1],
+      "explanation": "CountDownLatch 维护一个计数器，线程调用 countDown() 递减计数，调用 await() 的线程会阻塞直到计数归零。"
+    },
+    {
+      "id": 27,
+      "type": "single",
+      "question": "CyclicBarrier 与 CountDownLatch 的一个显著区别是？",
+      "options": ["CyclicBarrier 计数归零后可以通过 reset() 复用", "CountDownLatch 支持循环重置", "CyclicBarrier 只能由单个线程 await()", "CountDownLatch 只能在线程池中使用"],
+      "answer": [0],
+      "explanation": "CyclicBarrier 是可循环使用的同步屏障，所有参与线程到达屏障后一同继续，且可通过 reset() 重置状态；CountDownLatch 计数归零后不可复用。"
+    },
+    {
+      "id": 28,
+      "type": "single",
+      "question": "Semaphore（信号量）最常用于控制？",
+      "options": ["线程的优先级", "同时访问特定资源的并发线程数（许可数量）", "对象的序列化顺序", "JVM 垃圾回收时机"],
+      "answer": [1],
+      "explanation": "Semaphore 维护一组许可（permits），线程 acquire() 获取许可，release() 归还许可，常用于限流或资源池并发控制。"
+    },
+    {
+      "id": 29,
+      "type": "single",
+      "question": "Exchanger 的主要用途是？",
+      "options": ["在两个线程之间成对地交换数据", "实现多生产者多消费者队列", "定时调度周期性任务", "统计线程池任务执行耗时"],
+      "answer": [0],
+      "explanation": "Exchanger 提供一个同步点，两个线程各自调用 exchange(data) 时会阻塞等待对方到达，随后安全交换彼此的数据。"
+    },
+    {
+      "id": 30,
+      "type": "single",
+      "question": "关于 ThreadLocal 的内存泄漏问题，下列说法正确的是？",
+      "options": ["ThreadLocalMap 的 Entry 对 key 是强引用，导致 ThreadLocal 无法回收", "线程池复用线程时，若线程长期存活且未调用 remove()，Entry 的 value 强引用可能无法释放", "只要把 ThreadLocal 变量设为 null 就绝对不会有内存泄漏", "ThreadLocal 只能在主线程中使用"],
+      "answer": [1],
+      "explanation": "Entry 的 key 是弱引用，ThreadLocal 对象本身可被回收；但 Entry 的 value 是强引用，若线程复用且未调用 remove()，value 会随线程生命周期滞留。"
+    },
+    {
+      "id": 31,
+      "type": "single",
+      "question": "InheritableThreadLocal 的主要作用是？",
+      "options": ["在所有线程池任务间共享全局配置", "在创建子线程时将父线程的 ThreadLocal 值传递给子线程", "自动清理过期的线程变量", "替代 volatile 实现可见性"],
+      "answer": [1],
+      "explanation": "InheritableThreadLocal 在子线程初始化时会拷贝父线程的 inheritableThreadLocals；但在线程池复用线程时需注意上下文传递与清理问题。"
+    },
+    {
+      "id": 32,
+      "type": "single",
+      "question": "关于 ConcurrentHashMap，下列说法正确的是？",
+      "options": ["允许 key 为 null，但不允许 value 为 null", "允许 value 为 null，但不允许 key 为 null", "key 和 value 都不允许为 null", "key 和 value 都允许为 null"],
+      "answer": [2],
+      "explanation": "ConcurrentHashMap 的 key 和 value 都不能为 null；在并发场景下，null 会造成“键不存在”与“值为 null”的二义性。"
+    },
+    {
+      "id": 33,
+      "type": "single",
+      "question": "JDK 8 中 ConcurrentHashMap 对哪个桶加锁以保证并发写入安全？",
+      "options": ["整个 Map 对象", "分段锁 Segment 对象", "当前哈希桶的头节点（synchronized）", "全局静态锁"],
+      "answer": [2],
+      "explanation": "JDK 8 的 ConcurrentHashMap 使用 CAS 初始化空桶，非空桶则通过 synchronized 锁定链表头节点或红黑树根节点，锁粒度更细。"
+    },
+    {
+      "id": 34,
+      "type": "single",
+      "question": "CopyOnWriteArrayList 的核心实现思路是？",
+      "options": ["每次读操作都加独占锁", "写操作时复制一份新数组进行修改，完成后替换数组引用，读操作无锁", "使用红黑树存储元素", "基于双向链表与 CAS 实现"],
+      "answer": [1],
+      "explanation": "CopyOnWriteArrayList 写时加锁并拷贝底层数组，修改完成后原子更新 array 引用；读操作无需加锁，适合读多写少且允许弱一致性的场景。"
+    },
+    {
+      "id": 35,
+      "type": "single",
+      "question": "CopyOnWriteArrayList 存在的主要缺点之一是？",
+      "options": ["不支持随机索引读取", "写操作拷贝数组开销大且占用额外内存，且迭代器只能看到创建时的快照（弱一致性）", "不支持并发迭代", "元素不能为 null"],
+      "answer": [1],
+      "explanation": "数据量较大或写操作频繁时，频繁复制数组会导致内存与 CPU 开销较高，且读取到的数据可能不是最新写入的。"
+    },
+    {
+      "id": 36,
+      "type": "single",
+      "question": "ArrayBlockingQueue 和 LinkedBlockingQueue 在锁与容量上的主要区别是？",
+      "options": ["ArrayBlockingQueue 有界且单锁；LinkedBlockingQueue 默认无界（Integer.MAX_VALUE）且读写分离双锁", "两者都是无界队列", "ArrayBlockingQueue 使用双锁，LinkedBlockingQueue 使用单锁", "LinkedBlockingQueue 不支持阻塞操作"],
+      "answer": [0],
+      "explanation": "ArrayBlockingQueue 基于有界数组，使用一把 ReentrantLock；LinkedBlockingQueue 基于链表，putLock 与 takeLock 分离，默认容量为 Integer.MAX_VALUE。"
+    },
+    {
+      "id": 37,
+      "type": "single",
+      "question": "SynchronousQueue 的特点是？",
+      "options": ["内部维护容量为 100 的缓冲区", "不存储元素，每个 put 必须等待对应的 take，反之亦然", "按元素优先级出队", "仅支持非阻塞操作"],
+      "answer": [1],
+      "explanation": "SynchronousQueue 是一个没有容量的阻塞队列，生产者线程的插入操作必须等待消费者线程的移除操作，常用于直接交接任务的线程池。"
+    },
+    {
+      "id": 38,
+      "type": "single",
+      "question": "DelayQueue 中的元素必须实现哪个接口？",
+      "options": ["Serializable", "Delayed", "Runnable", "Cloneable"],
+      "answer": [1],
+      "explanation": "DelayQueue 内部基于优先级队列实现，元素需实现 Delayed 接口（继承 Comparable<Delayed>），只有到期元素才能被 take/poll 取出。"
+    },
+    {
+      "id": 39,
+      "type": "single",
+      "question": "BlockingQueue 中，put() 和 take() 方法在队列满或空时的行为是？",
+      "options": ["立即返回 false 或 null", "抛出 IllegalStateException 或 NoSuchElementException", "一直阻塞等待直到条件满足或被中断", "自动扩容"],
+      "answer": [2],
+      "explanation": "put/take 是阻塞方法；add/remove 抛异常；offer/poll 立即返回特殊值；带超时的 offer(time, unit)/poll(time, unit) 超时后返回。"
+    },
+    {
+      "id": 40,
+      "type": "single",
+      "question": "使用线程池而非频繁 new Thread() 的核心优势不包括？",
+      "options": ["降低线程创建和销毁的资源开销", "控制并发线程数量，防止资源耗尽", "提供任务队列、拒绝策略与线程复用机制", "彻底消除所有业务代码的线程安全问题"],
+      "answer": [3],
+      "explanation": "线程池能复用线程、削峰填谷并管控并发度，但共享可变状态仍需开发者保证线程安全。"
+    },
+    {
+      "id": 41,
+      "type": "single",
+      "question": "ThreadPoolExecutor 中，keepAliveTime 在默认情况下作用于哪些线程？",
+      "options": ["所有线程", "超出 corePoolSize 的非核心空闲线程", "仅核心线程", "正在执行任务的线程"],
+      "answer": [1],
+      "explanation": "默认情况下，当线程数大于 corePoolSize 时，多余空闲线程等待新任务超过 keepAliveTime 后会被终止；若调用 allowCoreThreadTimeOut(true)，核心线程也可超时回收。"
+    },
+    {
+      "id": 42,
+      "type": "single",
+      "question": "ThreadPoolExecutor 默认的拒绝策略 AbortPolicy 的行为是？",
+      "options": ["静默丢弃新任务", "由提交任务的调用者线程直接执行该任务", "抛出 RejectedExecutionException", "丢弃阻塞队列中最旧的任务"],
+      "answer": [2],
+      "explanation": "AbortPolicy 会直接抛出 RejectedExecutionException；CallerRunsPolicy 由调用者线程执行；DiscardPolicy 静默丢弃；DiscardOldestPolicy 丢弃队头任务后重试提交。"
+    },
+    {
+      "id": 43,
+      "type": "single",
+      "question": "CallerRunsPolicy 拒绝策略在线程池过载时有一个显著效果是？",
+      "options": ["直接清空队列", "由提交任务的线程自己执行任务，从而自然减缓任务提交速度（背压）", "立即终止整个 JVM", "把任务存进本地磁盘"],
+      "answer": [1],
+      "explanation": "由于提交线程亲自执行任务，它无法立即继续提交新任务，起到一定的限流与减缓生产速度的作用，同时降低任务丢失概率。"
+    },
+    {
+      "id": 44,
+      "type": "single",
+      "question": "Executors.newFixedThreadPool(n) 使用的阻塞队列是？",
+      "options": ["ArrayBlockingQueue", "LinkedBlockingQueue（无界，容量为 Integer.MAX_VALUE）", "SynchronousQueue", "PriorityBlockingQueue"],
+      "answer": [1],
+      "explanation": "newFixedThreadPool 使用无界的 LinkedBlockingQueue，任务积压过多时可能导致内存持续增长甚至 OOM。"
+    },
+    {
+      "id": 45,
+      "type": "single",
+      "question": "Executors.newCachedThreadPool() 的线程数上限是？",
+      "options": ["CPU 核心数", "100", "Integer.MAX_VALUE", "0"],
+      "answer": [2],
+      "explanation": "newCachedThreadPool 核心线程为 0、最大线程数为 Integer.MAX_VALUE、队列为 SynchronousQueue，突发大量短任务时可能创建过多线程耗尽资源。"
+    },
+    {
+      "id": 46,
+      "type": "single",
+      "question": "submit() 与 execute() 在提交任务时的一个主要区别是？",
+      "options": ["execute() 只能提交 Callable，submit() 只能提交 Runnable", "submit() 可返回 Future 用于获取结果或捕获任务内异常，execute() 无返回值且异常直接抛向未捕获异常处理器/线程", "两者完全等价", "submit() 不会使用线程池"],
+      "answer": [1],
+      "explanation": "execute(Runnable) 无返回值；submit(Callable/Runnable) 返回 Future，任务内部抛出的异常会被封装进 Future.get() 抛出的 ExecutionException 中。"
+    },
+    {
+      "id": 47,
+      "type": "single",
+      "question": "线程池的 shutdown() 与 shutdownNow() 的区别是？",
+      "options": ["shutdown() 平缓关闭（不再接收新任务，等已提交任务执行完）；shutdownNow() 尝试中断正在执行的任务并返回未执行的队列任务列表", "shutdownNow() 会等待所有任务执行完", "两者都会立即杀死所有线程且不返回任何信息", "shutdown() 会清空队列中未执行的任务"],
+      "answer": [0],
+      "explanation": "shutdown() 停止接收新任务并处理完已排队和正在运行的任务；shutdownNow() 将状态置为 STOP，对工作线程调用 interrupt() 并返回尚未开始执行的任务列表。"
+    },
+    {
+      "id": 48,
+      "type": "single",
+      "question": "对于 CPU 密集型任务，设置线程池线程数时通常参考？",
+      "options": ["CPU 核心数附近（如 N 或 N + 1）", "1000 个以上", "固定为 1", "越大越好"],
+      "answer": [0],
+      "explanation": "CPU 密集型任务主要消耗计算资源，过多线程会导致频繁上下文切换；通常设置为 CPU 核心数或核心数 + 1 较合适。"
+    },
+    {
+      "id": 49,
+      "type": "single",
+      "question": "对于 I/O 密集型任务，线程在等待网络或磁盘 I/O 时处于阻塞状态，通常线程数可适当？",
+      "options": ["设为 0", "大于 CPU 核心数（结合 I/O 等待时间与 CPU 计算时间估算）", "限制为单线程", "设为无上限"],
+      "answer": [1],
+      "explanation": "I/O 等待期间线程不占用 CPU，适当增加线程数可提升 CPU 利用率，但仍需结合压测与下游承受能力控制上限。"
+    },
+    {
+      "id": 50,
+      "type": "single",
+      "question": "ScheduledThreadPoolExecutor 相比传统 Timer 的优势之一是？",
+      "options": ["基于线程池管理任务，单个任务抛异常不会导致整个调度器崩溃", "只能执行单线程任务", "不支持延迟执行", "不需要指定时间单位"],
+      "answer": [0],
+      "explanation": "Timer 是单线程且未捕获的异常会导致整个 Timer 线程终止，影响其他定时任务；ScheduledThreadPoolExecutor 基于线程池，隔离性和可靠性更好。"
+    },
+    {
+      "id": 51,
+      "type": "single",
+      "question": "ScheduledThreadPoolExecutor 中，scheduleAtFixedRate 与 scheduleWithFixedDelay 的区别是？",
+      "options": ["前者按固定速率（从上一次任务开始时间算起）调度，后者按固定延迟（从上一次任务结束时间算起）调度", "两者完全相同", "前者只执行一次", "后者会忽略任务执行耗时"],
+      "answer": [0],
+      "explanation": "scheduleAtFixedRate 以任务开始时刻为基准计算下一次触发时间；scheduleWithFixedDelay 在前次任务完成后再等待指定延迟时间。"
+    },
+    {
+      "id": 52,
+      "type": "single",
+      "question": "ForkJoinPool 的核心工作机制是？",
+      "options": ["全局锁队列", "分治任务 + 工作窃取（Work-Stealing）算法", "先进先出单线程队列", "基于数据库的分布式锁"],
+      "answer": [1],
+      "explanation": "ForkJoinPool 将大任务拆分为小任务（fork）并合并结果（join），每个工作线程维护双端队列，空闲线程可从其他线程队列尾部“窃取”任务。"
+    },
+    {
+      "id": 53,
+      "type": "single",
+      "question": "CompletableFuture.supplyAsync() 默认使用哪个线程池？",
+      "options": ["Executors.newCachedThreadPool()", "ForkJoinPool.commonPool()", "单线程线程池", "Tomcat 请求线程池"],
+      "answer": [1],
+      "explanation": "未显式指定 Executor 时，CompletableFuture 的异步方法默认使用 ForkJoinPool.commonPool()；生产环境建议传入自定义线程池以避免与其他任务互相影响。"
+    },
+    {
+      "id": 54,
+      "type": "single",
+      "question": "CompletableFuture 中，thenApply 与 thenApplyAsync 的主要区别是？",
+      "options": ["thenApply 通常在当前线程或前一步完成线程中执行，thenApplyAsync 会提交到线程池异步执行", "thenApply 没有返回值", "thenApplyAsync 只能处理异常", "两者没有任何区别"],
+      "answer": [0],
+      "explanation": "thenApply 倾向于复用已有线程执行回调，thenApplyAsync 则将后续转换任务交由线程池调度执行。"
+    },
+    {
+      "id": 55,
+      "type": "single",
+      "question": "CompletableFuture.allOf(f1, f2, f3).join() 的作用是？",
+      "options": ["只要任意一个 Future 完成就返回", "等待所有传入的 CompletableFuture 全部完成", "取消所有 Future", "自动合并各 Future 的返回值列表"],
+      "answer": [1],
+      "explanation": "allOf 会阻塞等待全部任务结束（返回 CompletableFuture<Void>），各子任务的结果仍需通过原引用或 join() 单独获取。"
+    },
+    {
+      "id": 56,
+      "type": "single",
+      "question": "死锁产生的四个必要条件不包括下列哪一项？",
+      "options": ["互斥条件", "占有并等待", "不可剥夺", "超时重试"],
+      "answer": [3],
+      "explanation": "死锁四大必要条件是互斥、占有并等待、不可剥夺、循环等待；引入超时机制或按固定顺序加锁是破坏死锁的常见手段。"
+    },
+    {
+      "id": 57,
+      "type": "single",
+      "question": "在 Java 中，排查线程死锁常用的命令行工具是？",
+      "options": ["jps 和 jstack", "javac", "javap", "keytool"],
+      "answer": [0],
+      "explanation": "先用 jps 或 ps 定位 Java 进程 PID，再用 jstack <pid> 导出线程栈，jstack 通常会直接标出 Found one Java-level deadlock 信息。"
+    },
+    {
+      "id": 58,
+      "type": "single",
+      "question": "活锁（Livelock）与死锁的区别在于？",
+      "options": ["活锁中线程没有阻塞，而是不断改变状态/重试却无法取得实质进展", "活锁一定会导致 JVM 崩溃", "死锁中线程在高速空转消耗 CPU", "活锁只能发生在单线程中"],
+      "answer": [0],
+      "explanation": "死锁线程处于阻塞等待状态；活锁线程处于活跃运行状态，但因互相谦让或冲突重试导致任务始终无法推进。"
+    },
+    {
+      "id": 59,
+      "type": "single",
+      "question": "线程饥饿（Starvation）通常指的是？",
+      "options": ["内存不足导致无法分配对象", "某些线程长期得不到 CPU 时间片或锁资源而无法执行", "线程池线程数过多", "队列为空导致消费者休眠"],
+      "answer": [1],
+      "explanation": "例如非公平锁抢占、极端线程优先级倾斜或长任务长期霸占资源，可能导致部分线程长期无法获得执行机会。"
+    },
+    {
+      "id": 60,
+      "type": "single",
+      "question": "Thread.UncaughtExceptionHandler 的作用是？",
+      "options": ["捕获编译期语法错误", "处理线程因未捕获异常而即将终止时的回调逻辑，便于记录日志与监控告警", "阻止线程抛出任何异常", "自动重启线程池"],
+      "answer": [1],
+      "explanation": "线程内抛出的未检查异常若未被 try-catch 捕获，JVM 会调用线程或 ThreadGroup 的 UncaughtExceptionHandler 进行兜底处理。"
+    },
+    {
+      "id": 61,
+      "type": "single",
+      "question": "关于 Condition 接口（配合 Lock 使用），下列哪个方法用于唤醒单个等待线程？",
+      "options": ["notify()", "signal()", "signalAll()", "awaitAll()"],
+      "answer": [1],
+      "explanation": "Object 监视器对应 wait() / notify() / notifyAll()；Lock 的 Condition 对应 await() / signal() / signalAll()。"
+    },
+    {
+      "id": 62,
+      "type": "single",
+      "question": "相比 synchronized 配合 wait/notify，使用多个 Condition 的好处是？",
+      "options": ["可以实现更精细的等待集唤醒（如分别管理“队列未满”和“队列非空”条件）", "不再需要获取 Lock", "可以跳过条件判断直接唤醒", "自动解决死锁"],
+      "answer": [0],
+      "explanation": "一个 Lock 可以创建多个 Condition，例如有界阻塞队列中可分开维护 notFull 与 notEmpty 条件队列，减少无关线程唤醒。"
+    },
+    {
+      "id": 63,
+      "type": "single",
+      "question": "在生产者-消费者模型中，线程从条件等待唤醒后，判断缓冲区条件时通常使用？",
+      "options": ["if 判断", "while 循环判断", "switch 判断", "无需判断"],
+      "answer": [1],
+      "explanation": "必须使用 while 循环重新检查条件，以防虚假唤醒（spurious wakeup）或唤醒后条件已被其他抢先执行的线程再次改变。"
+    },
+    {
+      "id": 64,
+      "type": "single",
+      "question": "关于原子类 AtomicIntegerArray，它的主要作用是？",
+      "options": ["对数组整体加全局锁", "对数组中指定索引位置的元素提供原子更新操作", "自动将普通数组转为线程安全集合", "替代 ConcurrentHashMap"],
+      "answer": [1],
+      "explanation": "AtomicIntegerArray 等原子数组类通过 Unsafe/VarHandle 对数组指定下标元素执行原子读写与 CAS 更新。"
+    },
+    {
+      "id": 65,
+      "type": "single",
+      "question": "AtomicReferenceFieldUpdater 的典型使用场景是？",
+      "options": ["无需将所有字段包装成 AtomicReference 对象，即可对指定类的 volatile 字段进行原子更新", "更新 private 且非 volatile 的普通字段", "更新 static final 常量", "替代线程池"],
+      "answer": [0],
+      "explanation": "AtomicReferenceFieldUpdater 可基于反射/句柄对目标类实例中 volatile 修饰的引用字段执行原子 CAS 更新，减少额外包装对象开销。"
+    },
+    {
+      "id": 66,
+      "type": "single",
+      "question": "频繁的线程上下文切换会带来哪类开销？",
+      "options": ["保存与恢复寄存器、程序计数器、栈状态，以及 CPU 缓存局部性下降", "增加硬盘容量", "自动清理堆内存", "降低网络延迟"],
+      "answer": [0],
+      "explanation": "线程切换涉及内核态/用户态切换、上下文保存恢复以及 L1/L2 缓存失效，线程过多时会显著拉低吞吐量。"
+    },
+    {
+      "id": 67,
+      "type": "single",
+      "question": "关于 Java 21 引入的虚拟线程（Virtual Thread），下列说法正确的是？",
+      "options": ["虚拟线程由 JVM 调度并挂载在少量平台载体线程（Carrier Thread）上，适合高并发 I/O 阻塞场景", "虚拟线程是操作系统内核线程的一对一映射", "虚拟线程适合替代 CPU 密集型计算", "虚拟线程不能使用 ThreadLocal 或 synchronized"],
+      "answer": [0],
+      "explanation": "虚拟线程是轻量级用户态线程，遇到 I/O 阻塞时可卸载载体线程，从而以较低内存成本支撑高并发 I/O 任务（注意部分旧版 pinning 场景需留意）。"
+    },
+    {
+      "id": 68,
+      "type": "single",
+      "question": "在线程池中执行任务时，若任务内部抛出了未捕获的 RuntimeException 且使用 execute() 提交，最直接的现象是？",
+      "options": ["线程池立刻销毁", "该工作线程终止并可能由线程池按需补充新线程，异常不会自动返回给调用方", "自动重试该任务 3 次", "编译无法通过"],
+      "answer": [1],
+      "explanation": "execute() 执行的任务若抛出未捕获异常，会导致当前工作线程退出，线程池会在必要时创建新线程维持池内线程数量。"
+    },
+    {
+      "id": 69,
+      "type": "single",
+      "question": "关于 Future.get() 方法，下列说法正确的是？",
+      "options": ["总是非阻塞立即返回", "会阻塞直到任务完成并返回结果，若任务执行抛异常则会抛出 ExecutionException", "无法设置超时时间", "调用后会自动取消任务"],
+      "answer": [1],
+      "explanation": "Future.get() 阻塞等待任务完成；也支持重载 get(timeout, unit)，超时抛出 TimeoutException，被中断抛出 InterruptedException。"
+    },
+    {
+      "id": 70,
+      "type": "single",
+      "question": "为了避免多个锁交叉获取引发死锁，最简单有效的工程实践之一是？",
+      "options": ["随机顺序获取锁", "全局约定统一的锁获取顺序，或使用 tryLock 设置超时时间", "把所有方法都改成 static", "禁用所有锁"],
+      "answer": [1],
+      "explanation": "按固定全局顺序加锁可打破“循环等待”条件；使用 tryLock(timeout, unit) 失败后释放已有锁并退避，可避免无限期死锁。"
+    },
+    {
+      "id": 71,
+      "type": "multiple",
+      "question": "ThreadPoolExecutor 的核心构造参数包括哪些？",
+      "options": ["corePoolSize", "maximumPoolSize", "keepAliveTime", "workQueue"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "线程池核心参数包括核心线程数、最大线程数、空闲线程存活时间、工作队列、线程工厂和拒绝策略等。"
+    },
+    {
+      "id": 72,
+      "type": "multiple",
+      "question": "下列哪些属于 Java 线程的状态（Thread.State 枚举值）？",
+      "options": ["NEW", "RUNNABLE", "BLOCKED", "WAITING"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "java.lang.Thread.State 共定义了 6 种状态：NEW、RUNNABLE、BLOCKED、WAITING、TIMED_WAITING、TERMINATED。"
+    },
+    {
+      "id": 73,
+      "type": "multiple",
+      "question": "关于 volatile 关键字，下列说法正确的有？",
+      "options": ["保证修改对其他线程的可见性", "禁止相关指令重排", "能保证 count++ 复合操作的原子性", "常用于状态标志位或 DCL 单例引用"],
+      "answer": [0, 1, 3],
+      "explanation": "volatile 不保证 count++ 的原子性；复合原子更新应使用 AtomicInteger / LongAdder 或加锁。"
+    },
+    {
+      "id": 74,
+      "type": "multiple",
+      "question": "关于 synchronized 与 ReentrantLock，下列说法正确的有？",
+      "options": ["两者都支持可重入", "ReentrantLock 支持公平锁与非公平锁，synchronized 默认非公平", "ReentrantLock 支持 lockInterruptibly 可中断加锁与 tryLock 超时加锁", "synchronized 必须手动调用 unlock() 释放锁"],
+      "answer": [0, 1, 2],
+      "explanation": "synchronized 由 JVM 自动释放锁，无需手动 unlock()；ReentrantLock 则需要显式 lock() 和 unlock()。"
+    },
+    {
+      "id": 75,
+      "type": "multiple",
+      "question": "ThreadPoolExecutor 内置的拒绝策略（RejectedExecutionHandler）包括哪些？",
+      "options": ["AbortPolicy", "CallerRunsPolicy", "DiscardPolicy", "DiscardOldestPolicy"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "java.util.concurrent.ThreadPoolExecutor 内置了这四种拒绝策略，也可实现 RejectedExecutionHandler 自定义策略。"
+    },
+    {
+      "id": 76,
+      "type": "multiple",
+      "question": "使用 Executors 工厂方法创建线程池时，可能存在哪些潜在风险？",
+      "options": ["newFixedThreadPool 使用无界队列，高负载下可能积压大量任务引发 OOM", "newCachedThreadPool 最大线程数为 Integer.MAX_VALUE，突发流量下可能创建过多线程", "newSingleThreadExecutor 使用无界队列，同样存在任务积压风险", "无法自定义线程名称与异常处理"],
+      "answer": [0, 1, 2],
+      "explanation": "Executors 也可传入自定义 ThreadFactory；主要风险在于部分工厂方法默认采用无界队列或无上限线程数，生产环境推荐显式构造 ThreadPoolExecutor。"
+    },
+    {
+      "id": 77,
+      "type": "multiple",
+      "question": "下列哪些属于 JUC 包中的线程安全集合或并发容器？",
+      "options": ["ConcurrentHashMap", "CopyOnWriteArrayList", "ArrayBlockingQueue", "HashMap"],
+      "answer": [0, 1, 2],
+      "explanation": "ConcurrentHashMap、CopyOnWriteArrayList、ArrayBlockingQueue 均位于 java.util.concurrent 包下；HashMap 不是线程安全的。"
+    },
+    {
+      "id": 78,
+      "type": "multiple",
+      "question": "关于 ConcurrentHashMap，下列说法正确的有？",
+      "options": ["key 和 value 均不允许为 null", "JDK 8 中底层为 Node 数组 + 链表/红黑树", "并发性能通常优于 Collections.synchronizedMap()", "迭代器是强一致性的，遍历时完全禁止并发修改"],
+      "answer": [0, 1, 2],
+      "explanation": "ConcurrentHashMap 的迭代器是弱一致性的（weakly consistent），不会抛 ConcurrentModificationException，但可能不反映最新并发修改。"
+    },
+    {
+      "id": 79,
+      "type": "multiple",
+      "question": "关于 ThreadLocal 的使用规范与注意事项，正确的有？",
+      "options": ["常用于保存线程上下文信息（如用户身份、TraceId、数据库连接）", "在线程池中使用后，应在 finally 块中调用 remove() 防止内存泄漏", "Entry 的 key 为弱引用，value 为强引用", "ThreadLocal 可以保证多个线程之间的数据共享"],
+      "answer": [0, 1, 2],
+      "explanation": "ThreadLocal 的核心价值是线程隔离而非跨线程共享；线程池中务必及时 remove()。"
+    },
+    {
+      "id": 80,
+      "type": "multiple",
+      "question": "下列哪些工具类基于 AQS 实现？",
+      "options": ["ReentrantLock", "CountDownLatch", "Semaphore", "ReentrantReadWriteLock"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "ReentrantLock、ReentrantReadWriteLock、CountDownLatch 和 Semaphore 内部均通过继承 AQS 实现同步控制。"
+    },
+    {
+      "id": 81,
+      "type": "multiple",
+      "question": "关于 CountDownLatch 与 CyclicBarrier，下列说法正确的有？",
+      "options": ["CountDownLatch 计数递减至 0 触发等待线程继续，不可重置", "CyclicBarrier 达到指定线程数后冲破屏障，可通过 reset() 重置", "CyclicBarrier 支持在冲破屏障时执行一个 barrierAction 回调", "CountDownLatch 只能用于两个线程之间的同步"],
+      "answer": [0, 1, 2],
+      "explanation": "CountDownLatch 计数可设为任意正整数，支持多个线程 await() 和多个线程 countDown()。"
+    },
+    {
+      "id": 82,
+      "type": "multiple",
+      "question": "关于 CAS（Compare-And-Swap），下列说法正确的有？",
+      "options": ["属于乐观并发控制机制，通常避免线程挂起上下文切换", "高并发激烈竞争下自旋重试可能导致 CPU 开销升高", "存在 ABA 问题，可通过版本号机制缓解", "可以原子地同时更新多个互不相关的内存地址"],
+      "answer": [0, 1, 2],
+      "explanation": "标准硬件 CAS 针对单个内存字/地址；多变量复合更新通常需封装成对象引用或使用锁。"
+    },
+    {
+      "id": 83,
+      "type": "multiple",
+      "question": "关于 CompletableFuture，下列说法正确的有？",
+      "options": ["支持链式编排异步任务（如 thenApply、thenCompose、thenCombine）", "支持异常处理（如 exceptionally、handle、whenComplete）", "支持多任务组合等待（allOf、anyOf）", "不支持显式传入自定义 Executor 线程池"],
+      "answer": [0, 1, 2],
+      "explanation": "CompletableFuture 的 supplyAsync、runAsync 以及各类 *Async 方法都支持传入自定义 Executor。"
+    },
+    {
+      "id": 84,
+      "type": "multiple",
+      "question": "下列哪些做法有助于预防或排查多线程死锁？",
+      "options": ["按全局一致的顺序获取多把锁", "使用 tryLock 设置超时时间，超时后放弃并释放已持有的锁", "尽量缩小同步代码块范围，避免在持锁期间调用外部未知方法或远程 I/O", "使用 jstack 分析线程堆栈中的锁等待链"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "规范加锁顺序、设置获取超时、减少持锁粒度以及借助 jstack 诊断都是死锁治理的重要手段。"
+    },
+    {
+      "id": 85,
+      "type": "multiple",
+      "question": "关于 Object.wait()、notify() 和 notifyAll()，下列说法正确的有？",
+      "options": ["必须在拥有该对象监视器锁（如 synchronized 块内）的线程中调用，否则抛 IllegalMonitorStateException", "wait() 会释放当前持有的该对象锁", "notify() 随机唤醒一个在该对象上等待的线程，notifyAll() 唤醒全部等待线程", "调用 notify() 后当前线程会立即释放锁"],
+      "answer": [0, 1, 2],
+      "explanation": "调用 notify()/notifyAll() 不会立即释放锁，通常要等到当前线程退出 synchronized 同步块后，被唤醒的线程才能竞争获得该锁。"
+    },
+    {
+      "id": 86,
+      "type": "multiple",
+      "question": "关于 Runnable 与 Callable，下列说法正确的有？",
+      "options": ["Runnable 的 run() 方法无返回值，不能直接抛出受检异常", "Callable 的 call() 方法有返回值，可抛出 Exception", "Callable 通常配合 Future 或 FutureTask 使用", "Thread 类构造器可以直接接收 Callable 对象作为参数"],
+      "answer": [0, 1, 2],
+      "explanation": "Thread 构造器接收的是 Runnable；Callable 需通过 FutureTask（实现了 RunnableFuture，继承 Runnable）包装后传给 Thread 或 ExecutorService。"
+    },
+    {
+      "id": 87,
+      "type": "multiple",
+      "question": "关于 ForkJoinPool 与工作窃取（Work-Stealing），下列说法正确的有？",
+      "options": ["适合可拆分为子任务并汇总结果的并行计算场景", "每个工作线程有自己的双端队列，自己推入和弹出任务通常从一端操作，窃取通常从另一端操作以减少竞争", "工作窃取能提升空闲线程利用率", "完全适用于所有阻塞式网络调用"],
+      "answer": [0, 1, 2],
+      "explanation": "ForkJoinPool 主要面向计算/分治任务，若大量任务发生长时间阻塞 I/O，可能影响公共池其他任务执行。"
+    },
+    {
+      "id": 88,
+      "type": "multiple",
+      "question": "下列哪些属于常见的线程安全问题根源？",
+      "options": ["多个线程共享可变状态且缺乏同步协调", "复合操作（检查再执行 check-then-act、读-改-写）不是原子的", "指令重排或缓存可见性问题", "每个线程只操作各自独立的局部变量"],
+      "answer": [0, 1, 2],
+      "explanation": "线程封闭的局部变量不会产生共享状态竞争，通常不存在多线程共享状态安全问题。"
+    },
+    {
+      "id": 89,
+      "type": "multiple",
+      "question": "关于 ScheduledThreadPoolExecutor，下列说法正确的有？",
+      "options": ["支持延迟执行与周期性任务调度", "内部使用 DelayedWorkQueue 管理定时任务", "适合替代单线程且异常易导致调度中断的 Timer", "执行周期任务时，若单次任务耗时超过周期，后续调度时间会受到影响"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "ScheduledThreadPoolExecutor 基于 DelayedWorkQueue，任务执行超时会导致后续周期顺延或紧随其后触发。"
+    },
+    {
+      "id": 90,
+      "type": "multiple",
+      "question": "调优线程池参数时，通常需要综合考虑哪些因素？",
+      "options": ["任务类型（CPU 密集型还是 I/O 密集型）与单任务耗时", "系统可用 CPU 核心数与内存上限", "阻塞队列容量与拒绝策略对业务丢单/延迟的影响", "监控指标（活跃线程数、队列长度、拒绝次数、任务耗时）"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "合理的线程池配置依赖业务特性、硬件资源边界、队列与拒绝策略权衡，以及上线后的持续监控与压测验证。"
+    },
+    {
+      "id": 91,
+      "type": "short",
+      "question": "请简述 synchronized 和 ReentrantLock 的主要区别。",
+      "answer": "synchronized 是关键字，由 JVM 自动加锁和释放，支持可重入，默认非公平；ReentrantLock 是 JUC 提供的显式锁，需要手动 lock/unlock，支持公平锁、可中断获取锁、tryLock 超时尝试和多个 Condition 条件队列。",
+      "explanation": "使用 ReentrantLock 时通常在 finally 中释放锁，避免异常导致锁无法释放。"
+    },
+    {
+      "id": 92,
+      "type": "short",
+      "question": "请简述 ThreadPoolExecutor 的核心参数及任务提交后的执行流程。",
+      "answer": "核心参数包括 corePoolSize（核心线程数）、maximumPoolSize（最大线程数）、keepAliveTime 与 unit（非核心线程空闲存活时间）、workQueue（阻塞队列）、threadFactory（线程工厂）和 handler（拒绝策略）。提交新任务时：1）若当前线程数 < corePoolSize，创建核心线程执行；2）否则尝试放入 workQueue；3）若队列已满且当前线程数 < maximumPoolSize，创建非核心线程执行；4）否则调用拒绝策略 handler 处理。",
+      "explanation": "注意队列满之后才会扩容至 maximumPoolSize，而不是核心线程一满就立刻创建非核心线程。"
+    },
+    {
+      "id": 93,
+      "type": "short",
+      "question": "请简述 volatile 的作用与局限性。",
+      "answer": "volatile 的作用是保证被修饰变量对多线程的可见性，并在一定程度上禁止编译器与处理器的指令重排（遵循 happens-before 规则）。其局限性是不保证复合操作的原子性（如 i++、先检查再赋值），因此不能替代锁或原子类处理竞态条件。",
+      "explanation": "典型适用场景包括状态标志位和双重检查锁定（DCL）单例中的实例引用。"
+    },
+    {
+      "id": 94,
+      "type": "short",
+      "question": "请简述 wait()、notify() / notifyAll() 为什么必须在同步块（持有对象锁）中调用？",
+      "answer": "wait() 和 notify()/notifyAll() 操作的是对象监视器（Monitor）的等待队列与唤醒机制。必须在持有该对象锁的同步上下文中调用，是为了保证“检查条件 -> 进入等待”与“修改条件 -> 发出通知”之间的原子性，避免竞态条件导致信号丢失（Lost Wakeup）。",
+      "explanation": "若不在对应对象的同步块内调用，JVM 会直接抛出 IllegalMonitorStateException。"
+    },
+    {
+      "id": 95,
+      "type": "short",
+      "question": "请简述 ThreadLocal 的工作原理及可能引发内存泄漏的原因与解决办法。",
+      "answer": "每个 Thread 实例内部维护一个 ThreadLocalMap，以 ThreadLocal（弱引用）为 key、线程私有数据为 value。内存泄漏主要发生在线程复用（如线程池）场景：当 ThreadLocal 外部引用被回收后，key 变为 null，但若线程长期存活且未清理，value 仍被 Entry 强引用而无法回收。解决办法是在使用完毕后于 finally 块中显式调用 threadLocal.remove()。",
+      "explanation": "除了防泄漏，在线程池中复用线程时调用 remove() 还能避免串用上一个请求遗留的上下文数据。"
+    },
+    {
+      "id": 96,
+      "type": "short",
+      "question": "请简述为什么生产环境不建议直接使用 Executors 工厂类创建线程池？",
+      "answer": "Executors 中的部分快捷方法（如 newFixedThreadPool、newSingleThreadExecutor）默认使用无界队列 LinkedBlockingQueue，高并发下任务持续积压可能导致内存暴涨甚至 OOM；而 newCachedThreadPool 的最大线程数为 Integer.MAX_VALUE，突发大量任务时可能创建过多线程导致 CPU 或内存耗尽。生产环境推荐显式创建 ThreadPoolExecutor，明确核心参数、有界队列和拒绝策略。",
+      "explanation": "显式构造还能自定义 ThreadFactory 命名线程，便于日志排查与线程栈分析。"
+    },
+    {
+      "id": 97,
+      "type": "short",
+      "question": "请简述死锁的四个必要条件及常见预防/排查方法。",
+      "answer": "死锁的四个必要条件是：互斥条件、占有并等待、不可剥夺、循环等待。预防方法包括按全局统一顺序加锁、使用 tryLock 设置超时时间、缩小锁粒度等；排查时可通过 jps 查找进程 ID，再用 jstack 导出线程堆栈查看是否存在死锁或互相等待的锁信息。",
+      "explanation": "只要破坏四个条件中的任意一个，死锁就不会发生。"
+    },
+    {
+      "id": 98,
+      "type": "short",
+      "question": "请简述 CountDownLatch 和 CyclicBarrier 的主要区别。",
+      "answer": "1）语义不同：CountDownLatch 是一组线程等待计数归零（侧重“一个或多个线程等其他线程完成”）；CyclicBarrier 是多个线程互相等待彼此到达屏障点后再一起继续；2）复用性不同：CountDownLatch 计数归零后不可重复使用，CyclicBarrier 可通过 reset() 循环复用；3）回调支持：CyclicBarrier 支持在冲破屏障时执行指定的 barrierAction。",
+      "explanation": "两者都可用于多线程并发协调，需根据是一次性倒计时还是阶段性同步来选择。"
+    },
+    {
+      "id": 99,
+      "type": "short",
+      "question": "请简述什么是 CAS 及 ABA 问题的成因与解决方案。",
+      "answer": "CAS（Compare-And-Swap）是一种无锁原子更新指令，包含内存地址 V、预期原值 A 和新值 B，仅当 V 当前值等于 A 时才将其更新为 B。ABA 问题是指值从 A 变为 B 再变回 A，CAS 检查值仍为 A 而误以为期间未被修改。常见解决方案是使用 AtomicStampedReference 或 AtomicMarkableReference，通过引入版本号或标记位来追踪状态变更。",
+      "explanation": "在多数简单计数器场景下 ABA 影响较小，但在涉及节点复用或状态变迁的引用场景中需格外注意。"
+    },
+    {
+      "id": 100,
+      "type": "short",
+      "question": "请简述 CompletableFuture 相比传统 Future 的优势。",
+      "answer": "传统 Future 获取结果时通常依赖阻塞调用 get()，缺乏链式组合、多任务编排和主动回调能力。CompletableFuture 支持声明式异步流水线编排（如 thenApply、thenCompose、thenCombine、allOf/anyOf）、灵活的异常处理机制（exceptionally、handle、whenComplete），以及手动完成（complete/completeExceptionally），更适合现代异步并发编程。",
+      "explanation": "使用 CompletableFuture 时应注意合理指定线程池、处理异常并避免阻塞公共池线程。"
     }
   ]
 }

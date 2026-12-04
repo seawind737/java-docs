@@ -33,6 +33,764 @@
       "question": "请简述 Java 中 == 和 equals() 的区别。",
       "answer": "== 对于基本数据类型比较值；对于引用类型默认比较对象的内存地址。equals() 是 Object 提供的方法，默认实现也是比较地址，但 String、Integer 等类重写后通常用于比较对象内容。",
       "explanation": "面试时可补充：重写 equals() 时通常也要重写 hashCode()，保证相等对象具有相同哈希码。"
+    },
+    {
+      "id": 5,
+      "type": "single",
+      "question": "byte 类型的取值范围是？",
+      "options": ["-128 ~ 127", "-127 ~ 128", "0 ~ 255", "-256 ~ 255"],
+      "answer": [0],
+      "explanation": "byte 占 1 个字节（8 位），有符号补码表示范围为 -2^7 到 2^7 - 1，即 -128 ~ 127。"
+    },
+    {
+      "id": 6,
+      "type": "single",
+      "question": "char 类型在 Java 中占用的字节数是？",
+      "options": ["1 字节", "2 字节", "4 字节", "视操作系统而定"],
+      "answer": [1],
+      "explanation": "Java 中的 char 占 2 个字节（16 位），采用 UTF-16 编码表示 Unicode 字符。"
+    },
+    {
+      "id": 7,
+      "type": "single",
+      "question": "下列哪种数据类型转换属于自动类型提升（隐式转换）？",
+      "options": ["long 转 int", "double 转 float", "int 转 long", "int 转 char"],
+      "answer": [2],
+      "explanation": "范围小的类型向范围大的类型转换会自动提升，顺序为 byte -> short/char -> int -> long -> float -> double。"
+    },
+    {
+      "id": 8,
+      "type": "single",
+      "question": "关于 i++ 和 ++i，下列说法正确的是？",
+      "options": ["两者没有任何区别", "i++ 先使用 i 的值再自增，++i 先自增再使用", "++i 先使用 i 的值再自增", "i++ 是原子操作"],
+      "answer": [1],
+      "explanation": "i++ 是后缀自增，表达式结果为自增前的值；++i 是前缀自增，表达式结果为自增后的值。自增本身也不是线程安全的原子操作。"
+    },
+    {
+      "id": 9,
+      "type": "single",
+      "question": "短路与运算符 && 与逻辑与 & 的主要区别在于？",
+      "options": ["&& 只能用于整数", "当左侧表达式为 false 时，&& 不会计算右侧表达式", "& 不会计算左侧表达式", "两者优先级完全相同且无区别"],
+      "answer": [1],
+      "explanation": "&& 具有短路特性，左边为 false 时右边不执行；& 用于布尔运算时不短路，也可用于按位与。"
+    },
+    {
+      "id": 10,
+      "type": "single",
+      "question": "在 switch 语句中，JDK 7 之后支持下列哪种类型作为表达式？",
+      "options": ["long", "float", "String", "boolean"],
+      "answer": [2],
+      "explanation": "switch 支持 byte、short、char、int 及其包装类、枚举，以及从 JDK 7 开始支持的 String。"
+    },
+    {
+      "id": 11,
+      "type": "single",
+      "question": "continue 语句在循环中的作用是？",
+      "options": ["立即终止整个循环", "跳过本次循环剩余语句，进入下一次循环", "直接退出当前方法", "重置循环计数器"],
+      "answer": [1],
+      "explanation": "continue 结束当前轮次的循环体执行，直接进入下一轮循环的条件判断或迭代更新。"
+    },
+    {
+      "id": 12,
+      "type": "single",
+      "question": "Java 中数组的 length 是？",
+      "options": ["方法", "final 属性（字段）", "静态方法", "局部变量"],
+      "answer": [1],
+      "explanation": "数组长度通过数组对象的 final 字段 length 获取（如 arr.length）；而字符串长度是方法 length()。"
+    },
+    {
+      "id": 13,
+      "type": "single",
+      "question": "下列关于面向对象的三大基本特征，不包含哪一项？",
+      "options": ["封装", "继承", "多态", "反射"],
+      "answer": [3],
+      "explanation": "面向对象三大基本特征是封装、继承和多态；反射是 Java 运行时动态获取类信息并操作对象的机制。"
+    },
+    {
+      "id": 14,
+      "type": "single",
+      "question": "Java 中访问修饰符权限从大到小的正确顺序是？",
+      "options": ["public > protected > 默认（包访问） > private", "public > 默认 > protected > private", "protected > public > 默认 > private", "public > protected > private > 默认"],
+      "answer": [0],
+      "explanation": "public 全类可见；protected 同包及不同包子类可见；默认仅同包可见；private 仅本类可见。"
+    },
+    {
+      "id": 15,
+      "type": "single",
+      "question": "关于构造方法，下列说法错误的是？",
+      "options": ["构造方法名必须与类名相同", "构造方法没有返回值类型声明（也不能写 void）", "类中若未显式定义构造方法，编译器会提供默认无参构造", "构造方法可以被子类继承和重写"],
+      "answer": [3],
+      "explanation": "构造方法不能被继承，也不能被子类重写（Override）；子类构造器默认通过 super() 调用父类构造器。"
+    },
+    {
+      "id": 16,
+      "type": "single",
+      "question": "下列关于重载（Overload）和重写（Override）的说法，正确的是？",
+      "options": ["重载发生在父子类之间，重写发生在同一个类中", "重载只看参数列表，与返回值无关", "重写时子类方法访问权限可以比父类更严格", "重写方法的异常范围可以比父类更宽"],
+      "answer": [1],
+      "explanation": "重载发生在同一类中，要求方法名相同、参数列表不同，与返回值无关；重写发生在父子类中，访问权限不能更严，受检异常不能更宽。"
+    },
+    {
+      "id": 17,
+      "type": "single",
+      "question": "关于 static 关键字，下列说法正确的是？",
+      "options": ["静态方法中可以直接使用 this 和 super", "静态代码块在类加载时执行，且只执行一次", "静态变量存储在堆内存中，每个实例独有一份", "静态方法只能调用静态变量，不能访问局部变量"],
+      "answer": [1],
+      "explanation": "静态代码块随类初始化执行一次；静态方法内无实例上下文，不能用 this/super；静态变量归类所有，各实例共享。"
+    },
+    {
+      "id": 18,
+      "type": "single",
+      "question": "final 修饰引用变量时，表示？",
+      "options": ["该引用指向的对象内部字段不可修改", "该引用变量不能再指向其他对象", "该对象会被放入常量池", "该变量在编译期必须是常量"],
+      "answer": [1],
+      "explanation": "final 修饰引用变量表示引用地址不可更改，但若对象本身可变，其内部状态仍可修改。"
+    },
+    {
+      "id": 19,
+      "type": "single",
+      "question": "抽象类（abstract class）与接口（interface）在 Java 8 及以后版本中，下列说法正确的是？",
+      "options": ["抽象类不能有构造方法", "接口中可以定义 default 方法和 static 方法", "一个类可以实现多个抽象类", "接口中可以定义非 static 非 final 的实例变量"],
+      "answer": [1],
+      "explanation": "Java 8 起接口支持 default 和 static 方法；Java 支持单继承多实现，抽象类可实现多接口；接口变量隐式为 public static final。"
+    },
+    {
+      "id": 20,
+      "type": "single",
+      "question": "实现多态的两个必要条件除了继承/实现和重写之外，还包括？",
+      "options": ["使用 final 修饰类", "父类/接口引用指向子类/实现类对象", "所有方法都声明为 static", "关闭编译器优化"],
+      "answer": [1],
+      "explanation": "运行时多态依赖继承或接口实现、方法重写，以及父类/接口引用指向子类对象（向上转型）。"
+    },
+    {
+      "id": 21,
+      "type": "single",
+      "question": "关于 String 的不可变性，下列说法正确的是？",
+      "options": ["String 底层在 JDK 9+ 使用 byte[] 数组存储", "调用 str.toUpperCase() 会修改原 String 对象", "String 类可以被其他类继承", "String 拼接操作不会产生新对象"],
+      "answer": [0],
+      "explanation": "JDK 9 起 String 底层改用 byte[] + coder 节省内存；String 被 final 修饰不可继承，修改操作会返回新对象。"
+    },
+    {
+      "id": 22,
+      "type": "single",
+      "question": "StringBuilder 和 StringBuffer 的主要区别是？",
+      "options": ["StringBuilder 是不可变的，StringBuffer 是可变的", "StringBuffer 方法加了 synchronized 保证线程安全，StringBuilder 非线程安全但性能更高", "StringBuilder 只能用于单线程，不能用于多线程", "两者底层数组默认初始容量不同（16 与 32）"],
+      "answer": [1],
+      "explanation": "两者均继承 AbstractStringBuilder 且默认容量为 16；StringBuffer 线程安全，StringBuilder 无锁开销，通常单线程或局部拼接优先选 StringBuilder。"
+    },
+    {
+      "id": 23,
+      "type": "single",
+      "question": "Integer.valueOf(127) == Integer.valueOf(127) 的结果通常是？",
+      "options": ["true", "false", "编译报错", "抛出 NullPointerException"],
+      "answer": [0],
+      "explanation": "IntegerCache 默认缓存 -128 ~ 127 的 Integer 实例，valueOf(127) 返回同一个缓存对象引用，因此 == 为 true。"
+    },
+    {
+      "id": 24,
+      "type": "single",
+      "question": "自动拆箱时，如果包装类对象为 null，会发生什么？",
+      "options": ["返回默认值 0", "抛出 NullPointerException", "自动转为 -1", "编译阶段直接报错"],
+      "answer": [1],
+      "explanation": "自动拆箱底层调用 xxxValue() 方法，当包装类引用为 null 时会触发 NullPointerException。"
+    },
+    {
+      "id": 25,
+      "type": "single",
+      "question": "Java 异常体系中，Error 和 Exception 的共同父类是？",
+      "options": ["Object", "Throwable", "RuntimeException", "Exception"],
+      "answer": [1],
+      "explanation": "Throwable 是所有错误和异常的顶层父类，分为 Error 和 Exception 两大分支。"
+    },
+    {
+      "id": 26,
+      "type": "single",
+      "question": "下列哪个属于非受检异常（RuntimeException 子类）？",
+      "options": ["IOException", "SQLException", "ClassNotFoundException", "IndexOutOfBoundsException"],
+      "answer": [3],
+      "explanation": "IndexOutOfBoundsException 继承自 RuntimeException，属于非受检异常；IOException、SQLException 等属于受检异常。"
+    },
+    {
+      "id": 27,
+      "type": "single",
+      "question": "在 try-catch-finally 中，若 try 中有 return 语句且存在 finally 块，通常执行顺序是？",
+      "options": ["先执行 finally，再执行 try 中的 return", "先执行 return 退出方法，跳过 finally", "finally 一定不会执行", "编译不通过"],
+      "answer": [0],
+      "explanation": "除 JVM 退出或线程被强行终止等极端情况外，finally 会在方法真正返回前执行。"
+    },
+    {
+      "id": 28,
+      "type": "single",
+      "question": "try-with-resources 语法要求资源类必须实现哪个接口？",
+      "options": ["Serializable", "Cloneable", "AutoCloseable", "Comparable"],
+      "answer": [2],
+      "explanation": "try-with-resources 管理的资源必须实现 java.lang.AutoCloseable（Closeable 继承自 AutoCloseable），退出块时会自动调用 close()。"
+    },
+    {
+      "id": 29,
+      "type": "single",
+      "question": "Collection 接口与 Map 接口的主要区别是？",
+      "options": ["Collection 存储单列元素，Map 存储键值对（Key-Value）", "Map 继承自 Collection", "Collection 允许重复元素，Map 不允许重复值", "Map 保证元素按插入顺序排序"],
+      "answer": [0],
+      "explanation": "Collection 是单列集合根接口，Map 是双列键值映射接口，两者互不继承。"
+    },
+    {
+      "id": 30,
+      "type": "single",
+      "question": "ArrayList 底层基于动态数组实现，其默认初始容量是？",
+      "options": ["8", "10", "16", "32"],
+      "answer": [1],
+      "explanation": "ArrayList 首次添加元素时若为空数组，默认扩容至容量 10；后续扩容通常为原容量的 1.5 倍。"
+    },
+    {
+      "id": 31,
+      "type": "single",
+      "question": "LinkedList 底层在 JDK 8 中采用的数据结构是？",
+      "options": ["单向链表", "双向链表", "循环数组", "红黑树"],
+      "answer": [1],
+      "explanation": "JDK 8 中 LinkedList 基于双向链表实现，同时实现了 List 和 Deque 接口。"
+    },
+    {
+      "id": 32,
+      "type": "single",
+      "question": "HashSet 底层是如何保证元素不重复的？",
+      "options": ["仅依赖 equals()", "仅依赖 hashCode()", "先比较 hashCode()，相同再用 equals() 判断", "通过元素自然排序去重"],
+      "answer": [2],
+      "explanation": "HashSet 内部维护一个 HashMap，元素作为 key 存入；先计算 hashCode 定位桶，再通过 equals 判断是否相等。"
+    },
+    {
+      "id": 33,
+      "type": "single",
+      "question": "TreeSet 和 TreeMap 底层基于哪种数据结构实现？",
+      "options": ["哈希表", "红黑树", "跳表", "B+ 树"],
+      "answer": [1],
+      "explanation": "TreeSet 底层是 TreeMap，而 TreeMap 基于红黑树实现，支持按自然顺序或自定义 Comparator 排序。"
+    },
+    {
+      "id": 34,
+      "type": "single",
+      "question": "LinkedHashMap 相比 HashMap 多维护了什么结构以支持顺序访问？",
+      "options": ["红黑树", "双向链表", "栈", "优先队列"],
+      "answer": [1],
+      "explanation": "LinkedHashMap 在 HashMap 基础上维护了一条双向链表，可记录插入顺序或访问顺序（accessOrder）。"
+    },
+    {
+      "id": 35,
+      "type": "single",
+      "question": "Comparable 接口中的排序方法是？",
+      "options": ["compare(T o1, T o2)", "compareTo(T o)", "sort()", "equalsTo(T o)"],
+      "answer": [1],
+      "explanation": "Comparable 接口定义的是自然排序方法 compareTo(T o)；外部比较器 Comparator 定义的是 compare(T o1, T o2)。"
+    },
+    {
+      "id": 36,
+      "type": "single",
+      "question": "关于泛型擦除，下列说法正确的是？",
+      "options": ["泛型信息在运行时完全保留，可随时通过泛型类判断类型", "Java 泛型主要在编译期进行类型检查与类型擦除", "泛型类型参数可以是 int、double 等基本类型", "List<String> 和 List<Integer> 在运行时有各自的 Class 对象"],
+      "answer": [1],
+      "explanation": "Java 泛型采用类型擦除实现，编译后擦除类型参数并插入必要类型转换；类型参数不能是基本类型，运行时原始类型均为 List。"
+    },
+    {
+      "id": 37,
+      "type": "single",
+      "question": "泛型通配符 <? extends Number> 称为上界通配符，它适合用于哪种场景？",
+      "options": ["频繁向集合中添加任意 Number 子类元素", "主要从集合中读取 Number 类型元素", "向集合中添加任意 Object 对象", "替代所有泛型方法"],
+      "answer": [1],
+      "explanation": "PECS 原则（Producer Extends, Consumer Super）：? extends 适合生产者（读取），除 null 外通常不能安全写入具体子类实例。"
+    },
+    {
+      "id": 38,
+      "type": "single",
+      "question": "Java IO 中，属于字节输入流的抽象基类是？",
+      "options": ["Reader", "Writer", "InputStream", "OutputStream"],
+      "answer": [2],
+      "explanation": "字节流基类为 InputStream 和 OutputStream；字符流基类为 Reader 和 Writer。"
+    },
+    {
+      "id": 39,
+      "type": "single",
+      "question": "InputStreamReader 的主要作用是？",
+      "options": ["将字节流转换为字符流，并可指定字符编码", "将字符流转换为字节流", "提供文件随机读写能力", "实现对象序列化"],
+      "answer": [0],
+      "explanation": "InputStreamReader 是字节通向字符的桥梁，可指定 Charset（如 UTF-8）将字节解码为字符。"
+    },
+    {
+      "id": 40,
+      "type": "single",
+      "question": "Java 序列化时，若某个字段不希望被序列化，应使用哪个关键字修饰？",
+      "options": ["volatile", "transient", "native", "strictfp"],
+      "answer": [1],
+      "explanation": "transient 修饰的字段在默认 Java 序列化机制中会被忽略；static 字段也不会被序列化。"
+    },
+    {
+      "id": 41,
+      "type": "single",
+      "question": "获取 Class 对象的常见方式不包括下列哪一项？",
+      "options": ["类名.class", "对象.getClass()", "Class.forName(\"全限定类名\")", "new Class()"],
+      "answer": [3],
+      "explanation": "Class 构造器是私有的，不能直接 new Class()；可通过 .class、getClass() 或 Class.forName() 获取。"
+    },
+    {
+      "id": 42,
+      "type": "single",
+      "question": "反射调用方法时，若目标方法是 private，需要先调用哪个方法解除访问检查？",
+      "options": ["method.setAccessible(true)", "method.unlock()", "method.enablePrivate()", "method.allowAccess()"],
+      "answer": [0],
+      "explanation": "调用 AccessibleObject 的 setAccessible(true) 可抑制语言访问控制检查（注意新版 JDK 对跨模块开放有安全限制）。"
+    },
+    {
+      "id": 43,
+      "type": "single",
+      "question": "Java 类加载双亲委派模型的默认顺序是？",
+      "options": ["自定义类加载器 -> 扩展/平台类加载器 -> 启动类加载器", "启动类加载器 -> 扩展/平台类加载器 -> 应用程序类加载器", "应用程序类加载器 -> 启动类加载器 -> 扩展类加载器", "随机委派"],
+      "answer": [0],
+      "explanation": "收到加载请求时，先向上委派给父加载器尝试加载，父加载器无法完成时再由子加载器自行加载。"
+    },
+    {
+      "id": 44,
+      "type": "single",
+      "question": "双亲委派机制的核心好处之一是？",
+      "options": ["加快字节码执行速度", "避免核心类库被重复加载或篡改（如 java.lang.String）", "自动回收无用对象", "消除线程死锁"],
+      "answer": [1],
+      "explanation": "双亲委派保证核心 API 由顶层类加载器统一加载，防止用户自定义同名核心类破坏类加载体系。"
+    },
+    {
+      "id": 45,
+      "type": "single",
+      "question": "创建线程的方式中，实现哪个接口可以有返回值且能抛出受检异常？",
+      "options": ["Runnable", "Callable", "ThreadLocal", "Serializable"],
+      "answer": [1],
+      "explanation": "Callable 的 call() 方法有泛型返回值，并声明 throws Exception；常配合 Future 或 FutureTask 使用。"
+    },
+    {
+      "id": 46,
+      "type": "single",
+      "question": "调用线程的 start() 与直接调用 run() 的区别是？",
+      "options": ["两者都会启动新线程", "start() 会启动新线程并在其中执行 run()，直接调用 run() 只是普通方法调用", "run() 会自动设置守护线程属性", "start() 可以在线程终止后再次调用"],
+      "answer": [1],
+      "explanation": "start() 触发线程调度并新建执行流调用 run()；直接调 run() 在当前调用线程同步执行，且同一 Thread 实例不能重复 start()。"
+    },
+    {
+      "id": 47,
+      "type": "single",
+      "question": "线程的 SLEEP（TIMED_WAITING）状态与 WAIT（WAITING/TIMED_WAITING）状态的主要区别之一是？",
+      "options": ["sleep() 会释放对象锁，wait() 不会释放", "wait() 会释放当前持有的对象锁，sleep() 不会释放锁", "两者都会释放锁", "sleep() 只能在 synchronized 块中调用"],
+      "answer": [1],
+      "explanation": "Thread.sleep() 不会释放持有的锁；Object.wait() 会释放当前对象监视器锁并进入等待队列，被唤醒后需重新竞争锁。"
+    },
+    {
+      "id": 48,
+      "type": "single",
+      "question": "volatile 关键字能够保证？",
+      "options": ["复合操作的原子性（如 count++）", "变量的内存可见性与禁止指令重排", "自动为代码块加互斥锁", "永久阻止线程上下文切换"],
+      "answer": [1],
+      "explanation": "volatile 通过内存屏障保证可见性与有序性，但不保证复合操作（如读-改-写）的原子性。"
+    },
+    {
+      "id": 49,
+      "type": "single",
+      "question": "ThreadLocal 的主要作用是？",
+      "options": ["在多个线程间共享同一个可变变量", "为每个使用该变量的线程提供独立的变量副本，实现线程隔离", "替代 synchronized 实现跨进程同步", "自动清理线程池核心线程"],
+      "answer": [1],
+      "explanation": "ThreadLocal 将数据绑定在当前线程的 ThreadLocalMap 中，实现线程间数据隔离；使用完建议调用 remove() 防止内存泄漏。"
+    },
+    {
+      "id": 50,
+      "type": "single",
+      "question": "ThreadPoolExecutor 的核心参数中，当核心线程满且工作队列已满时，新任务会？",
+      "options": ["直接丢弃并抛异常", "创建非核心线程执行（未达到 maximumPoolSize 时）", "立即清空队列", "阻塞主线程直到队列有空位"],
+      "answer": [1],
+      "explanation": "线程池任务调度顺序为：核心线程 -> workQueue -> 非核心线程（至 maximumPoolSize） -> 拒绝策略（RejectedExecutionHandler）。"
+    },
+    {
+      "id": 51,
+      "type": "single",
+      "question": "ThreadPoolExecutor 默认的拒绝策略 AbortPolicy 的行为是？",
+      "options": ["静默丢弃任务", "由调用者线程直接运行任务", "抛出 RejectedExecutionException", "丢弃队列中最旧的任务"],
+      "answer": [2],
+      "explanation": "AbortPolicy 会直接抛出 RejectedExecutionException；CallerRunsPolicy 由调用线程执行，DiscardPolicy 静默丢弃，DiscardOldestPolicy 丢弃队头任务。"
+    },
+    {
+      "id": 52,
+      "type": "single",
+      "question": "ReentrantLock 相比 synchronized 的特性中，不包括？",
+      "options": ["支持公平锁与非公平锁选择", "支持可中断锁获取（lockInterruptibly）", "支持超时尝试获取锁（tryLock）", "退出代码块时无需手动 unlock 也能自动释放"],
+      "answer": [3],
+      "explanation": "ReentrantLock 必须显式调用 lock() 获取并在 finally 中调用 unlock() 释放，不会像 synchronized 那样自动释放。"
+    },
+    {
+      "id": 53,
+      "type": "single",
+      "question": "JDK 8 中 ConcurrentHashMap 的底层实现采用了？",
+      "options": ["分段锁（Segment 数组）", "Node 数组 + 链表/红黑树 + CAS + synchronized", "全局互斥锁", "跳表"],
+      "answer": [1],
+      "explanation": "JDK 8 的 ConcurrentHashMap 放弃了 Segment 分段锁，改用 Node 数组 + 链表/红黑树，锁粒度细化到单个桶头节点（synchronized + CAS）。"
+    },
+    {
+      "id": 54,
+      "type": "single",
+      "question": "关于 Java 枚举（enum），下列说法错误的是？",
+      "options": ["枚举类默认继承自 java.lang.Enum", "枚举构造方法默认是 private 的，不能在外部用 new 实例化", "枚举实例可以拥有字段和方法", "枚举类可以使用 extends 继承其他类"],
+      "answer": [3],
+      "explanation": "枚举类隐式继承自 java.lang.Enum，由于 Java 单继承限制，枚举不能再继承其他类，但可以实现接口。"
+    },
+    {
+      "id": 55,
+      "type": "single",
+      "question": "Lambda 表达式捕获外部局部变量时，该局部变量必须满足？",
+      "options": ["必须是 static 变量", "必须是 final 或事实上的 final（effectively final）", "必须是 public 访问级别", "必须是基本数据类型"],
+      "answer": [1],
+      "explanation": "Lambda 捕获的是变量值副本而非栈帧引用，要求局部变量为 final 或赋值后不再修改（effectively final），以保证并发与作用域安全。"
+    },
+    {
+      "id": 56,
+      "type": "single",
+      "question": "Stream 流操作中，下列哪个属于中间操作（Intermediate Operation）？",
+      "options": ["collect()", "forEach()", "filter()", "count()"],
+      "answer": [2],
+      "explanation": "filter()、map()、sorted() 等返回 Stream 的操作是中间操作，具有惰性求值特性；collect()、forEach()、count() 是终端操作。"
+    },
+    {
+      "id": 57,
+      "type": "single",
+      "question": "Optional 类的主要设计目的是？",
+      "options": ["完全替代所有数组", "更明确地表达可能为空的值，减少显式 null 判断与 NPE 风险", "实现集合的深拷贝", "提高序列化性能"],
+      "answer": [1],
+      "explanation": "Optional 用于包装可能为 null 的返回结果，通过 orElse、orElseGet、ifPresent 等方法规范空值处理。"
+    },
+    {
+      "id": 58,
+      "type": "single",
+      "question": "Java 8 引入的 java.time 包中，表示不可变日期（不含时间与时区）的类是？",
+      "options": ["Date", "LocalDate", "Calendar", "Timestamp"],
+      "answer": [1],
+      "explanation": "LocalDate 表示年-月-日；LocalDateTime 表示日期时间；Instant 表示时间戳；它们都是线程安全的不可变对象。"
+    },
+    {
+      "id": 59,
+      "type": "single",
+      "question": "关于对象的浅拷贝与深拷贝，下列说法正确的是？",
+      "options": ["浅拷贝会递归复制所有引用字段指向的新对象", "浅拷贝只复制基本类型字段和引用地址，引用字段仍指向同一对象", "深拷贝不需要处理嵌套引用对象", "Object.clone() 默认就是深拷贝"],
+      "answer": [1],
+      "explanation": "Object.clone() 默认为浅拷贝，引用字段指向同一对象；深拷贝需递归复制引用指向的对象。"
+    },
+    {
+      "id": 60,
+      "type": "single",
+      "question": "下列关于方法参数的传递机制，Java 采用的是？",
+      "options": ["基本类型值传递，引用类型引用传递", "统一按值传递（引用类型传递的是对象引用的副本）", "统一按引用传递", "由 JVM 在运行时决定"],
+      "answer": [1],
+      "explanation": "Java 只有值传递：基本类型传递值的副本，引用类型传递对象引用地址的副本；在方法内给形参重新赋值不会改变实参指向。"
+    },
+    {
+      "id": 61,
+      "type": "single",
+      "question": "若一个类重写了 equals() 但没有重写 hashCode()，放入 HashSet 时可能出现什么问题？",
+      "options": ["编译直接报错", "两个 equals() 返回 true 的对象可能拥有不同 hashCode，导致集合中出现重复元素", "HashSet 无法插入任何元素", "会自动抛出 ClassCastException"],
+      "answer": [1],
+      "explanation": "HashSet 依赖 hashCode 定位桶；若 equals 相等但 hashCode 不同，可能落入不同桶而导致逻辑重复对象被同时存入。"
+    },
+    {
+      "id": 62,
+      "type": "single",
+      "question": "关于内部类，非静态内部类（成员内部类）与外部类的关系是？",
+      "options": ["非静态内部类不持有外部类引用", "非静态内部类隐式持有外部类实例引用，可直接访问外部类成员", "非静态内部类中可以定义静态变量", "非静态内部类不能被实例化"],
+      "answer": [1],
+      "explanation": "非静态内部类隐式持有外部类引用（Outer.this），因此必须在外部类实例存在时创建，且不当持有可能引发内存泄漏。"
+    },
+    {
+      "id": 63,
+      "type": "single",
+      "question": "静态内部类与非静态内部类的显著区别之一是？",
+      "options": ["静态内部类不能访问外部类的任何成员", "静态内部类不隐式持有外部类实例引用，可直接通过外部类名实例化", "静态内部类不能有构造方法", "静态内部类不能实现接口"],
+      "answer": [1],
+      "explanation": "静态内部类不依赖外部类实例，可直接 new Outer.Inner()，仅能直接访问外部类的静态成员。"
+    },
+    {
+      "id": 64,
+      "type": "single",
+      "question": "Java 垃圾回收中，判断对象是否存活的主流算法是？",
+      "options": ["引用计数法", "可达性分析算法（GC Roots）", "标记-整理算法", "复制算法"],
+      "answer": [1],
+      "explanation": "JVM 使用可达性分析从 GC Roots 出发追踪引用链，不可达对象被判定为可回收；引用计数法无法解决循环引用问题。"
+    },
+    {
+      "id": 65,
+      "type": "single",
+      "question": "下列哪一项通常不属于 JVM 的 GC Roots？",
+      "options": ["虚拟机栈中引用的对象", "方法区中类静态属性引用的对象", "本地方法栈（JNI）引用的对象", "两个互相引用的普通堆对象"],
+      "answer": [3],
+      "explanation": "互相引用的普通堆对象若无法从栈帧、静态变量、常量池、JNI 等 GC Roots 到达，依然会被判定为垃圾。"
+    },
+    {
+      "id": 66,
+      "type": "single",
+      "question": "Java 四种引用强度从强到弱的排列顺序是？",
+      "options": ["强引用 > 软引用 > 弱引用 > 虚引用", "强引用 > 弱引用 > 软引用 > 虚引用", "软引用 > 强引用 > 弱引用 > 虚引用", "虚引用 > 弱引用 > 软引用 > 强引用"],
+      "answer": [0],
+      "explanation": "StrongReference > SoftReference（内存不足时回收） > WeakReference（下次 GC 即回收） > PhantomReference（仅用于跟踪回收通知）。"
+    },
+    {
+      "id": 67,
+      "type": "single",
+      "question": "关于 JVM 运行时数据区，下列哪个区域是线程私有的？",
+      "options": ["堆（Heap）", "方法区（Metaspace）", "程序计数器（Program Counter Register）", "直接内存"],
+      "answer": [2],
+      "explanation": "程序计数器、Java 虚拟机栈、本地方法栈均为线程私有；堆和方法区（元空间）为线程共享。"
+    },
+    {
+      "id": 68,
+      "type": "single",
+      "question": "方法递归调用过深而未设置合理终止条件，最容易引发哪种异常？",
+      "options": ["OutOfMemoryError", "StackOverflowError", "ArrayIndexOutOfBoundsException", "NumberFormatException"],
+      "answer": [1],
+      "explanation": "每次方法调用都会创建栈帧压入虚拟机栈，递归层次过深超出栈深度限制时会抛出 StackOverflowError。"
+    },
+    {
+      "id": 69,
+      "type": "single",
+      "question": "在集合遍历时，若使用增强 for 循环（for-each）期间直接调用 list.remove()，通常会发生？",
+      "options": ["正常删除并继续遍历", "抛出 ConcurrentModificationException", "自动清空集合", "编译不通过"],
+      "answer": [1],
+      "explanation": "增强 for 底层使用 Iterator，直接调用集合自身的 remove/add 会导致 modCount 与 expectedModCount 不一致，触发快速失败（fail-fast）。"
+    },
+    {
+      "id": 70,
+      "type": "single",
+      "question": "关于 String.intern() 方法，下列说法正确的是？",
+      "options": ["它会把字符串从堆中彻底删除", "它会尝试将字符串放入常量池并返回常量池中的引用", "它只对空字符串有效", "它会使 String 变为可变对象"],
+      "answer": [1],
+      "explanation": "intern() 用于在运行时将字符串加入字符串常量池（不同 JDK 版本在常量池记录引用或副本的细节略有差异）。"
+    },
+    {
+      "id": 71,
+      "type": "multiple",
+      "question": "关于 synchronized，下列说法正确的有？",
+      "options": ["它是可重入锁", "正常退出同步块时会自动释放锁", "它支持公平锁", "它可以作用于静态方法"],
+      "answer": [0, 1, 3],
+      "explanation": "synchronized 是可重入的非公平锁；同步方法或代码块正常结束或抛出异常时都会释放锁。静态同步方法锁定的是 Class 对象。"
+    },
+    {
+      "id": 72,
+      "type": "multiple",
+      "question": "下列哪些属于 Java 的 8 种基本数据类型？",
+      "options": ["byte", "short", "String", "char"],
+      "answer": [0, 1, 3],
+      "explanation": "8 种基本数据类型为 byte、short、int、long、float、double、char、boolean；String 是引用类型。"
+    },
+    {
+      "id": 73,
+      "type": "multiple",
+      "question": "关于方法重写（Override），下列说法正确的有？",
+      "options": ["方法名和参数列表必须与父类被重写方法一致", "子类方法的访问修饰符不能比父类更严格", "子类方法抛出的受检异常不能比父类更宽泛", "private 方法和 static 方法可以被子类重写"],
+      "answer": [0, 1, 2],
+      "explanation": "private 方法不可见、static 方法属于类级别（存在隐藏而非重写），均不能被重写。"
+    },
+    {
+      "id": 74,
+      "type": "multiple",
+      "question": "关于 Object 类中定义的方法，下列说法正确的有？",
+      "options": ["equals() 和 hashCode()", "toString() 和 getClass()", "wait()、notify() 和 notifyAll()", "clone() 和 finalize()"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "以上方法均定义在 java.lang.Object 中（注意 finalize() 自 JDK 9 起已标记为 deprecated）。"
+    },
+    {
+      "id": 75,
+      "type": "multiple",
+      "question": "下列哪些集合类实现了 List 接口？",
+      "options": ["ArrayList", "LinkedList", "Vector", "HashSet"],
+      "answer": [0, 1, 2],
+      "explanation": "ArrayList、LinkedList 和 Vector 都实现了 List 接口；HashSet 实现的是 Set 接口。"
+    },
+    {
+      "id": 76,
+      "type": "multiple",
+      "question": "关于 HashMap 的特性，下列说法正确的有？",
+      "options": ["允许 null 键和 null 值", "线程不安全，多线程并发 put 可能导致数据丢失或死循环（JDK 7）", "迭代顺序不保证与插入顺序一致", "默认初始容量为 10"],
+      "answer": [0, 1, 2],
+      "explanation": "HashMap 默认初始容量为 16（且容量始终为 2 的幂次方），负载因子默认 0.75；允许一个 null 键和多个 null 值。"
+    },
+    {
+      "id": 77,
+      "type": "multiple",
+      "question": "关于 ConcurrentHashMap，下列说法正确的有？",
+      "options": ["不允许 key 或 value 为 null", "JDK 8 中采用 Node 数组 + 链表/红黑树", "比 Hashtable 拥有更高的并发度", "完全等同于 Collections.synchronizedMap()"],
+      "answer": [0, 1, 2],
+      "explanation": "ConcurrentHashMap 明确禁止 null 键和 null 值（避免并发语义歧义）；通过细粒度锁与 CAS 提升并发性能。"
+    },
+    {
+      "id": 78,
+      "type": "multiple",
+      "question": "关于 Java 异常处理的说法，正确的有？",
+      "options": ["受检异常（Checked Exception）在编译期就必须处理（捕获或声明抛出）", "一个 try 块可以搭配多个 catch 块", "捕获异常时，子类异常 catch 应放在父类异常 catch 之前", "finally 块中的 return 会覆盖 try 中的返回值"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "若 catch 顺序把父类放前面，子类分支将不可达导致编译报错；finally 中显式 return 会覆盖 try/catch 的返回结果。"
+    },
+    {
+      "id": 79,
+      "type": "multiple",
+      "question": "关于线程生命周期与状态转换，下列说法正确的有？",
+      "options": ["NEW 状态的线程尚未启动，未执行 start()", "BLOCKED 状态通常表示线程正在等待获取监视器锁进入同步块/方法", "调用 yield() 会让出 CPU 时间片，但不释放已持有的锁", "线程执行完 run() 后进入 TERMINATED 状态"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "Thread.State 包含 NEW、RUNNABLE、BLOCKED、WAITING、TIMED_WAITING、TERMINATED；yield() 仅提示调度器让出时间片，不释放锁。"
+    },
+    {
+      "id": 80,
+      "type": "multiple",
+      "question": "关于 volatile 关键字，下列说法正确的有？",
+      "options": ["可保证多线程对该变量的修改具有可见性", "可禁止编译器和处理器进行特定重排", "能保证复合操作（如 i++）的原子性", "常用于双重检查锁定（DCL）单例模式的实例变量"],
+      "answer": [0, 1, 3],
+      "explanation": "volatile 不保证 i++ 的原子性；在 DCL 单例中修饰 instance 可防止对象未完全初始化就被其他线程看到。"
+    },
+    {
+      "id": 81,
+      "type": "multiple",
+      "question": "关于线程池（ThreadPoolExecutor）的使用建议，正确的有？",
+      "options": ["推荐显式通过 ThreadPoolExecutor 构造器创建，明确核心线程数、队列和拒绝策略", "Executors.newFixedThreadPool() 使用无界队列 LinkedBlockingQueue，存在 OOM 风险", "Executors.newCachedThreadPool() 最大线程数为 Integer.MAX_VALUE，高并发下可能创建过多线程", "任务执行完后可调用 shutdown() 平缓关闭线程池"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "阿里巴巴 Java 开发手册明确建议显式指定线程池参数，避免无界队列或无上限线程数带来的资源耗尽风险。"
+    },
+    {
+      "id": 82,
+      "type": "multiple",
+      "question": "关于 ThreadLocal 的使用，下列说法正确的有？",
+      "options": ["ThreadLocalMap 的 Entry 对 key（ThreadLocal）使用弱引用", "线程池复用线程时，若未及时调用 remove()，可能导致 Value 无法回收引发内存泄漏", "ThreadLocal 适合用于线程间传值共享状态", "InheritableThreadLocal 可在父子线程创建时传递上下文值"],
+      "answer": [0, 1, 3],
+      "explanation": "ThreadLocal 用于线程隔离而非共享状态；线程池中线程复用会导致 Entry 的 value 仍被强引用，需在 finally 中调用 remove()。"
+    },
+    {
+      "id": 83,
+      "type": "multiple",
+      "question": "下列哪些属于 Java 反射机制的能力与特点？",
+      "options": ["运行时获取类的构造器、字段和方法信息", "运行时动态创建对象和调用方法", "反射调用通常比直接方法调用存在一定性能开销", "可以绕过泛型在编译期的类型检查往集合中存入元素"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "泛型信息在编译期擦除，通过反射获取 List 的 add 方法并 invoke 可绕过编译期泛型类型校验。"
+    },
+    {
+      "id": 84,
+      "type": "multiple",
+      "question": "关于类加载的生命周期阶段，下列哪些属于类加载过程？",
+      "options": ["加载（Loading）", "验证、准备、解析（Linking）", "初始化（Initialization）", "垃圾回收（Garbage Collection）"],
+      "answer": [0, 1, 2],
+      "explanation": "类加载过程主要包括加载、连接（验证、准备、解析）和初始化；垃圾回收属于内存管理范畴。"
+    },
+    {
+      "id": 85,
+      "type": "multiple",
+      "question": "关于 Java 8 Stream API，下列说法正确的有？",
+      "options": ["Stream 不会修改原始数据源", "Stream 只能被消费一次，重复消费会抛 IllegalStateException", "parallelStream() 底层默认使用 ForkJoinPool.commonPool()", "中间操作在没有终端操作时不会真正执行"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "Stream 是单次消费的惰性数据管道，不改变源集合，并行流默认共享公共 ForkJoin 线程池。"
+    },
+    {
+      "id": 86,
+      "type": "multiple",
+      "question": "关于接口（interface）的设计与特性，下列说法正确的有？",
+      "options": ["接口可以继承多个其他接口", "实现类必须实现接口中的所有抽象方法（除非实现类为抽象类）", "接口中的字段默认是 public static final", "接口不能包含任何方法实现"],
+      "answer": [0, 1, 2],
+      "explanation": "Java 8 起接口支持 default 和 static 方法实现，Java 9 起还支持 private 接口方法，因此并非不能包含方法实现。"
+    },
+    {
+      "id": 87,
+      "type": "multiple",
+      "question": "关于 Java 字符编码与字符串处理，下列说法正确的有？",
+      "options": ["String.getBytes() 未指定字符集时会使用平台默认字符集，跨环境易乱码", "推荐在编解码时显式指定 StandardCharsets.UTF_8", "一个中文字符在 UTF-8 编码下通常占 3 个字节", "char 类型可以存储任意一个 Unicode 补充平面字符（如部分 Emoji）"],
+      "answer": [0, 1, 2],
+      "explanation": "UTF-16 补充平面字符（码点 > U+FFFF）在 Java 中由两个 char（代理对 / surrogate pair）表示，单个 char 无法完整表示。"
+    },
+    {
+      "id": 88,
+      "type": "multiple",
+      "question": "下列哪些情况可能导致 Java 应用发生内存泄漏（Memory Leak）？",
+      "options": ["静态集合长期持有不再使用的对象引用", "未关闭的 IO 流、数据库连接或监听器回调", "ThreadLocal 使用后未调用 remove()（尤其在线程池中）", "局部变量方法执行结束后出栈"],
+      "answer": [0, 1, 2],
+      "explanation": "局部变量随栈帧销毁而释放引用；静态集合、未注销监听器和未清理的 ThreadLocal 会使对象长期可达而无法回收。"
+    },
+    {
+      "id": 89,
+      "type": "multiple",
+      "question": "关于死锁产生的四个必要条件，包含下列哪些？",
+      "options": ["互斥条件", "占有并等待", "不可剥夺", "循环等待"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "死锁四大必要条件为互斥、持有并等待、不可抢占（不可剥夺）和循环等待，破坏任一条件即可预防死锁。"
+    },
+    {
+      "id": 90,
+      "type": "multiple",
+      "question": "关于 JVM 分代收集与常见垃圾回收器，下列说法正确的有？",
+      "options": ["新生代对象朝生夕死，常采用标记-复制算法", "老年代对象存活时间较长，常采用标记-清除或标记-整理算法", "G1 收集器将堆划分为多个大小相等的 Region，兼顾吞吐量与停顿时间", "Serial 收集器是多线程并发收集器"],
+      "answer": [0, 1, 2],
+      "explanation": "Serial 是单线程垃圾收集器，停顿时间较长，适合客户端或单核小内存场景。"
+    },
+    {
+      "id": 91,
+      "type": "short",
+      "question": "请简述 Java 中 == 和 equals() 的区别。",
+      "answer": "== 对于基本数据类型比较值；对于引用类型默认比较对象的内存地址。equals() 是 Object 提供的方法，默认实现也是比较地址，但 String、Integer 等类重写后通常用于比较对象内容。",
+      "explanation": "面试时可补充：重写 equals() 时通常也要重写 hashCode()，保证相等对象具有相同哈希码。"
+    },
+    {
+      "id": 92,
+      "type": "short",
+      "question": "请简述重载（Overload）和重写（Override）的区别。",
+      "answer": "重载发生在同一个类中，方法名相同、参数列表（类型、个数或顺序）不同，与返回值和访问修饰符无关；重写发生在父子类之间，方法名和参数列表必须相同，子类方法返回值类型需兼容（协变），访问权限不能比父类更严格，抛出的受检异常不能更宽泛。",
+      "explanation": "重载在编译期根据实参静态绑定，重写在运行期根据实际对象类型动态绑定。"
+    },
+    {
+      "id": 93,
+      "type": "short",
+      "question": "为什么重写 equals() 时通常也要重写 hashCode()？",
+      "answer": "Java 约定若两个对象通过 equals() 判定为相等，则它们的 hashCode() 必须相同。HashMap、HashSet 等哈希集合会先用 hashCode() 定位存储桶，再用 equals() 比对；若只重写 equals() 不重写 hashCode()，会导致相等对象哈希值不同，破坏集合去重与查找逻辑。",
+      "explanation": "反之，hashCode() 相同的两个对象，equals() 不一定相等（即哈希冲突）。"
+    },
+    {
+      "id": 94,
+      "type": "short",
+      "question": "请简述 ArrayList 和 LinkedList 的核心区别及适用场景。",
+      "answer": "ArrayList 基于动态数组实现，支持 O(1) 随机访问，尾部追加高效，但中间插入/删除可能需要移动元素并涉及扩容；LinkedList 基于双向链表实现，头尾插入删除高效，但按索引随机访问需要遍历，平均时间复杂度为 O(n)，且节点内存开销更大。日常开发大多数随机访问与遍历场景优先使用 ArrayList。",
+      "explanation": "实际业务中即使频繁插入删除，ArrayList 凭借连续内存与缓存局部性在不少场景下也未必慢于 LinkedList。"
+    },
+    {
+      "id": 95,
+      "type": "short",
+      "question": "请简述 final、finally 和 finalize 的区别。",
+      "answer": "final 是修饰符，可用于修饰类（不可继承）、方法（不可重写）和变量（赋值后不可修改引用或值）；finally 是异常处理块，通常用于释放资源，在 try/catch 之后、方法返回前执行；finalize() 是 Object 的受保护方法，曾在对象被 GC 回收前提供清理钩子，但因执行时机不确定且易引发问题，现代 Java 已废弃不推荐使用。",
+      "explanation": "资源清理推荐使用 try-with-resources 或显式 close() 方法。"
+    },
+    {
+      "id": 96,
+      "type": "short",
+      "question": "请简述 String、StringBuilder 和 StringBuffer 的区别。",
+      "answer": "String 底层字符/字节数组不可变，每次修改都会生成新对象；StringBuilder 和 StringBuffer 可变，直接在原缓冲区修改以减少对象创建。StringBuffer 的公开方法大多带 synchronized 修饰，线程安全但有锁开销；StringBuilder 非线程安全，单线程或方法内局部拼接性能更高。",
+      "explanation": "循环内拼接字符串应避免直接使用 + 产生大量中间对象，可显式使用 StringBuilder。"
+    },
+    {
+      "id": 97,
+      "type": "short",
+      "question": "请简述 Java 线程池（ThreadPoolExecutor）的核心参数及任务提交执行流程。",
+      "answer": "核心参数包括 corePoolSize（核心线程数）、maximumPoolSize（最大线程数）、keepAliveTime 与 unit（非核心线程空闲存活时间）、workQueue（任务阻塞队列）、threadFactory（线程工厂）和 handler（拒绝策略）。提交任务时：先看核心线程是否未满，未满则创建核心线程执行；若已满则尝试入队；若队列已满且线程数小于 maximumPoolSize，则创建非核心线程执行；否则触发拒绝策略。",
+      "explanation": "注意区分队列容量与 maximumPoolSize 的先后触发顺序。"
+    },
+    {
+      "id": 98,
+      "type": "short",
+      "question": "请简述 wait() 和 sleep() 的主要区别。",
+      "answer": "1）所属类不同：wait() 是 Object 的实例方法，sleep() 是 Thread 的静态方法；2）锁行为不同：wait() 会释放当前持有的对象锁，sleep() 不会释放锁；3）使用前提不同：wait() 必须在同步上下文（持有对象监视器锁）中调用，sleep() 随处可调用；4）唤醒机制不同：wait() 可被 notify()/notifyAll() 唤醒或超时唤醒，sleep() 到达指定时间或被中断唤醒。",
+      "explanation": "两者都会响应线程中断并抛出 InterruptedException。"
+    },
+    {
+      "id": 99,
+      "type": "short",
+      "question": "请简述什么是双亲委派模型，以及它的作用。",
+      "answer": "双亲委派模型指类加载器收到类加载请求时，先委派给父加载器去完成，层层向上直到启动类加载器；只有当父加载器反馈无法加载该类时，子加载器才会尝试自己加载。其核心作用是保证 Java 核心类库（如 java.lang.*）在各加载器环境下的一致性与安全性，防止核心类被篡改或重复加载。",
+      "explanation": "如 JDBC SPI、Tomcat 等场景会通过线程上下文类加载器（TCCL）打破双亲委派以加载实现类。"
+    },
+    {
+      "id": 100,
+      "type": "short",
+      "question": "请简述 Java 中值传递的含义，并说明方法内修改引用参数指向的新对象为何不影响外部变量。",
+      "answer": "Java 中方法参数传递均为值传递。对于引用类型参数，传入方法的是对象引用的拷贝（即指向堆中对象的地址值副本）。在方法内部将形参指向新对象（param = new Person(...)），只是修改了局部形参副本的指向，外部实参变量依然指向原对象，因此不会影响外部引用。",
+      "explanation": "若在方法内通过该引用修改原对象内部字段（如 param.setName(...)），由于指向同一堆对象，外部能看到字段变化。"
     }
   ]
 }
