@@ -1,54 +1,46 @@
 name: Deploy to GitHub Pages
 
 on:
-  # 推送代码到 main 分支时自动触发部署（如主分支为 master，请修改此处）
   push:
     branches:
       - main
-  # 支持在 GitHub 仓库的 Actions 页面手动点击触发部署
   workflow_dispatch:
 
-# 设置 GitHub Pages 部署所需的最小权限
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# 同一时间仅保留最新的一次部署任务，避免连续推送产生并发冲突
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  # 任务一：安装依赖并构建静态产物
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: 20
-          cache: npm
+          node-version: 24
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install
 
       - name: Build project
         run: npm run build
 
-      # SPA History 路由兜底：防止直接访问或刷新 /quiz、/quiz/java/java-core 时出现 404
       - name: Add 404.html fallback for SPA
         run: cp dist/index.html dist/404.html
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 
-  # 任务二：将构建产物发布到 GitHub Pages
   deploy:
     environment:
       name: github-pages
@@ -58,4 +50,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
