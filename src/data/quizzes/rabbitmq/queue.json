@@ -1,0 +1,30 @@
+{
+  "id": "rabbitmq/queue",
+  "title": "RabbitMQ 队列（Queue）与可靠性",
+  "category": "rabbitmq",
+  "questions": [
+    {
+      "id": 1,
+      "type": "single",
+      "question": "消息被拒绝（basic.reject / basic.nack）且 requeue=false 时，若队列配置了死信交换机，消息会？",
+      "options": ["直接丢弃", "转入死信交换机（DLX）", "重新回到原队列头部", "阻塞生产者"],
+      "answer": [1],
+      "explanation": "满足死信条件（拒收且不重入队、消息过期、队列达到最大长度）时，消息会被投递到配置的死信交换机。"
+    },
+    {
+      "id": 2,
+      "type": "multiple",
+      "question": "保障 RabbitMQ 消息不丢失通常需要关注哪些环节？",
+      "options": ["生产者 Confirm 确认机制", "队列与消息持久化", "消费者手动 ACK", "关闭自动创建队列"],
+      "answer": [0, 1, 2],
+      "explanation": "消息可靠性需要覆盖生产端投递确认、Broker 持久化以及消费端处理完成后再 ACK。"
+    },
+    {
+      "id": 3,
+      "type": "short",
+      "question": "请简述延迟队列在订单超时关单场景下的常见实现思路。",
+      "answer": "可通过 TTL + 死信队列（DLX）实现，将待支付消息发送到带过期时间的延迟队列，过期后自动路由到死信队列并由消费者处理关单；也可使用 rabbitmq_delayed_message_exchange 插件直接调度延迟消息。",
+      "explanation": "使用 TTL + 死信队列时需注意队头阻塞问题，插件方式在单条消息延迟时间不一致时更灵活。"
+    }
+  ]
+}

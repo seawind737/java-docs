@@ -1,0 +1,38 @@
+[
+  {
+    "id": "java/java-core",
+    "category": "java",
+    "categoryLabel": "Java",
+    "slug": "java-core",
+    "title": "Java 核心与集合并发",
+    "description": "涵盖基本类型、HashMap、ConcurrentHashMap、volatile、synchronized 与常见高频面试题。",
+    "path": "/java/java-core.json"
+  },
+  {
+    "id": "java/java-thread",
+    "category": "java",
+    "categoryLabel": "Java",
+    "slug": "java-thread",
+    "title": "Java 多线程与线程池",
+    "description": "聚焦线程生命周期、ThreadPoolExecutor 核心参数、锁机制与并发编程实践。",
+    "path": "/java/java-thread.json"
+  },
+  {
+    "id": "rabbitmq/exchange",
+    "category": "rabbitmq",
+    "categoryLabel": "RabbitMQ",
+    "slug": "exchange",
+    "title": "RabbitMQ 交换机（Exchange）",
+    "description": "详解 Direct、Topic、Fanout、Headers 交换机路由规则与消息投递机制。",
+    "path": "/rabbitmq/exchange.json"
+  },
+  {
+    "id": "rabbitmq/queue",
+    "category": "rabbitmq",
+    "categoryLabel": "RabbitMQ",
+    "slug": "queue",
+    "title": "RabbitMQ 队列（Queue）与可靠性",
+    "description": "覆盖队列持久化、死信队列、延迟队列、ACK 确认机制与消息堆积治理。",
+    "path": "/rabbitmq/queue.json"
+  }
+]

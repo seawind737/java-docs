@@ -1,0 +1,38 @@
+{
+  "id": "java/java-core",
+  "title": "Java 核心与集合并发",
+  "category": "java",
+  "questions": [
+    {
+      "id": 1,
+      "type": "single",
+      "question": "下列哪个不是 Java 的基本数据类型？",
+      "options": ["int", "boolean", "String", "double"],
+      "answer": [2],
+      "explanation": "String 是引用类型，不属于 8 种基本数据类型。Java 基本类型包括 byte、short、int、long、float、double、char、boolean。"
+    },
+    {
+      "id": 2,
+      "type": "single",
+      "question": "JDK 8 中 HashMap 的底层数据结构主要是？",
+      "options": ["数组 + 链表 + 红黑树", "纯数组", "纯链表", "二叉搜索树"],
+      "answer": [0],
+      "explanation": "JDK 8 的 HashMap 采用数组、链表和红黑树；当链表长度达到 8 且数组容量达到 64 时，链表会树化。"
+    },
+    {
+      "id": 3,
+      "type": "multiple",
+      "question": "关于 synchronized，下列说法正确的有？",
+      "options": ["它是可重入锁", "正常退出同步块时会自动释放锁", "它支持公平锁", "它可以作用于静态方法"],
+      "answer": [0, 1, 3],
+      "explanation": "synchronized 是可重入的非公平锁；同步方法或代码块正常结束或抛出异常时都会释放锁。静态同步方法锁定的是 Class 对象。"
+    },
+    {
+      "id": 4,
+      "type": "short",
+      "question": "请简述 Java 中 == 和 equals() 的区别。",
+      "answer": "== 对于基本数据类型比较值；对于引用类型默认比较对象的内存地址。equals() 是 Object 提供的方法，默认实现也是比较地址，但 String、Integer 等类重写后通常用于比较对象内容。",
+      "explanation": "面试时可补充：重写 equals() 时通常也要重写 hashCode()，保证相等对象具有相同哈希码。"
+    }
+  ]
+}

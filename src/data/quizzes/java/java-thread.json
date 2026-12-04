@@ -1,0 +1,30 @@
+{
+  "id": "java/java-thread",
+  "title": "Java 多线程与线程池",
+  "category": "java",
+  "questions": [
+    {
+      "id": 1,
+      "type": "single",
+      "question": "ThreadPoolExecutor 中，当核心线程满且阻塞队列满，但未达到最大线程数时，新任务会？",
+      "options": ["直接拒绝", "创建非核心线程执行", "替换队头任务", "阻塞等待核心线程"],
+      "answer": [1],
+      "explanation": "核心线程忙且 workQueue 已满时，若当前线程数小于 maximumPoolSize，会创建新线程处理任务；否则执行拒绝策略。"
+    },
+    {
+      "id": 2,
+      "type": "multiple",
+      "question": "ThreadPoolExecutor 的核心构造参数包括哪些？",
+      "options": ["corePoolSize", "maximumPoolSize", "keepAliveTime", "workQueue"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "线程池核心参数包括核心线程数、最大线程数、空闲线程存活时间、工作队列、线程工厂和拒绝策略等。"
+    },
+    {
+      "id": 3,
+      "type": "short",
+      "question": "请简述 synchronized 和 ReentrantLock 的主要区别。",
+      "answer": "synchronized 是关键字，由 JVM 自动加锁和释放，支持可重入，默认非公平；ReentrantLock 是 JUC 提供的显式锁，需要手动 lock/unlock，支持公平锁、可中断获取锁、tryLock 超时尝试和多个 Condition 条件队列。",
+      "explanation": "使用 ReentrantLock 时通常在 finally 中释放锁，避免异常导致锁无法释放。"
+    }
+  ]
+}

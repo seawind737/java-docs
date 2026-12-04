@@ -1,0 +1,30 @@
+{
+  "id": "rabbitmq/exchange",
+  "title": "RabbitMQ 交换机（Exchange）",
+  "category": "rabbitmq",
+  "questions": [
+    {
+      "id": 1,
+      "type": "single",
+      "question": "RabbitMQ 中按模糊匹配 Routing Key 进行路由的交换机类型是？",
+      "options": ["Direct", "Topic", "Fanout", "Headers"],
+      "answer": [1],
+      "explanation": "Topic 交换机支持使用 *（匹配一个词）和 #（匹配零个或多个词）对 Routing Key 进行通配符匹配。"
+    },
+    {
+      "id": 2,
+      "type": "single",
+      "question": "Fanout 交换机转发消息的规则是？",
+      "options": ["严格匹配 Routing Key", "广播到所有绑定的队列", "按消息头键值匹配", "仅投递给第一个队列"],
+      "answer": [1],
+      "explanation": "Fanout 交换机会忽略 Routing Key，将消息广播发送给所有绑定到该交换机的队列。"
+    },
+    {
+      "id": 3,
+      "type": "short",
+      "question": "请简述 Direct 与 Topic 交换机在路由匹配上的核心差异。",
+      "answer": "Direct 交换机要求消息的 Routing Key 与队列绑定的 Binding Key 完全相等才会路由；Topic 交换机允许使用由点号分隔的单词及 *、# 通配符进行模式匹配。",
+      "explanation": "Topic 兼具灵活性，适合多维度业务事件订阅场景。"
+    }
+  ]
+}
