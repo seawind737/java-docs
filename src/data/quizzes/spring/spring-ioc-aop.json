@@ -1,0 +1,1471 @@
+{
+  "id": "spring/spring-core-aop",
+  "title": "Spring 核心与 Spring Boot 题库（100题）",
+  "category": "spring",
+  "questions": [
+    {
+      "id": 1,
+      "type": "single",
+      "question": "在 Spring IoC 容器中，BeanFactory 与 ApplicationContext 最核心的关系是？",
+      "options": [
+        "ApplicationContext 继承并扩展了 BeanFactory，在基础容器之上增加了国际化、事件发布、资源加载与自动注册处理器等企业级能力",
+        "BeanFactory 继承并扩展了 ApplicationContext，只用于 Web 环境",
+        "两者完全相互独立，没有任何继承或实现关系",
+        "ApplicationContext 只能管理单例 Bean，不支持多例 Bean"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "BeanFactory 是顶层核心容器接口，ApplicationContext 扩展了更丰富的上下文与生命周期支持。"
+    },
+    {
+      "id": 2,
+      "type": "single",
+      "question": "Spring IoC 容器通过依赖注入（DI）管理对象依赖，其核心思想“控制反转（IoC）”指的是？",
+      "options": [
+        "将原本由组件自身主动查找或创建依赖对象的控制权，反转交给 Spring 容器统一装配与管理",
+        "将业务代码全部转移到前端浏览器中执行",
+        "用反射替代所有接口与多态机制",
+        "让数据库主动向业务层推送查询结果"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "IoC 强调对象创建与依赖装配控制权由容器统一管理。"
+    },
+    {
+      "id": 3,
+      "type": "single",
+      "question": "在 Spring IoC 中，BeanDefinition 的主要作用是？",
+      "options": [
+        "描述一个 Bean 的元数据定义（如类名、作用域、构造参数、属性值、懒加载、初始化/销毁方法等），供容器实例化与管理",
+        "直接保存运行时数据库连接池中的活跃连接",
+        "负责拦截 HTTP 请求并解析 JSON 响应体",
+        "替代 Java 字节码文件在磁盘上的存储"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "容器基于 BeanDefinition 元数据创建和管理 Bean 实例。"
+    },
+    {
+      "id": 4,
+      "type": "single",
+      "question": "关于构造器注入（Constructor Injection）相比字段注入（Field Injection）的常见优势，下列描述最准确的是？",
+      "options": [
+        "便于声明 final 不可变依赖、保证对象创建时依赖完整，且更易于脱离容器进行单元测试",
+        "完全不需要编写任何参数或注解",
+        "能自动消除所有循环依赖问题且没有任何限制",
+        "只能用于原型（prototype）作用域的 Bean"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "构造器注入显式声明必要依赖，支持 final 字段并便于单元测试。"
+    },
+    {
+      "id": 5,
+      "type": "single",
+      "question": "Spring 容器中 Bean 默认的作用域（scope）是？",
+      "options": [
+        "singleton（单例）",
+        "prototype（原型/多例）",
+        "request（请求级）",
+        "session（会话级）"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "默认情况下，每个 BeanDefinition 对应一个共享的单例实例。"
+    },
+    {
+      "id": 6,
+      "type": "single",
+      "question": "当 Bean 的作用域配置为 prototype 时，每次从容器获取该 Bean 会发生什么？",
+      "options": [
+        "容器都会创建一个新的 Bean 实例，但通常不会像单例那样完整托管其后续销毁生命周期",
+        "始终返回同一个共享实例",
+        "容器启动阶段就会一次性创建所有 prototype 实例并永久缓存",
+        "仅在每次 HTTP 请求开始时创建一次"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "prototype 每次请求均创建新实例，销毁阶段通常由调用方或外部逻辑处理。"
+    },
+    {
+      "id": 7,
+      "type": "single",
+      "question": "在 Spring Bean 的生命周期中，BeanPostProcessor 的 postProcessBeforeInitialization 与 postProcessAfterInitialization 会在什么时候触发？",
+      "options": [
+        "分别在初始化回调（如 @PostConstruct / InitializingBean.afterPropertiesSet）之前与之后执行",
+        "仅在应用启动读取配置文件之前执行",
+        "仅在容器关闭销毁 Bean 之后执行",
+        "每次调用业务方法前后都会执行"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "BeanPostProcessor 包裹在初始化回调前后，AOP 代理常在后置处理阶段介入。"
+    },
+    {
+      "id": 8,
+      "type": "single",
+      "question": "若一个类实现了 FactoryBean<T> 接口并注册到 Spring 容器中，直接按类型或名称从容器获取时，默认拿到的是什么？",
+      "options": [
+        "FactoryBean.getObject() 返回的目标对象实例（若要获取工厂本身需在名称前加 '&'）",
+        "始终是 FactoryBean 实现类本身的实例，无法获取目标对象",
+        "null",
+        "一个动态生成的空代理接口"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "FactoryBean 默认暴露 getObject() 产物，加 '&' 前缀可获取工厂对象本身。"
+    },
+    {
+      "id": 9,
+      "type": "single",
+      "question": "关于 Spring 单例 Bean 的循环依赖，下列说法正确的是？",
+      "options": [
+        "字段/Setter 注入的 singleton Bean 常见场景可通过三级缓存机制提前暴露早期引用解决，但构造器循环依赖无法通过三级缓存常规解决",
+        "所有循环依赖在 Spring 中都能自动无条件解决",
+        "开启 @EnableAspectJAutoProxy 后一定会抛出循环依赖异常",
+        "循环依赖只发生在 prototype 作用域中"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "构造器注入需先实例化参数对象，双向构造循环依赖无法通过常规三级缓存解决。"
+    },
+    {
+      "id": 10,
+      "type": "single",
+      "question": "在 Spring IoC 中，当同一接口有多个实现类 Bean 时，按类型注入发生歧义，以下哪种做法不能直接消除歧义？",
+      "options": [
+        "仅依赖默认按类型匹配而不指定名称、限定符或首选标记",
+        "在首选实现类上标注 @Primary",
+        "在注入点配合 @Qualifier 指定 Bean 名称",
+        "在明确业务设计时将注入类型调整为具体实现或限定候选"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "多候选 Bean 按类型注入会产生歧义，需通过 @Primary、@Qualifier 等明确选择。"
+    },
+    {
+      "id": 11,
+      "type": "single",
+      "question": "Spring AOP（面向切面编程）的主要目的是？",
+      "options": [
+        "将日志记录、事务管理、权限校验、性能统计等横切关注点与核心业务逻辑解耦，实现模块化复用",
+        "替代关系型数据库完成复杂多表联查",
+        "将 Java 代码编译为前端 WebAssembly",
+        "自动生成所有业务层的 CRUD 接口"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "AOP 将横切关注点抽离复用，保持业务逻辑专注清晰。"
+    },
+    {
+      "id": 12,
+      "type": "single",
+      "question": "在 Spring AOP 术语中，“切点（Pointcut）”指的是？",
+      "options": [
+        "用于匹配和筛选连接点（JoinPoint）的表达式或规则，决定通知（Advice）织入哪些方法/位置",
+        "切面类中实际执行的增强动作代码",
+        "生成的代理对象实例",
+        "配置文件中的数据库连接串"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "切点用于定义匹配哪些连接点（如特定包或注解修饰的方法）。"
+    },
+    {
+      "id": 13,
+      "type": "single",
+      "question": "在 Spring AOP 术语中，“通知（Advice）”指的是？",
+      "options": [
+        "切面在匹配的切点位置执行的具体增强逻辑（如前置、后置、返回后、异常后、环绕）",
+        "用于描述切点匹配范围的表达式字符串",
+        "Spring 容器中的 BeanDefinition 注册表",
+        "数据库事务隔离级别枚举"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "通知封装了在特定时机执行的增强逻辑。"
+    },
+    {
+      "id": 14,
+      "type": "single",
+      "question": "Spring AOP 默认主要支持哪两种动态代理机制？",
+      "options": [
+        "JDK 动态代理与 CGLIB 动态代理",
+        "Javassist 字节码重写与 JNI 本地代理",
+        "RMI 远程代理与 CORBA 代理",
+        "仅支持静态编译期织入"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Spring AOP 主要基于 JDK 动态代理和 CGLIB 生成代理对象。"
+    },
+    {
+      "id": 15,
+      "type": "single",
+      "question": "关于 JDK 动态代理与 CGLIB 代理的常见特点，下列说法正确的是？",
+      "options": [
+        "JDK 动态代理要求目标类实现接口；CGLIB 通过生成目标类的子类实现代理，因此目标类或方法若为 final 则无法被子类化增强",
+        "CGLIB 可以代理 final 类与 private 方法",
+        "JDK 动态代理不需要接口也能为任意普通类生成代理",
+        "Spring Boot 中代理机制完全无法配置"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "final 类或 final 方法无法被 CGLIB 子类重写，因此无法通过子类代理增强。"
+    },
+    {
+      "id": 16,
+      "type": "single",
+      "question": "在 @AspectJ 切面中，@Around 环绕通知方法参数 ProceedingJoinPoint 的作用是？",
+      "options": [
+        "提供对目标方法的控制能力，通过调用 proceed() 推进目标方法执行，并可决定是否修改返回值或处理异常",
+        "仅用于获取当前线程 ID",
+        "用于关闭 Spring 应用上下文",
+        "自动将方法返回值写入 HTTP 响应头"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "ProceedingJoinPoint 提供 proceed() 方法控制目标方法调用时机与结果。"
+    },
+    {
+      "id": 17,
+      "type": "single",
+      "question": "在 @Aspect 切面中，当目标方法正常返回结果时，下列通知的执行顺序通常为？",
+      "options": [
+        "@Before -> 目标方法执行 -> @AfterReturning -> @After",
+        "@After -> @AfterReturning -> @Before -> 目标方法执行",
+        "@AfterReturning -> @Before -> 目标方法执行 -> @After",
+        "仅执行 @After，不执行 @Before 与 @AfterReturning"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "正常执行路径下，前置通知先触发，方法执行后依次触发返回通知与最终通知。"
+    },
+    {
+      "id": 18,
+      "type": "single",
+      "question": "当目标方法在执行过程中抛出异常时，@AfterThrowing 通知通常会在什么时候触发？",
+      "options": [
+        "目标方法抛出异常并向外传播时触发，可用于记录异常日志或执行异常相关清理",
+        "仅在目标方法正常返回 null 时触发",
+        "在目标方法开始执行之前触发",
+        "在容器初始化 Bean 阶段触发"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@AfterThrowing 在目标方法抛出异常时触发，便于异常观测与清理。"
+    },
+    {
+      "id": 19,
+      "type": "single",
+      "question": "在 Spring AOP 中，同类内部方法 A 直接调用同类中的被增强方法 B（this.B()），通常会发生什么？",
+      "options": [
+        "切面增强失效，因为 this 指向目标对象实例而非代理对象，调用不会经过代理拦截链",
+        "切面增强照常执行，且会重新创建新的代理对象",
+        "直接触发 JVM 栈溢出",
+        "自动将方法 B 转为异步线程执行"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "同类内部用 this 调用绕过了代理对象，导致切面拦截器无法生效。"
+    },
+    {
+      "id": 20,
+      "type": "single",
+      "question": "当多个切面作用于同一个连接点时，可通过什么方式控制它们的执行先后顺序？",
+      "options": [
+        "在切面类上标注 @Order（或实现 Ordered 接口），数值较小者通常外层优先执行",
+        "按切面类名的字母逆序自动决定",
+        "在方法参数上添加 @Async",
+        "无法控制多个切面的先后顺序"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@Order 数值越小，切面层级越靠外，进入和退出的顺序也相应确定。"
+    },
+    {
+      "id": 21,
+      "type": "single",
+      "question": "在 Spring Boot 中，标注在主启动类上的 @SpringBootApplication 组合了哪几个核心注解？",
+      "options": [
+        "@SpringBootConfiguration、@EnableAutoConfiguration、@ComponentScan",
+        "@Controller、@Service、@Repository",
+        "@Transactional、@Cacheable、@Async",
+        "@Configuration、@Import、@Bean"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@SpringBootApplication 组合了配置类声明、自动装配与组件扫描。"
+    },
+    {
+      "id": 22,
+      "type": "single",
+      "question": "@SpringBootConfiguration 本质上是对哪一个 Spring 注解的派生封装？",
+      "options": [
+        "@Configuration",
+        "@Component",
+        "@Bean",
+        "@Scope"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@SpringBootConfiguration 派生自 @Configuration，标识 Spring 配置类。"
+    },
+    {
+      "id": 23,
+      "type": "single",
+      "question": "@EnableAutoConfiguration 注解在 Spring Boot 自动装配中的核心作用是？",
+      "options": [
+        "触发读取自动配置候选列表，并结合条件注解按需将配置类与 Bean 注册到容器",
+        "强制关闭所有第三方依赖的自动配置",
+        "自动生成数据库表结构与索引",
+        "将所有 Controller 方法自动暴露为 GraphQL 接口"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@EnableAutoConfiguration 结合条件注解按需加载自动配置类。"
+    },
+    {
+      "id": 24,
+      "type": "single",
+      "question": "若希望在使用 @SpringBootApplication 时排除 DataSourceAutoConfiguration，以下写法正确的是？",
+      "options": [
+        "@SpringBootApplication(exclude = DataSourceAutoConfiguration.class)",
+        "@SpringBootApplication(scanBasePackages = DataSourceAutoConfiguration.class)",
+        "@SpringBootApplication(proxyBeanMethods = false)",
+        "@SpringBootApplication(include = DataSourceAutoConfiguration.class)"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "exclude 属性用于排除指定的自动配置类。"
+    },
+    {
+      "id": 25,
+      "type": "single",
+      "question": "使用 @ComponentScan 时，若未显式指定 basePackages 或 basePackageClasses，默认扫描范围为？",
+      "options": [
+        "注解所在类当前包及其所有子包",
+        "整个 JVM 所有加载的类",
+        "仅扫描注解所在类本身",
+        "仅扫描 com.springframework 包"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@ComponentScan 默认扫描标注类所在包及其子包。"
+    },
+    {
+      "id": 26,
+      "type": "single",
+      "question": "@ConfigurationProperties 注解的主要用途是？",
+      "options": [
+        "将外部配置按指定 prefix 前缀批量绑定到强类型 Java 对象属性上",
+        "声明一个 JPA 实体主键自增策略",
+        "开启方法级声明式事务",
+        "配置前端路由守卫"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@ConfigurationProperties 将前缀配置批量映射为强类型属性。"
+    },
+    {
+      "id": 27,
+      "type": "single",
+      "question": "使用 @ConfigurationProperties(prefix = \"app.mail\") 时，配置文件中的 app.mail.host 会映射到类中哪个字段？",
+      "options": [
+        "host（或驼峰/连字符按松散绑定规则映射的对应属性）",
+        "所有 String 类型字段都会被赋值为 host",
+        "仅映射 static 静态字段",
+        "不会映射任何字段，需要手动反射读取"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Spring Boot 支持松散绑定，自动匹配对应字段。"
+    },
+    {
+      "id": 28,
+      "type": "single",
+      "question": "若希望在启动阶段对 @ConfigurationProperties 绑定的属性进行校验（如 @NotBlank），通常需在配置类上配合哪个注解？",
+      "options": [
+        "@Validated",
+        "@Deprecated",
+        "@Order",
+        "@Async"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "在配置类上添加 @Validated 可在属性绑定时触发校验。"
+    },
+    {
+      "id": 29,
+      "type": "single",
+      "question": "@EnableConfigurationProperties 注解的常见作用是？",
+      "options": [
+        "使指定的 @ConfigurationProperties 类生效并注册为 Spring 容器中的 Bean",
+        "禁用所有配置文件读取",
+        "将配置文件加密为二进制文件",
+        "自动重启应用"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@EnableConfigurationProperties 用于启用并注册指定的配置属性类。"
+    },
+    {
+      "id": 30,
+      "type": "single",
+      "question": "@Value(\"${server.port:8080}\") 中 :8080 的含义是？",
+      "options": [
+        "当配置项 server.port 未设置时使用的默认值 8080",
+        "强制将端口修改为 8080 且忽略配置文件",
+        "端口号必须大于 8080 才会生效",
+        "仅在测试环境生效的端口范围"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": ":8080 为缺失配置项提供回退默认值。"
+    },
+    {
+      "id": 31,
+      "type": "single",
+      "question": "@PropertySource 注解主要用于？",
+      "options": [
+        "显式指定加载额外的属性配置文件（如自定义 .properties 文件）到 Environment 中",
+        "定义数据库事务隔离级别",
+        "配置跨域允许的请求头",
+        "标记定时任务执行频率"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@PropertySource 用于引入额外的属性配置文件到环境中。"
+    },
+    {
+      "id": 32,
+      "type": "single",
+      "question": "@Profile(\"dev\") 注解的作用是？",
+      "options": [
+        "仅当激活的 Profile 包含 dev 时，该配置类或 @Bean 才会被注册/生效",
+        "强制在生产环境禁用该 Bean",
+        "将日志级别设为 DEBUG",
+        "仅在开发工具 IDE 内生效"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@Profile 根据激活环境控制配置或 Bean 的生效。"
+    },
+    {
+      "id": 33,
+      "type": "single",
+      "question": "在 @Configuration 配置类中，@Bean 注解通常用于？",
+      "options": [
+        "在方法上声明并返回一个由 Spring 容器管理的 Bean 实例",
+        "声明一个 Web 控制器路由映射",
+        "定义数据库表名",
+        "标记切面环绕通知"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@Bean 方法的返回值会被注册为容器中的 Bean。"
+    },
+    {
+      "id": 34,
+      "type": "single",
+      "question": "在 @Configuration 类中，若设置 proxyBeanMethods = false（Lite 模式），其主要特点是？",
+      "options": [
+        "不通过 CGLIB 为配置类生成子类代理，配置类内部直接调用 @Bean 方法时不会拦截走容器单例缓存，启动更快且内存开销更小",
+        "完全禁用 @Bean 注解",
+        "所有 Bean 自动变成多例",
+        "无法使用 @Autowired 注入"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Lite 模式不生成配置类代理，减少代理开销，但内部互调不会走代理缓存。"
+    },
+    {
+      "id": 35,
+      "type": "single",
+      "question": "@Component、@Service、@Repository、@Controller 之间的关系是？",
+      "options": [
+        "@Service、@Repository、@Controller 都是 @Component 的派生特化注解，均会将类注册为 Spring Bean",
+        "@Service 只能用于接口，不能用于实现类",
+        "@Repository 不会注册为 Bean，只用于写 SQL",
+        "它们之间完全没有继承或派生关系"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "三者均派生自 @Component，用于表达不同分层语义。"
+    },
+    {
+      "id": 36,
+      "type": "single",
+      "question": "@Autowired 注解默认按什么策略进行依赖注入？",
+      "options": [
+        "按类型（byType）匹配，若同类型有多个候选 Bean 则结合名称/限定符进一步裁决",
+        "严格只按字段名称匹配，完全不看类型",
+        "随机挑选一个同类型 Bean 注入",
+        "只能注入 String 类型"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@Autowired 优先按类型查找，多个匹配时结合名称或限定符裁决。"
+    },
+    {
+      "id": 37,
+      "type": "single",
+      "question": "当同一接口存在多个实现类 Bean 时，@Qualifier(\"orderServiceV1\") 的作用是？",
+      "options": [
+        "指定按名称 orderServiceV1 精确选择要注入的 Bean，消除多候选歧义",
+        "将该 Bean 的作用域改为 prototype",
+        "开启该 Bean 的异步调用",
+        "设置该 Bean 为懒加载"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@Qualifier 按 Bean 名称精确指定注入目标。"
+    },
+    {
+      "id": 38,
+      "type": "single",
+      "question": "@Primary 注解在多个同类型 Bean 共存时的作用是？",
+      "options": [
+        "将该 Bean 标记为默认首选注入对象，在未显式指定 @Qualifier 时优先被选中",
+        "禁止其他同类型 Bean 创建",
+        "提高该 Bean 的数据库事务优先级",
+        "将 Bean 设为延迟初始化"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@Primary 标记默认首选 Bean，简化多实现场景下的常规注入。"
+    },
+    {
+      "id": 39,
+      "type": "single",
+      "question": "@Lazy 注解标注在 Bean 或注入点上，通常表示？",
+      "options": [
+        "延迟初始化或延迟注入代理，直到真正首次使用时才创建或解析目标 Bean",
+        "立即在容器启动最开始阶段创建",
+        "永不创建该 Bean",
+        "每次调用都新建对象"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@Lazy 可延迟单例初始化或注入代理，推迟实际创建时机。"
+    },
+    {
+      "id": 40,
+      "type": "single",
+      "question": "@Scope(\"prototype\") 注解的作用是？",
+      "options": [
+        "将该 Bean 的作用域设为原型（多例），每次请求获取时创建一个新实例",
+        "将该 Bean 设为全局唯一单例",
+        "仅在每次 HTTP 请求时创建",
+        "仅在 HTTP Session 生命周期内有效"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "prototype 作用域每次获取均新建实例。"
+    },
+    {
+      "id": 41,
+      "type": "single",
+      "question": "@PostConstruct 注解标注的方法会在什么时候执行？",
+      "options": [
+        "Bean 实例化且完成依赖注入之后、正式投入使用之前的初始化阶段执行一次",
+        "JVM 进程退出之前执行",
+        "每次调用该 Bean 的业务方法前都执行",
+        "类加载字节码校验阶段执行"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@PostConstruct 在实例化与依赖注入完成后的初始化阶段执行。"
+    },
+    {
+      "id": 42,
+      "type": "single",
+      "question": "@PreDestroy 注解标注的方法通常在什么时候执行？",
+      "options": [
+        "Spring 容器关闭并销毁单例 Bean 之前执行，用于释放连接、线程池等资源",
+        "每次方法抛异常时执行",
+        "Bean 刚 new 完属性还没注入时执行",
+        "每次请求结束时执行"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@PreDestroy 在容器销毁单例 Bean 前执行，用于释放资源。"
+    },
+    {
+      "id": 43,
+      "type": "single",
+      "question": "@ConditionalOnProperty(prefix = \"feature.export\", name = \"enabled\", havingValue = \"true\") 表示？",
+      "options": [
+        "仅当配置属性 feature.export.enabled 的值为 true 时，条件才成立并生效",
+        "无论配置为何值都强制生效",
+        "仅当配置属性不存在时才生效",
+        "将配置文件中的值改为 true"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@ConditionalOnProperty 根据配置项值判断是否满足装配条件。"
+    },
+    {
+      "id": 44,
+      "type": "single",
+      "question": "@ConditionalOnMissingBean(RedisTemplate.class) 的含义是？",
+      "options": [
+        "当 Spring 容器中还没有 RedisTemplate 类型的 Bean 时，条件才成立",
+        "当容器中已经存在 RedisTemplate 时才生效",
+        "从容器中删除 RedisTemplate",
+        "仅在没有引入 Redis 依赖时生效"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@ConditionalOnMissingBean 常用于在用户未自定义时提供默认 Bean。"
+    },
+    {
+      "id": 45,
+      "type": "single",
+      "question": "@Import({AsyncConfig.class}) 注解的作用是？",
+      "options": [
+        "将指定的配置类、普通组件类或 ImportSelector / ImportBeanDefinitionRegistrar 导入当前配置并注册",
+        "导入外部 Maven 依赖坐标",
+        "导入 SQL 脚本文件",
+        "导入前端 CSS 样式表"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@Import 用于导入配置类、组件类或动态/编程式注册器。"
+    },
+    {
+      "id": 46,
+      "type": "single",
+      "question": "@RestController 是哪两个注解的组合？",
+      "options": [
+        "@Controller 与 @ResponseBody",
+        "@Controller 与 @RequestMapping",
+        "@Service 与 @ResponseBody",
+        "@Component 与 @RequestBody"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@RestController 组合了 @Controller 与 @ResponseBody。"
+    },
+    {
+      "id": 47,
+      "type": "single",
+      "question": "@GetMapping(\"/users/{id}\") 等价于？",
+      "options": [
+        "@RequestMapping(value = \"/users/{id}\", method = RequestMethod.GET)",
+        "@RequestMapping(value = \"/users/{id}\", method = RequestMethod.POST)",
+        "@PostMapping(\"/users/{id}\")",
+        "@DeleteMapping(\"/users/{id}\")"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@GetMapping 是 GET 方法映射的快捷注解。"
+    },
+    {
+      "id": 48,
+      "type": "single",
+      "question": "在请求路径 /orders/{orderId} 中，获取 orderId 路径参数应使用？",
+      "options": [
+        "@PathVariable(\"orderId\")",
+        "@RequestBody",
+        "@CookieValue",
+        "@SessionAttribute"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@PathVariable 用于提取 URI 路径模板中的变量。"
+    },
+    {
+      "id": 49,
+      "type": "single",
+      "question": "在请求 /items?page=2&size=20 中，绑定查询参数 page 和 size 通常使用？",
+      "options": [
+        "@RequestParam",
+        "@PathVariable",
+        "@MatrixVariable",
+        "@RequestPart"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@RequestParam 用于绑定查询参数或表单参数。"
+    },
+    {
+      "id": 50,
+      "type": "single",
+      "question": "接收 POST 请求 JSON 请求体并反序列化为 DTO 对象，应使用？",
+      "options": [
+        "@RequestBody",
+        "@RequestParam",
+        "@PathVariable",
+        "@ModelAttribute"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@RequestBody 将请求体反序列化为目标对象。"
+    },
+    {
+      "id": 51,
+      "type": "single",
+      "question": "读取 HTTP 请求头中的 Authorization 字段，可使用哪个注解？",
+      "options": [
+        "@RequestHeader(\"Authorization\")",
+        "@RequestParam(\"Authorization\")",
+        "@PathVariable(\"Authorization\")",
+        "@ResponseBody"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@RequestHeader 用于读取指定 HTTP 请求头。"
+    },
+    {
+      "id": 52,
+      "type": "single",
+      "question": "在文件上传接口中（multipart/form-data），接收上传文件参数常用哪个注解？",
+      "options": [
+        "@RequestParam(\"file\") 或 @RequestPart(\"file\")",
+        "@RequestBody",
+        "@PathVariable",
+        "@CrossOrigin"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "上传文件参数常配合 @RequestParam 或 @RequestPart 绑定 MultipartFile。"
+    },
+    {
+      "id": 53,
+      "type": "single",
+      "question": "@RestControllerAdvice 与 @ExceptionHandler 配合使用的主要目的是？",
+      "options": [
+        "全局统一捕获并处理控制器层抛出的异常，返回规范的错误响应结构",
+        "替代数据库连接池配置",
+        "自动为所有接口添加分页参数",
+        "将所有 GET 请求转为 POST 请求"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@RestControllerAdvice 结合 @ExceptionHandler 实现全局统一异常处理。"
+    },
+    {
+      "id": 54,
+      "type": "single",
+      "question": "@Valid 与 @Validated 在参数校验中，@Validated 相比 @Valid 的一个额外特性是？",
+      "options": [
+        "支持分组校验（Groups，如校验新增组与更新组）",
+        "只能校验基本数据类型",
+        "不能用于 @RequestBody 参数",
+        "会自动把校验失败的字段设为 null"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@Validated 支持分组校验，适合不同业务场景下的差异化规则。"
+    },
+    {
+      "id": 55,
+      "type": "single",
+      "question": "@NotBlank 注解相比 @NotNull 和 @NotEmpty，对字符串的校验特点是？",
+      "options": [
+        "不能为 null，长度必须大于 0，且去除首尾空白字符后必须包含至少一个非空白字符",
+        "允许纯空格字符串 \"   \" 通过",
+        "只适用于 Integer 类型",
+        "仅在前端表单提交时生效"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@NotBlank 要求字符串非空且至少包含一个非空白字符。"
+    },
+    {
+      "id": 56,
+      "type": "single",
+      "question": "@CrossOrigin 注解的主要作用是？",
+      "options": [
+        "在控制器类或方法上配置跨域资源共享（CORS）规则，允许指定源/方法的跨域请求",
+        "开启 HTTPS 双向证书认证",
+        "压缩响应体大小",
+        "配置异步线程池"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@CrossOrigin 用于声明控制器或方法的跨域访问规则。"
+    },
+    {
+      "id": 57,
+      "type": "single",
+      "question": "@Transactional 注解默认情况下，遇到哪类异常会触发事务回滚？",
+      "options": [
+        "RuntimeException 与 Error",
+        "所有 Exception（包括受检异常如 IOException）",
+        "仅 SQLException",
+        "任何异常都不会回滚"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Spring 声明式事务默认对 RuntimeException 与 Error 回滚。"
+    },
+    {
+      "id": 58,
+      "type": "single",
+      "question": "若希望 @Transactional 在遇到所有 Exception 时都回滚，应配置？",
+      "options": [
+        "@Transactional(rollbackFor = Exception.class)",
+        "@Transactional(noRollbackFor = Exception.class)",
+        "@Transactional(readOnly = true)",
+        "@Transactional(propagation = Propagation.NEVER)"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "rollbackFor = Exception.class 可将回滚范围扩展到受检异常。"
+    },
+    {
+      "id": 59,
+      "type": "single",
+      "question": "@Transactional 默认的事务传播行为（propagation）是？",
+      "options": [
+        "Propagation.REQUIRED",
+        "Propagation.REQUIRES_NEW",
+        "Propagation.NOT_SUPPORTED",
+        "Propagation.NESTED"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "默认传播行为为 REQUIRED。"
+    },
+    {
+      "id": 60,
+      "type": "single",
+      "question": "若希望某个子操作始终在独立的新事务中执行，即使外层已有事务也挂起外层事务，应使用？",
+      "options": [
+        "Propagation.REQUIRES_NEW",
+        "Propagation.SUPPORTS",
+        "Propagation.MANDATORY",
+        "Propagation.NEVER"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "REQUIRES_NEW 会挂起当前事务并开启独立新事务。"
+    },
+    {
+      "id": 61,
+      "type": "single",
+      "question": "在查询类 Service 方法上标注 @Transactional(readOnly = true)，主要目的是？",
+      "options": [
+        "提示事务管理器与驱动/数据库当前为只读事务，便于做只读优化或只读库路由",
+        "自动为查询结果加悲观锁",
+        "禁止方法内部执行任何查询",
+        "把查询结果缓存在 Redis 中"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "readOnly = true 传达只读意图，有助于优化与只读库路由。"
+    },
+    {
+      "id": 62,
+      "type": "single",
+      "question": "在同类内部方法 A 直接调用同类中的 @Transactional 方法 B（this.B()），事务通常会？",
+      "options": [
+        "失效，因为 this 指向目标对象而非代理对象，未经过事务拦截器",
+        "正常生效并开启新事务",
+        "自动转为异步执行",
+        "直接抛出循环依赖异常"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "同类自调用绕过代理，事务拦截器不会执行。"
+    },
+    {
+      "id": 63,
+      "type": "single",
+      "question": "@EnableAsync 注解的作用是？",
+      "options": [
+        "开启 Spring 的异步方法执行支持，使标注了 @Async 的方法可在独立线程或指定线程池中异步执行",
+        "开启数据库自动建表",
+        "开启 HTTP 请求同步阻塞",
+        "开启全局缓存"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@EnableAsync 启用异步方法执行支持。"
+    },
+    {
+      "id": 64,
+      "type": "single",
+      "question": "@EnableScheduling 与 @Scheduled 配合用于？",
+      "options": [
+        "开启并声明定时任务调度，按固定间隔、固定速率或 Cron 表达式周期执行任务",
+        "实现分布式消息队列消费",
+        "动态刷新配置中心属性",
+        "拦截 HTTP 响应状态码"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@EnableScheduling 与 @Scheduled 用于声明和调度定时任务。"
+    },
+    {
+      "id": 65,
+      "type": "single",
+      "question": "@Scheduled(fixedDelay = 5000) 的含义是？",
+      "options": [
+        "上一次任务执行完成后，延迟 5000 毫秒再开始下一次任务执行",
+        "每隔 5 秒强制中断当前任务并重新开始",
+        "应用启动 5000 秒后执行一次",
+        "仅在每周五 5 点执行"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "fixedDelay 指上一次执行结束后间隔 5000ms 再启动下一次。"
+    },
+    {
+      "id": 66,
+      "type": "single",
+      "question": "@EnableCaching 注解的作用是？",
+      "options": [
+        "开启 Spring 声明式缓存抽象支持，使 @Cacheable、@CachePut、@CacheEvict 等注解生效",
+        "开启浏览器本地缓存",
+        "开启 JVM 方法区永久代",
+        "禁用所有数据库查询"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@EnableCaching 启用 Spring 声明式缓存抽象。"
+    },
+    {
+      "id": 67,
+      "type": "single",
+      "question": "@Cacheable 注解标注在查询方法上时，其典型行为是？",
+      "options": [
+        "先按 key 查询缓存，命中则直接返回缓存结果而不执行方法体；未命中则执行方法并将结果写入缓存",
+        "每次都执行方法体并删除缓存",
+        "仅在方法抛异常时写入缓存",
+        "清空整个缓存库"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@Cacheable 先查缓存，未命中执行方法并回填缓存。"
+    },
+    {
+      "id": 68,
+      "type": "single",
+      "question": "@CacheEvict 注解通常用于？",
+      "options": [
+        "在数据更新或删除后，清除指定缓存键或整个缓存区域，防止缓存与数据库不一致",
+        "仅用于读取缓存",
+        "设置缓存永不过期",
+        "启动时预热所有缓存"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@CacheEvict 用于清除缓存键或缓存区域。"
+    },
+    {
+      "id": 69,
+      "type": "single",
+      "question": "@CachePut 注解与 @Cacheable 的一个重要区别是？",
+      "options": [
+        "@CachePut 通常每次都会执行目标方法，并将方法返回值更新写入缓存",
+        "@CachePut 永远不会执行方法体",
+        "@CachePut 只能用于删除缓存",
+        "@CachePut 不支持指定 key"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@CachePut 每次执行目标方法并更新缓存。"
+    },
+    {
+      "id": 70,
+      "type": "single",
+      "question": "在 MyBatis-Spring / MyBatis-Plus 整合中，@Mapper 与 @MapperScan 的核心作用是？",
+      "options": [
+        "标识或批量扫描 Mapper 接口生成代理并注册为 Spring Bean",
+        "定义事务隔离级别",
+        "自动生成前端表单",
+        "配置 HTTP 跨域策略"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@Mapper / @MapperScan 用于注册 MyBatis Mapper 接口代理 Bean。"
+    },
+    {
+      "id": 71,
+      "type": "multiple",
+      "question": "关于 Spring IoC 容器的核心职责，下列说法正确的有？",
+      "options": [
+        "读取配置或注解元数据并注册 BeanDefinition",
+        "负责实例化 Bean、装配依赖并管理 Bean 的生命周期",
+        "提供统一的容器抽象与扩展点（如后置处理器、事件机制等）",
+        "直接替代业务代码中的所有条件判断与领域规则"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "IoC 容器负责组件装配与生命周期管理，领域业务规则仍需由业务代码实现。"
+    },
+    {
+      "id": 72,
+      "type": "multiple",
+      "question": "常见的依赖注入方式包括？",
+      "options": [
+        "构造器注入（Constructor Injection）",
+        "Setter / 方法注入（Setter / Method Injection）",
+        "字段注入（Field Injection）",
+        "通过静态全局变量硬编码赋值"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Spring 支持构造器、Setter/方法与字段依赖注入。"
+    },
+    {
+      "id": 73,
+      "type": "multiple",
+      "question": "关于 Singleton 与 Prototype 作用域，下列说法正确的有？",
+      "options": [
+        "Singleton 在容器中默认只有一个共享实例，适合无状态或线程安全共享的服务组件",
+        "Prototype 每次请求获取都会创建新的实例",
+        "Singleton Bean 若在内部持有可变状态且多线程并发访问，需关注线程安全问题",
+        "Prototype Bean 的销毁过程通常由 Spring 容器完整托管"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Singleton 共享实例需注意线程安全；Prototype 每次新建实例。"
+    },
+    {
+      "id": 74,
+      "type": "multiple",
+      "question": "关于循环依赖的常见处理与规避思路，下列说法正确的有？",
+      "options": [
+        "优先从架构与分层设计上理顺依赖方向，避免不必要的双向强耦合",
+        "构造器注入循环依赖无法仅靠常规单例三级缓存解决，可评估拆分服务或按需使用 @Lazy 等方式调整",
+        "Spring 的三级缓存机制主要用于辅助解决特定条件下的单例字段/属性循环依赖",
+        "生产环境遇到循环依赖时应直接忽略报错继续上线"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "理顺依赖结构是最根本的治理思路，必要时结合注入方式或延迟机制处理。"
+    },
+    {
+      "id": 75,
+      "type": "multiple",
+      "question": "关于 Spring AOP 核心概念，下列说法正确的有？",
+      "options": [
+        "连接点（JoinPoint）是程序执行中可被拦截的点",
+        "切点（Pointcut）定义匹配哪些连接点的表达式",
+        "通知（Advice）是切面在连接点上执行的增强代码",
+        "切面（Aspect）是切点与通知的模块化封装"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "JoinPoint、Pointcut、Advice 与 Aspect 是 Spring AOP 的四大基础概念。"
+    },
+    {
+      "id": 76,
+      "type": "multiple",
+      "question": "下列哪些属于 Spring AOP 中常见的通知注解？",
+      "options": [
+        "@Before 与 @After",
+        "@AfterReturning 与 @AfterThrowing",
+        "@Around",
+        "@RequestMapping"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "@RequestMapping 是请求映射注解，不属于 AOP 通知。"
+    },
+    {
+      "id": 77,
+      "type": "multiple",
+      "question": "在实际使用 Spring AOP 时，下列哪些情况或细节值得重点关注？",
+      "options": [
+        "同类内部通过 this 自调用会绕过代理导致增强不生效",
+        "代理模式（JDK 动态代理与 CGLIB）对接口、final 类/方法及可见性有相应约束",
+        "切面逻辑应保持轻量与安全，避免在切面中吞掉关键异常或引发死循环/性能瓶颈",
+        "加上 AOP 切面后就无需关注方法执行耗时与异常处理"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "代理限制、同类自调用以及切面的性能与异常处理是 AOP 实战重点。"
+    },
+    {
+      "id": 78,
+      "type": "multiple",
+      "question": "关于 @Around 环绕通知，下列说法正确的有？",
+      "options": [
+        "功能最灵活，可在目标方法执行前后自定义逻辑，并可控制是否调用 proceed()",
+        "可获取目标方法返回值，也可根据需要对返回值或异常进行处理",
+        "若未调用 joinPoint.proceed()，目标方法将不会执行",
+        "@Around 通知方法绝对不能接收任何参数"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "@Around 可通过 ProceedingJoinPoint 控制目标方法执行与结果。"
+    },
+    {
+      "id": 79,
+      "type": "multiple",
+      "question": "下列关于 @SpringBootApplication 的说法，正确的有？",
+      "options": [
+        "它是 @SpringBootConfiguration、@EnableAutoConfiguration 与 @ComponentScan 的组合注解",
+        "默认以主启动类所在包为根包进行组件扫描",
+        "支持通过 exclude 属性排除指定的自动配置类",
+        "使用后就完全无法再自定义 @Bean 或读取外部配置"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "@SpringBootApplication 聚合了核心配置与装配能力并支持定制扩展。"
+    },
+    {
+      "id": 80,
+      "type": "multiple",
+      "question": "关于 @ConfigurationProperties 与 @Value 的对比，下列说法正确的有？",
+      "options": [
+        "@ConfigurationProperties 更适合将同一前缀下的一组结构化配置批量绑定到对象",
+        "@ConfigurationProperties 支持松散绑定、集合/嵌套绑定及配合 @Validated 做校验",
+        "@Value 更适合单个或少量配置项注入以及 SpEL 表达式取值",
+        "@ConfigurationProperties 无法读取 YAML 配置文件中的属性"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "@ConfigurationProperties 更适合结构化配置组绑定与校验。"
+    },
+    {
+      "id": 81,
+      "type": "multiple",
+      "question": "Spring Boot 自动装配按需生效时，通常会结合哪些条件注解进行判断？",
+      "options": [
+        "@ConditionalOnClass / @ConditionalOnMissingClass",
+        "@ConditionalOnBean / @ConditionalOnMissingBean",
+        "@ConditionalOnProperty",
+        "@ConditionalOnWebApplication"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "条件注解使自动装配能按依赖、容器状态、配置与环境动态生效。"
+    },
+    {
+      "id": 82,
+      "type": "multiple",
+      "question": "在存在多个同类型候选 Bean 时，以下哪些方式有助于解决注入歧义？",
+      "options": [
+        "使用 @Qualifier 指定目标 Bean 名称",
+        "在默认首选实现类上标注 @Primary",
+        "按注入点参数/字段名匹配（视具体注入注解与配置而定）",
+        "删除项目中所有其他实现类且不考虑业务扩展"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "@Qualifier 与 @Primary 是解决多候选注入歧义的常见手段。"
+    },
+    {
+      "id": 83,
+      "type": "multiple",
+      "question": "关于 @Bean 的生命周期与配置类模式，下列说法正确的有？",
+      "options": [
+        "@Bean 方法名默认作为容器中的 Bean 名称，也可通过 name/value 指定",
+        "可通过 @Bean(initMethod = ..., destroyMethod = ...) 指定初始化与销毁方法",
+        "@Configuration(proxyBeanMethods = false) 采用 Lite 模式，不生成配置类代理，内部直接调用 @Bean 方法不会走容器单例缓存",
+        "所有 @Bean 默认都是多例 prototype"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "@Bean 默认为 singleton，支持自定义名称与初始化/销毁方法。"
+    },
+    {
+      "id": 84,
+      "type": "multiple",
+      "question": "关于 @PostConstruct 与 @PreDestroy，下列说法正确的有？",
+      "options": [
+        "@PostConstruct 在依赖注入完成后执行初始化逻辑",
+        "@PreDestroy 在容器销毁单例 Bean 前执行资源清理逻辑",
+        "它们属于生命周期回调注解，适合做初始化准备与资源释放",
+        "@PostConstruct 执行时，@Autowired 字段一定尚未注入"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "@PostConstruct 在依赖注入完成后执行。"
+    },
+    {
+      "id": 85,
+      "type": "multiple",
+      "question": "在 Spring MVC 控制器中，下列哪些注解常用于获取请求中的不同来源参数？",
+      "options": [
+        "@PathVariable（路径占位符）",
+        "@RequestParam（查询参数或表单参数）",
+        "@RequestBody（请求体 JSON 等载荷）",
+        "@RequestHeader（请求头）"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "四个注解分别对应路径变量、查询/表单参数、请求体与请求头。"
+    },
+    {
+      "id": 86,
+      "type": "multiple",
+      "question": "关于参数校验注解（@Valid / @Validated 与约束注解），下列说法正确的有？",
+      "options": [
+        "@NotNull、@NotBlank、@Size、@Email、@Min、@Max 等是常见的约束注解",
+        "@Validated 支持分组校验（Groups）",
+        "校验失败时通常抛出校验相关异常，可结合全局异常处理统一返回错误提示",
+        "有了后端参数校验注解后，业务层就不需要再做任何状态或权限校验了"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "参数校验负责入参约束，业务规则与权限仍需在业务层严格校验。"
+    },
+    {
+      "id": 87,
+      "type": "multiple",
+      "question": "关于 @RestControllerAdvice 全局异常处理，下列说法正确的有？",
+      "options": [
+        "可集中捕获业务异常、参数校验异常与系统异常",
+        "有助于避免在每个 Controller 方法中编写重复的 try-catch",
+        "应避免向外部客户端直接暴露敏感内部堆栈或数据库细节",
+        "只能捕获 GET 请求抛出的异常"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "全局异常处理提升统一性与可读性，同时注意对外信息脱敏与日志记录。"
+    },
+    {
+      "id": 88,
+      "type": "multiple",
+      "question": "关于 @Transactional 声明式事务，下列说法正确的有？",
+      "options": [
+        "默认传播行为为 Propagation.REQUIRED",
+        "默认仅对 RuntimeException 与 Error 触发回滚，受检异常可通过 rollbackFor 指定",
+        "同类内部通过 this 直接调用事务方法会导致代理失效",
+        "在事务方法内捕获异常但不抛出也不标记回滚，可能导致事务意外提交"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "这四点是 @Transactional 实战中最核心的机制与常见坑点。"
+    },
+    {
+      "id": 89,
+      "type": "multiple",
+      "question": "关于 Spring 缓存抽象（@Cacheable、@CachePut、@CacheEvict），下列说法正确的有？",
+      "options": [
+        "需通过 @EnableCaching 开启支持并配置相应的 CacheManager",
+        "可通过 key 或 condition / unless 等属性精细控制缓存键与缓存条件",
+        "写操作后及时失效或更新缓存有助于缓解数据不一致",
+        "使用 @Cacheable 后就完全不需要考虑缓存穿透、击穿、雪崩与序列化问题"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "实际生产仍需关注缓存键设计、序列化兼容、过期策略与高并发保护。"
+    },
+    {
+      "id": 90,
+      "type": "multiple",
+      "question": "为了避免大事务带来的风险，使用 @Transactional 时通常建议？",
+      "options": [
+        "将事务范围控制在真正需要原子性的核心写操作内，尽量缩短事务时长",
+        "避免在 @Transactional 方法中调用耗时较长的外部 RPC/HTTP 接口或循环处理海量数据",
+        "合理设置事务超时时间（timeout）与只读属性（readOnly）",
+        "把整个系统的所有方法全部加上 @Transactional"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "短小聚焦的事务有助于减少连接占用与锁等待时间。"
+    },
+    {
+      "id": 91,
+      "type": "short",
+      "question": "请简述 Spring IoC 与依赖注入（DI）的核心含义及带来的主要好处。",
+      "answer": "IoC（控制反转）指将组件创建、组装与生命周期管理的控制权从业务代码内部反转交给 Spring 容器；DI（依赖注入）是实现 IoC 的主要方式，即容器在创建 Bean 时将其所依赖的其他组件或配置主动注入进来。主要好处包括：降低组件耦合度、便于统一管理生命周期与增强、提升可维护性与单元测试可替换性。",
+      "explanation": "IoC 是控制权反转的思想，DI 是具体的注入实现手段。"
+    },
+    {
+      "id": 92,
+      "type": "short",
+      "question": "请简述 BeanFactory 与 ApplicationContext 的区别，以及在实际开发中的选择建议。",
+      "answer": "BeanFactory 是 IoC 容器的基础接口，提供核心的 Bean 获取与依赖管理能力；ApplicationContext 继承自 BeanFactory，并扩展了国际化、事件发布、资源加载、环境变量与 BeanPostProcessor 自动注册等企业级能力。实际开发中通常使用 ApplicationContext（或其 Spring Boot 对应实现）以获得完整上下文能力。",
+      "explanation": "ApplicationContext 在 BeanFactory 基础上提供了更完善的企业级上下文支持。"
+    },
+    {
+      "id": 93,
+      "type": "short",
+      "question": "请简述构造器注入与字段注入的区别，为什么许多团队更推荐构造器注入？",
+      "answer": "构造器注入通过构造函数传入依赖，字段注入通过注解直接标注在字段上。构造器注入的优势在于：1）依赖在实例化阶段明确，支持 final 不可变字段；2）避免出现缺少必要依赖的半初始化状态；3）脱离容器写单元测试时更易于传入模拟依赖。",
+      "explanation": "构造器注入显式表达必要依赖，更利于不可变性与可测试性。"
+    },
+    {
+      "id": 94,
+      "type": "short",
+      "question": "请简述 Spring 单例 Bean 的核心生命周期阶段。",
+      "answer": "典型阶段包括：1）根据 BeanDefinition 实例化 Bean；2）依赖注入/属性填充；3）初始化阶段（含 Aware 接口、BeanPostProcessor 前置处理、@PostConstruct / InitializingBean 初始化回调及 BeanPostProcessor 后置处理，AOP 代理常在此生成）；4）容器正常使用；5）容器关闭销毁单例时执行 @PreDestroy / DisposableBean 销毁回调释放资源。",
+      "explanation": "主线为：实例化 -> 属性注入 -> 初始化（含前后置处理） -> 使用 -> 销毁。"
+    },
+    {
+      "id": 95,
+      "type": "short",
+      "question": "什么是循环依赖？构造器注入出现循环依赖时为什么容易失败，常见解决思路有哪些？",
+      "answer": "循环依赖指两个或多个 Bean 形成直接或间接的相互依赖闭环。构造器注入在实例化阶段就需要先准备好构造参数，双方互相构造时无法先完成实例化并暴露早期引用，因此常规机制下容易失败。常见思路包括：重构分层理顺依赖方向、调整注入方式或按需使用 @Lazy 等。",
+      "explanation": "优先理顺依赖结构减少闭环，必要时结合注入方式或延迟机制处理。"
+    },
+    {
+      "id": 96,
+      "type": "short",
+      "question": "请简述 Spring AOP 核心概念及 JDK 动态代理与 CGLIB 代理的区别。",
+      "answer": "Spring AOP 核心概念包括连接点（JoinPoint）、切点（Pointcut）、通知（Advice）与切面（Aspect）。JDK 动态代理基于接口生成代理对象；CGLIB 通过继承目标类生成子类代理。因此 CGLIB 无法代理 final 类或 final 方法，且基于代理的增强在同类内部通过 this 自调用时会绕过代理。",
+      "explanation": "理解代理机制与自调用限制有助于避免切面失效。"
+    },
+    {
+      "id": 97,
+      "type": "short",
+      "question": "请简述 @SpringBootApplication 组合的核心注解及其各自职责。",
+      "answer": "@SpringBootApplication 组合了三个核心注解：1）@SpringBootConfiguration（派生自 @Configuration），声明配置类；2）@EnableAutoConfiguration，触发自动装配并结合条件注解按需注册组件；3）@ComponentScan，默认扫描主启动类所在包及其子包下的组件注解。",
+      "explanation": "三者分别承担配置类声明、按需自动装配与组件扫描职责。"
+    },
+    {
+      "id": 98,
+      "type": "short",
+      "question": "请简述 Spring Boot 自动装配的核心工作机制与条件注解的作用。",
+      "answer": "Spring Boot 通过 @EnableAutoConfiguration 加载自动配置候选类，结合各类 @Conditional* 条件注解（如 @ConditionalOnClass、@ConditionalOnMissingBean、@ConditionalOnProperty、@ConditionalOnWebApplication）进行条件评估，仅在条件满足时注册配置与 Bean。配合 @ConditionalOnMissingBean 可让自定义配置或 Bean 方便地覆盖默认实现。",
+      "explanation": "核心在于按需条件装配与自定义优先覆盖。"
+    },
+    {
+      "id": 99,
+      "type": "short",
+      "question": "@Value 与 @ConfigurationProperties 各有什么特点？分别适用于什么场景？",
+      "answer": "@Value 适合注入单个或少量配置项，支持 SpEL 表达式与默认值（${key:default}）；@ConfigurationProperties 适合将同一前缀下的一组结构化配置批量绑定到强类型对象，支持松散绑定、集合/嵌套绑定以及配合 @Validated 做启动期校验。少量零散配置用 @Value，成组结构化配置更推荐 @ConfigurationProperties。",
+      "explanation": "零散配置用 @Value，成组结构化配置用 @ConfigurationProperties。"
+    },
+    {
+      "id": 100,
+      "type": "short",
+      "question": "@Valid 与 @Validated 有何异同？为什么同类内部 this 自调用会导致事务或切面失效？",
+      "answer": "两者都可用于触发参数校验，但 @Validated 是 Spring 注解，额外支持分组校验（Groups），适合区分新增、更新等场景；@Valid 属于标准校验规范，常用于嵌套对象级联校验。至于同类 this 自调用失效，是因为 this 指向原生目标对象而非代理对象，绕过了代理拦截器链，可通过拆分服务或通过代理调用解决。",
+      "explanation": "分组校验选 @Validated，级联校验常用 @Valid；绕过代理是自调用失效的根因。"
+    }
+  ]
+}

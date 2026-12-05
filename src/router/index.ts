@@ -13,6 +13,14 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '首页 - Java Docs' }
       },
       {
+        path: '/article/:category/:slug',
+        name: 'ArticleDetail',
+        component: () => import('@/views/ArticleDetail.vue'),
+        meta: {
+          title: '文章详情'
+        }
+      },
+      {
         path: 'quiz',
         name: 'QuizIndex',
         component: () => import('@/views/QuizHome.vue'),

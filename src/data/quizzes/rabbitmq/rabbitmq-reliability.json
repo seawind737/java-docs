@@ -1,0 +1,797 @@
+{
+  "id": "rabbitmq/rabbitmq-reliability",
+  "title": "消息可靠性、确认机制与死信延迟",
+  "category": "rabbitmq",
+  "questions": [
+    {
+      "id": 1,
+      "type": "single",
+      "question": "生产者确认机制（Publisher Confirms）主要用于解决什么问题？",
+      "options": ["消费者消费速度太慢", "确认消息是否已成功送达并被 Broker 接收/处理", "消息在队列中过期未消费", "网络带宽不足"],
+      "answer": [1],
+      "explanation": "Publisher Confirms 允许生产者在消息到达 Broker 并按确认规则处理后收到 ACK/NACK 回执，从而得知投递结果。"
+    },
+    {
+      "id": 2,
+      "type": "single",
+      "question": "仅将消息属性 deliveryMode 设为 2（持久化），就能保证 Broker 重启后消息一定不丢吗？",
+      "options": ["是的，完全足够", "不够，还需保证 Exchange 与 Queue 自身也声明为 durable=true，且结合发布确认与手动 ACK", "只需要 Queue 持久化即可", "消息默认全部持久化到外部数据库"],
+      "answer": [1],
+      "explanation": "若 Exchange 或 Queue 非持久化，重启后会丢失元数据导致队列或绑定消失；且未收到确认前消息仍可能因异常丢失。"
+    },
+    {
+      "id": 3,
+      "type": "single",
+      "question": "消费者使用 autoAck=true（自动确认）时，存在什么主要风险？",
+      "options": ["消息永远不会被确认", "Broker 发出消息即视为已确认并移除，若消费者处理中途崩溃或抛异常，该条消息可能丢失", "消费者无法并发拉取消息", "队列会自动进入死锁"],
+      "answer": [1],
+      "explanation": "自动确认在消息投递给消费者后立即确认，业务尚未完成就可能因异常导致消息丢失。"
+    },
+    {
+      "id": 4,
+      "type": "single",
+      "question": "消费者调用 basicNack 或 basicReject 时，若参数 requeue=true，消息会？",
+      "options": ["直接进入死信队列", "重新放回原队列等待投递（若处理逻辑持续报错，可能导致高频重新入队循环）", "彻底从磁盘删除", "转发给生产者"],
+      "answer": [1],
+      "explanation": "requeue=true 会让消息重新排队；若因脏数据持续报错，盲目 requeue=true 容易造成高频重试循环。"
+    },
+    {
+      "id": 5,
+      "type": "single",
+      "question": "死信交换机（Dead Letter Exchange，DLX）在什么情况下会接收死信消息？",
+      "options": ["消息被正常 basicAck 确认后", "消息被拒绝/否定确认且 requeue=false、消息 TTL 过期，或队列达到最大长度限制被淘汰时", "生产者连接断开时", "消费者启动完成时"],
+      "answer": [1],
+      "explanation": "常见死信触发条件包括：NACK/Reject 且 requeue=false、消息 TTL 过期、队列长度超出 max-length 触发淘汰。"
+    },
+    {
+      "id": 6,
+      "type": "single",
+      "question": "通过“队列 TTL + 死信交换机（DLX）”实现延迟消息时，常见的一个潜在缺陷是？",
+      "options": ["不支持设置超过 1 分钟的延迟", "队头阻塞问题：若先入队的消息 TTL 较长，后续短 TTL 消息可能被挡在前面，直到队头消息过期才被统一检查", "死信队列不支持持久化", "只能发送文本消息"],
+      "answer": [1],
+      "explanation": "队列 TTL 通常按队头顺序检查过期，同一队列混用不同 TTL 时，长 TTL 消息可能阻塞短 TTL 消息的到期处理。"
+    },
+    {
+      "id": 7,
+      "type": "single",
+      "question": "在消费者端，channel.basicQos(prefetchCount = 10) 的主要作用是？",
+      "options": ["限制队列最大可存 10 条消息", "限制该 Channel 上尚未收到 ACK 的未确认消息上限为 10 条，实现背压与均衡投递", "将消息过期时间设为 10 秒", "开启 10 个线程并发消费"],
+      "answer": [1],
+      "explanation": "prefetchCount 控制未确认消息的预取窗口，防止单个消费者积压过多未确认消息。"
+    },
+    {
+      "id": 8,
+      "type": "single",
+      "question": "若队列同时设置了队列级 x-message-ttl 和单条消息 TTL，实际过期时间以谁为准？",
+      "options": ["始终以队列级别 TTL 为准", "始终以单条消息 TTL 为准", "取两者中较小的那个时间值", "两者相加"],
+      "answer": [2],
+      "explanation": "队列级 TTL 与单条消息 TTL 同时存在时，实际存活时间取两者较小值。"
+    },
+    {
+      "id": 9,
+      "type": "single",
+      "question": "关于消息持久化对性能的影响，下列说法正确的是？",
+      "options": ["持久化没有任何性能开销", "持久化需要磁盘写入与落盘策略配合，吞吐量通常低于纯内存瞬态消息，但换取了更高的抗重启丢失能力", "持久化会使内存占用翻 10 倍", "持久化只影响消费者"],
+      "answer": [1],
+      "explanation": "持久化涉及磁盘 I/O，会带来一定性能开销，但可提升重启后的消息可靠性。"
+    },
+    {
+      "id": 10,
+      "type": "single",
+      "question": "basicReject 与 basicNack 的一个区别是？",
+      "options": ["basicReject 只能单条拒绝消息，basicNack 支持通过 multiple=true 批量拒绝多条消息", "basicReject 会自动确认消息", "basicNack 只能用于死信队列", "两者参数完全相同"],
+      "answer": [0],
+      "explanation": "basicReject 仅支持单条消息，basicNack 支持 multiple=true 批量拒绝小于等于指定 deliveryTag 的消息。"
+    },
+    {
+      "id": 11,
+      "type": "single",
+      "question": "队列参数 x-max-length 用于限制队列最大消息条数，当超出限制且未配置死信交换机时，默认行为是？",
+      "options": ["阻塞生产者永不返回", "丢弃或挤掉队列头部（最旧）的消息", "抛出全局异常关闭 Vhost", "自动扩容至无限大"],
+      "answer": [1],
+      "explanation": "超出长度上限时默认从队头淘汰最旧消息（可结合 x-overflow 配置策略）。"
+    },
+    {
+      "id": 12,
+      "type": "single",
+      "question": "为了避免死信队列中的异常消息引发无限循环处理，通常应？",
+      "options": ["把死信队列再绑回原正常队列", "死信队列由独立的排查/补偿消费者处理，记录日志、告警或隔离人工处理，不盲目回流原队列", "关闭消费者 ACK", "将 TTL 设为 0"],
+      "answer": [1],
+      "explanation": "异常消息若直接回流原队列往往会再次失败，形成死循环，应独立隔离与排查。"
+    },
+    {
+      "id": 13,
+      "type": "single",
+      "question": "在 Publisher Confirms 模式下，生产者收到 Broker 的 basic.ack 意味着？",
+      "options": ["消费者已经完成了业务处理", "Broker 已按约定接收该消息（满足对应确认条件）", "消息已永久进入死信队列", "网络连接已关闭"],
+      "answer": [1],
+      "explanation": "Broker 的 ACK 表示 Broker 端接收确认，并不代表下游消费者已经处理完成。"
+    },
+    {
+      "id": 14,
+      "type": "single",
+      "question": "当队列设置了 x-expires 参数时，它控制的是？",
+      "options": ["单条消息在队列中的存活时间", "队列在没有任何消费者且在指定时间内未被使用后自动删除的时间", "连接空闲超时时间", "交换机自动删除时间"],
+      "answer": [1],
+      "explanation": "x-expires 控制闲置队列在指定时间内未使用时的自动过期删除。"
+    },
+    {
+      "id": 15,
+      "type": "single",
+      "question": "使用 rabbitmq_delayed_message_exchange 插件实现延迟消息相比“TTL + 死信队列”的优势是？",
+      "options": ["可在交换机层面按延迟时间调度，缓解不同 TTL 混用同一队列时的队头阻塞", "完全不需要安装任何插件", "能保证 100% 精确到 1 毫秒无任何误差", "不支持持久化"],
+      "answer": [0],
+      "explanation": "延迟交换机插件按到期时间调度投递，缓解了同一队列多 TTL 引发的队头阻塞问题。"
+    },
+    {
+      "id": 16,
+      "type": "single",
+      "question": "关于 deliveryMode 属性值，通常 2 代表？",
+      "options": ["持久化（Persistent）", "非持久化（Transient）", "高优先级", "立即丢弃"],
+      "answer": [0],
+      "explanation": "在 AMQP 消息属性中，deliveryMode=2 表示持久化消息，1 表示非持久化消息。"
+    },
+    {
+      "id": 17,
+      "type": "single",
+      "question": "消费者在消费消息时，若手动调用 basicAck 的时机过早（例如业务处理前就 ACK），可能导致的后果是？",
+      "options": ["消息重复消费", "业务尚未执行成功或中途抛异常时，消息已被 Broker 删除，导致消息丢失", "无法连接 Broker", "队列长度变为负数"],
+      "answer": [1],
+      "explanation": "过早 ACK 会使消息在业务落库/处理完成前就被移除，一旦后续报错就会丢消息。"
+    },
+    {
+      "id": 18,
+      "type": "single",
+      "question": "当队列配置了 x-dead-letter-exchange 但未配置 x-dead-letter-routing-key 时，死信转发使用的 Routing Key 默认为？",
+      "options": ["空字符串 \"\"", "消息原有的 Routing Key（若未在死信阶段覆盖）", "固定为 'dlq'", "队列名称"],
+      "answer": [1],
+      "explanation": "未指定 x-dead-letter-routing-key 时，默认沿用消息原有的 Routing Key 进行死信路由。"
+    },
+    {
+      "id": 19,
+      "type": "single",
+      "question": "通过队列参数声明死信交换机时，对应的参数键名是？",
+      "options": ["x-dead-letter-exchange", "alternate-exchange", "x-message-ttl", "x-max-priority"],
+      "answer": [0],
+      "explanation": "声明队列时通过 arguments 中的 'x-dead-letter-exchange' 指定死信交换机。"
+    },
+    {
+      "id": 20,
+      "type": "single",
+      "question": "通过队列参数声明死信路由键时，对应的参数键名是？",
+      "options": ["x-dead-letter-routing-key", "x-routing-key", "x-dead-letter-exchange", "x-expires"],
+      "answer": [0],
+      "explanation": "通过 'x-dead-letter-routing-key' 可指定消息转为死信时使用的路由键。"
+    },
+    {
+      "id": 21,
+      "type": "single",
+      "question": "通过队列参数声明队列级别消息过期时间时，对应的参数键名是？",
+      "options": ["x-message-ttl", "x-expires", "x-max-length", "x-overflow"],
+      "answer": [0],
+      "explanation": "声明队列时使用 'x-message-ttl'（单位毫秒）设定队列中消息的统一过期时间。"
+    },
+    {
+      "id": 22,
+      "type": "single",
+      "question": "单条消息设置过期时间时，通常通过消息属性中的哪项设置？",
+      "options": ["expiration（字符串形式的毫秒数）", "deliveryMode", "replyTo", "contentEncoding"],
+      "answer": [0],
+      "explanation": "单条消息可在 BasicProperties 中设置 expiration（毫秒字符串）指定该条消息的 TTL。"
+    },
+    {
+      "id": 23,
+      "type": "single",
+      "question": "关于消息 TTL 设为 0（如 '0' 或 0ms）的含义，通常表示？",
+      "options": ["永不过期", "若消息无法立即投递给消费者，则立即过期（可能直接丢弃或进入死信交换机）", "过期时间为 0 年", "自动转为高优先级"],
+      "answer": [1],
+      "explanation": "TTL 为 0 表示消息若不能立刻被消费者接收，则立即视为过期，按死信或丢弃规则处理。"
+    },
+    {
+      "id": 24,
+      "type": "single",
+      "question": "关于消息 redelivered（重投标志）为 true，下列说法正确的是？",
+      "options": ["表示该消息此前曾被投递过（可能因未 ACK、消费者断开或重新入队等原因再次投递）", "表示该消息一定是第 1 次投递", "表示消息已加密", "表示消息已过期"],
+      "answer": [0],
+      "explanation": "redelivered=true 提示消息可能曾经投递过，消费者遇到该标志更应确保处理逻辑具备幂等性。"
+    },
+    {
+      "id": 25,
+      "type": "single",
+      "question": "在基本确认（basicAck）中，参数 multiple=true 的含义是？",
+      "options": ["确认小于等于当前 deliveryTag 的所有尚未确认的消息", "只确认最后一条消息", "确认所有队列中的全部消息", "取消确认"],
+      "answer": [0],
+      "explanation": "basicAck(deliveryTag, multiple=true) 会批量确认该 Channel 上 deliveryTag 小于等于给定值的所有未确认消息。"
+    },
+    {
+      "id": 26,
+      "type": "single",
+      "question": "在基本确认（basicAck）中，参数 multiple=false 的含义是？",
+      "options": ["仅确认当前指定 deliveryTag 的那一条消息", "确认所有消息", "拒绝当前消息", "重新入队"],
+      "answer": [0],
+      "explanation": "multiple=false 表示仅确认单条指定 deliveryTag 的消息。"
+    },
+    {
+      "id": 27,
+      "type": "single",
+      "question": "关于 deliveryTag（投递标签），下列说法正确的是？",
+      "options": ["它是 Channel 作用域内单调递增的正整数，用于标识投递给该 Channel 的消息以进行 ACK/NACK/Reject", "它是全局唯一的 UUID 字符串", "跨不同 Channel 的 deliveryTag 必须严格全局一致", "它代表消息体大小"],
+      "answer": [0],
+      "explanation": "deliveryTag 在单个 Channel 内递增标识未确认消息，ACK/NACK 必须在对应的 Channel 上进行。"
+    },
+    {
+      "id": 28,
+      "type": "single",
+      "question": "若尝试在错误的 Channel 上对某条消息调用 basicAck，会发生什么？",
+      "options": ["正常确认成功", "通常会导致协议异常并关闭该 Channel", "自动跨通道转发确认", "忽略调用"],
+      "answer": [1],
+      "explanation": "deliveryTag 与 Channel 绑定，跨 Channel 确认会引发协议错误并关闭 Channel。"
+    },
+    {
+      "id": 29,
+      "type": "single",
+      "question": "与 AMQP 事务机制（txSelect / txCommit / txRollback）相比，Publisher Confirms 的优势在于？",
+      "options": ["无需安装客户端库", "性能开销更低、吞吐更高，更适合现代高并发生产场景", "能保证跨多个独立微服务数据库强一致", "不需要 Broker 参与"],
+      "answer": [1],
+      "explanation": "AMQP 事务是同步阻塞协议，每条/每批事务往返开销大；Publisher Confirms 异步/批量确认性能更好。"
+    },
+    {
+      "id": 30,
+      "type": "single",
+      "question": "当生产者启用 Publisher Confirms 后，若发生网络闪断导致某条消息的 ACK 未收到，生产者应？",
+      "options": ["视为必然失败并直接删业务数据", "将未确认消息视为“状态不确定/可能未送达”，结合业务幂等与重发/补偿机制处理", "停止所有业务", "忽略该条消息"],
+      "answer": [1],
+      "explanation": "ACK 丢失或超时意味着投递结果未明确确认，需结合重发与消费端幂等保障不丢不乱。"
+    },
+    {
+      "id": 31,
+      "type": "single",
+      "question": "在队列长度限制中，x-max-length-bytes 参数控制的是？",
+      "options": ["队列中所有消息体字节数的上限", "单条消息最大字节数", "消费者每次拉取字节数", "网络带宽上限"],
+      "answer": [0],
+      "explanation": "x-max-length-bytes 限制队列中消息占用的总字节数上限。"
+    },
+    {
+      "id": 32,
+      "type": "single",
+      "question": "当队列达到 x-max-length 上限且配置了 x-overflow='reject-publish'（或对应拒收策略）时，新发布的消息会？",
+      "options": ["被拒收（无法入队，若配合 mandatory 则可退回）", "直接覆盖最新消息", "自动存入系统日志", "无限排队"],
+      "answer": [0],
+      "explanation": "配置拒收溢出策略后，队列满时新发布消息会被拒收，避免队列无界膨胀。"
+    },
+    {
+      "id": 33,
+      "type": "single",
+      "question": "在消费者并发处理消息时，若将 prefetchCount 设得过大（例如几千甚至不设限制），可能带来的问题是？",
+      "options": ["消费者内存占用飙升，且单个慢消费者囤积大量未确认消息导致负载不均", "消息无法路由", "队列自动关闭", "无法使用手动 ACK"],
+      "answer": [0],
+      "explanation": "预取窗口过大容易让少数消费者囤积过多消息，既占内存又影响公平分发。"
+    },
+    {
+      "id": 34,
+      "type": "single",
+      "question": "在消费者处理耗时较长的任务时，将 prefetchCount 设为一个较小的合理值（如 1 或几个）有助于？",
+      "options": ["让空闲消费者更快拿到新消息，实现更均衡的负载分配并控制未确认堆积", "让消息立即过期", "跳过 ACK 步骤", "禁用持久化"],
+      "answer": [0],
+      "explanation": "较小的 prefetchCount 能限制单机未确认积压，让处理快的消费者持续承接新任务。"
+    },
+    {
+      "id": 35,
+      "type": "single",
+      "question": "关于死信消息的 headers 信息，消息转为死信后通常会在消息头中附带什么诊断信息？",
+      "options": ["死信原因（reason）、原队列、原交换机、时间等 x-death 信息", "数据库密码", "消费者源码", "网卡 MAC 地址"],
+      "answer": [0],
+      "explanation": "RabbitMQ 在将消息路由到 DLX 时，通常会在消息头中添加 x-death 等信息记录死信来源与原因。"
+    },
+    {
+      "id": 36,
+      "type": "single",
+      "question": "死信原因（reason）中，'expired' 通常表示？",
+      "options": ["消息因达到 TTL 过期而成为死信", "消息被手动确认", "消费者正常退出", "队列名称错误"],
+      "answer": [0],
+      "explanation": "'expired' 表示消息生存时间（TTL）到期后触发死信。"
+    },
+    {
+      "id": 37,
+      "type": "single",
+      "question": "死信原因（reason）中，'rejected' 通常表示？",
+      "options": ["消息被消费者拒绝/否定确认且 requeue=false", "消息成功消费", "队列新建成功", "连接心跳超时"],
+      "answer": [0],
+      "explanation": "'rejected' 表示消息被 basicReject 或 basicNack 且 requeue=false 后转为死信。"
+    },
+    {
+      "id": 38,
+      "type": "single",
+      "question": "死信原因（reason）中，'maxlen' 通常表示？",
+      "options": ["队列消息数量或字节数超出最大长度限制而淘汰死信", "消息体为空", "交换机类型错误", "权限不足"],
+      "answer": [0],
+      "explanation": "'maxlen' 表示队列达到最大长度限制，旧消息被淘汰进入死信交换机。"
+    },
+    {
+      "id": 39,
+      "type": "single",
+      "question": "使用“队列 TTL + DLX”实现订单超时未支付自动关单时，若订单在 5 分钟内已支付，合理的处理方式是？",
+      "options": ["消费端收到超时死信消息后，先查询订单当前状态；若已支付/已取消则直接 ACK 忽略", "强行删除整个队列", "修改 Broker 系统时间", "重发支付请求"],
+      "answer": [0],
+      "explanation": "延迟消息到期触发时，消费端应先核对业务最新状态，做到幂等安全判断后再执行关单。"
+    },
+    {
+      "id": 40,
+      "type": "single",
+      "question": "为什么不建议把所有不同延迟时长的业务消息都塞进同一个固定 TTL 的死信延迟队列？",
+      "options": ["不同延迟需求拆分独立队列或使用合适的延迟调度机制更清晰，且可避免同队列中不同 TTL 互相影响", "死信队列只能存 1 条消息", "RabbitMQ 禁止多个队列", "TTL 只能是整数"],
+      "answer": [0],
+      "explanation": "按延迟档位拆分队列或采用专门延迟调度方案，可减少队头阻塞与排查复杂度。"
+    },
+    {
+      "id": 41,
+      "type": "single",
+      "question": "关于消息持久化落盘时机，Broker 接收持久化消息后通常如何处理？",
+      "options": ["按 Broker 的持久化与刷盘机制写入磁盘存储，以提升重启后的恢复能力", "永远不写磁盘", "只写内存并在重启时全部清空", "直接发往外部邮件"],
+      "answer": [0],
+      "explanation": "持久化消息会写入磁盘以支持节点重启恢复，同时需注意磁盘 I/O 与刷盘策略带来的开销。"
+    },
+    {
+      "id": 42,
+      "type": "single",
+      "question": "当队列声明为 durable=false（非持久化）时，Broker 进程重启后该队列会？",
+      "options": ["消失（不会被恢复）", "自动恢复且保留全部消息", "转为死信队列", "移动到其他 VirtualHost"],
+      "answer": [0],
+      "explanation": "非持久化队列重启后不会保留，因此需要可靠存储的业务队列应声明为 durable=true。"
+    },
+    {
+      "id": 43,
+      "type": "single",
+      "question": "当交换机声明为 durable=false（非持久化）时，Broker 进程重启后该交换机会？",
+      "options": ["消失（不会被恢复）", "自动恢复", "变成默认交换机", "拒绝所有消息"],
+      "answer": [0],
+      "explanation": "非持久化交换机重启后不会保留，依赖它的绑定也会随之失效。"
+    },
+    {
+      "id": 44,
+      "type": "single",
+      "question": "若队列声明为 durable=true，但生产者发送消息时未设置持久化（deliveryMode=1），Broker 重启后该消息会？",
+      "options": ["可能丢失（非持久化消息不保证重启后恢复）", "一定完整保留", "自动升级为持久化", "转入死信队列"],
+      "answer": [0],
+      "explanation": "队列持久化不代表队列中的每条消息都持久化；消息自身也需设置持久化属性。"
+    },
+    {
+      "id": 45,
+      "type": "single",
+      "question": "在消费者确认时，若调用 basicNack 且 requeue=false，同时队列未配置死信交换机，消息会？",
+      "options": ["被 Broker 直接丢弃", "永久留在队列头部不再投递", "退回给生产者", "触发 Broker 告警停机"],
+      "answer": [0],
+      "explanation": "requeue=false 且无死信交换机时，被拒绝的消息会被直接丢弃。"
+    },
+    {
+      "id": 46,
+      "type": "single",
+      "question": "在消费者确认时，若调用 basicNack 且 requeue=false，且队列配置了死信交换机，消息会？",
+      "options": ["被路由到死信交换机，进而进入对应的死信队列", "直接删除不经过死信交换机", "立即回到原队列队尾", "发送给所有在线消费者"],
+      "answer": [0],
+      "explanation": "配置了 DLX 后，被拒绝且不重新入队的死信消息会转发至 DLX。"
+    },
+    {
+      "id": 47,
+      "type": "single",
+      "question": "关于死信交换机（DLX）本身的类型，通常可以是？",
+      "options": ["Direct、Fanout 或 Topic 等常规交换机类型", "只能是 Headers 类型", "必须是特殊的只读类型", "不能绑定队列"],
+      "answer": [0],
+      "explanation": "死信交换机本质上就是一个普通 Exchange，可根据死信路由需求选用 Direct、Fanout 或 Topic。"
+    },
+    {
+      "id": 48,
+      "type": "single",
+      "question": "关于死信队列（DLQ）本身，它与普通队列的区别主要在于？",
+      "options": ["它是承载死信消息的常规队列，由业务约定专门用于接收/处理死信，而非协议上的特殊队列类型", "它不需要声明就可以自动存在", "它不能被消费者消费", "它只能存 1 条消息"],
+      "answer": [0],
+      "explanation": "死信队列是业务拓扑中的常规队列，通过绑定到 DLX 来接收死信消息。"
+    },
+    {
+      "id": 49,
+      "type": "single",
+      "question": "在高并发场景下，生产端采用异步 Publisher Confirms 回调相比同步逐条等待确认的优势是？",
+      "options": ["减少了网络往返等待阻塞，显著提升发送吞吐量", "不需要处理失败情况", "自动保证数据库事务一致", "跳过交换机路由"],
+      "answer": [0],
+      "explanation": "异步确认允许生产端持续发送而不必每发一条就同步阻塞等待 Broker 回执，吞吐更高。"
+    },
+    {
+      "id": 50,
+      "type": "single",
+      "question": "生产端使用异步 Publisher Confirms 时，通常需要维护未确认消息的映射关系（如按 publishSeqNo 关联业务消息），主要目的是？",
+      "options": ["在收到 NACK 或超时未确认时，能精准定位哪条业务消息需要重发或记录异常", "为了美化日志输出", "为了压缩消息体", "为了减少 Channel 数量"],
+      "answer": [0],
+      "explanation": "通过序号关联待确认消息，收到 NACK 或重连后才能准确知道哪些消息未获确认并做补偿。"
+    },
+    {
+      "id": 51,
+      "type": "single",
+      "question": "当发生网络重连时，此前尚未收到 Broker 确认（ACK/NACK）的消息应如何处理？",
+      "options": ["视为未确认，按业务规则重发或走补偿/告警流程，并依赖消费端幂等防重", "直接忽略不再处理", "自动认为全部成功", "清空本地业务数据"],
+      "answer": [0],
+      "explanation": "重连后在途未确认消息状态未定，重发配合消费端幂等是常见保障手段。"
+    },
+    {
+      "id": 52,
+      "type": "single",
+      "question": "在消费者端，如果业务处理抛出了非预期异常，但未调用 basicAck 也未调用 basicNack/basicReject，且 Channel 保持打开，会出现什么情况？",
+      "options": ["该消息会一直处于未确认（Unacked）状态占用预取名额，直到连接断开或手动处理", "消息会自动变成已确认", "消息会自动发给生产者", "队列立即清空"],
+      "answer": [0],
+      "explanation": "未 ACK 也未 NACK 的消息会留在 Unacked 列表占用预取窗口，直至连接关闭才重新入队。"
+    },
+    {
+      "id": 53,
+      "type": "single",
+      "question": "当消费端进程意外崩溃或被强杀时，其尚未 ACK 的消息通常会被 Broker？",
+      "options": ["在检测到连接断开后重新置为可投递状态，供其他消费者或重启后的消费者处理", "永久丢失", "存入磁盘回收站", "发回生产者"],
+      "answer": [0],
+      "explanation": "连接断开后，该连接上未确认的消息会回到 Ready 状态等待重新投递。"
+    },
+    {
+      "id": 54,
+      "type": "single",
+      "question": "关于“消息可靠性”与“消费幂等性”的关系，下列说法最准确的是？",
+      "options": ["两者互补：可靠性尽量防止消息丢失，幂等性防止重复投递造成业务重复执行", "有了可靠性就不再需要幂等性", "有了幂等性就不再需要可靠性", "两者是互斥的"],
+      "answer": [0],
+      "explanation": "可靠投递防丢，幂等消费防重，两者共同支撑业务的准确与稳健。"
+    },
+    {
+      "id": 55,
+      "type": "single",
+      "question": "若队列中存在大量已过期但尚未被清理的消息，通常会在什么时机被清理或转为死信？",
+      "options": ["消息到达队列头部被检查时，或按队列过期清理机制触发检查时", "永远不会被清理", "仅在客户端重启时", "仅在删除交换机时"],
+      "answer": [0],
+      "explanation": "队列消息过期检查通常在消息到达队头或对应清理检查时发生，过期后丢弃或转入 DLX。"
+    },
+    {
+      "id": 56,
+      "type": "single",
+      "question": "当队列配置了 TTL 且同时绑定了 DLX，消息过期后会被？",
+      "options": ["转发到 DLX（而不是直接静默丢弃）", "直接永久删除", "发回生产者", "重置 TTL 重新计时"],
+      "answer": [0],
+      "explanation": "配置了 DLX 的队列中，消息因 TTL 过期后会被作为死信转发到 DLX。"
+    },
+    {
+      "id": 57,
+      "type": "single",
+      "question": "若队列未配置 TTL，仅在单条消息上设置了 expiration，则？",
+      "options": ["只有该条消息按自身 expiration 计时过期，其他无 expiration 的消息不过期", "整个队列所有消息都按该时间过期", "单条消息的 expiration 不生效", "队列会被删除"],
+      "answer": [0],
+      "explanation": "单条消息的 expiration 只作用于该条消息本身，不影响队列中其他消息。"
+    },
+    {
+      "id": 58,
+      "type": "single",
+      "question": "关于消息可靠性测试或压测时，建议关注的关键指标不包括？",
+      "options": ["消息丢失率/漏处理情况、重复消费率、Unacked 积压量、ACK 延迟", "生产与消费吞吐量及 Broker 内存/磁盘水位", "死信队列增长趋势", "前端 CSS 动画帧率"],
+      "answer": [3],
+      "explanation": "消息可靠性压测关注投递确认、消费确认、积压、死信与资源水位，与前端 CSS 帧率无关。"
+    },
+    {
+      "id": 59,
+      "type": "single",
+      "question": "当消费者单条处理耗时较长时，若 Broker 心跳超时设置过短且线程被长时间阻塞，可能出现什么风险？",
+      "options": ["心跳线程被阻塞导致连接断连、未确认消息重投，进而加剧抖动或重复消费", "消息自动加密", "磁盘空间自动增加", "交换机自动切换为 Fanout"],
+      "answer": [0],
+      "explanation": "阻塞网络/心跳线程会导致连接断开与消息重投，应避免在消费回调中长时间阻塞网络 I/O 线程。"
+    },
+    {
+      "id": 60,
+      "type": "single",
+      "question": "在 Spring AMQP 中，开启 Publisher Confirms 的常用配置项通常与哪类属性相关？",
+      "options": ["publisher-confirm-type（如 correlated 或 simple）", "auto-startup=false", "max-concurrency=0", "default-requeue-rejected=false"],
+      "answer": [0],
+      "explanation": "Spring AMQP 中可通过 publisher-confirm-type 配置发布确认模式（如 correlated）。"
+    },
+    {
+      "id": 61,
+      "type": "single",
+      "question": "在 Spring AMQP 中，listener.simple.acknowledge-mode 设为 'manual' 表示？",
+      "options": ["消费者手动确认消息（AcknowledgeMode.MANUAL）", "自动确认消息", "禁用消费者", "仅确认死信消息"],
+      "answer": [0],
+      "explanation": "acknowledge-mode: manual 表示由业务代码显式调用 Channel 的 basicAck / basicNack / basicReject。"
+    },
+    {
+      "id": 62,
+      "type": "single",
+      "question": "在 Spring AMQP 中，listener.simple.acknowledge-mode 设为 'none' 表示？",
+      "options": ["自动确认（autoAck=true），Broker 投递即视为已确认", "手动确认", "延迟 10 秒确认", "仅确认多选题"],
+      "answer": [0],
+      "explanation": "acknowledge-mode: none 对应自动确认模式，存在消费中途异常丢消息的风险。"
+    },
+    {
+      "id": 63,
+      "type": "single",
+      "question": "关于“死信队列监控告警”，线上最值得重点关注的信号之一是？",
+      "options": ["死信队列消息数突然增长或持续非零", "死信队列一直为空", "正常队列消费速度正常", "连接数稳定"],
+      "answer": [0],
+      "explanation": "死信队列出现消息往往意味着有消息被拒收、过期或超限淘汰，需要及时排查业务异常或延迟积压。"
+    },
+    {
+      "id": 64,
+      "type": "single",
+      "question": "如果某条消息因为业务参数非法导致每次消费都抛异常，且每次都 basicNack(requeue=false) 进入死信队列，此时正确的处置方式是？",
+      "options": ["排查参数校验/上游数据问题，修复逻辑后对死信消息进行针对性补偿或隔离归档", "继续死循环重发同一条非法消息", "关闭死信队列", "删除所有业务数据"],
+      "answer": [0],
+      "explanation": "数据或逻辑缺陷导致的消息应先定位原因与修复，再有针对性地处理死信。"
+    },
+    {
+      "id": 65,
+      "type": "single",
+      "question": "关于队列中 Unacked（未确认）消息数量持续攀升，最常见的原因之一是？",
+      "options": ["消费者处理变慢或卡死、未及时调用 ACK，且 prefetchCount 允许积压较多未确认消息", "生产者停止发送消息", "队列被删除", "交换机类型变为 Direct"],
+      "answer": [0],
+      "explanation": "消费者处理慢或漏 ACK 会导致 Unacked 数量上升，进而占用内存与预取配额。"
+    },
+    {
+      "id": 66,
+      "type": "single",
+      "question": "若生产者发送消息后既没有收到 ACK 也没有收到 NACK，可能的原因不包括？",
+      "options": ["网络丢包/连接中断导致回调未送达或超时", "未正确注册确认回调/未处理超时", "Broker 节点异常中断", "消息一定已经被下游业务系统永久消费完成"],
+      "answer": [3],
+      "explanation": "未收到 ACK/NACK 并不等同于下游业务已完成消费，反而可能意味着投递未完成或回执丢失。"
+    },
+    {
+      "id": 67,
+      "type": "single",
+      "question": "在构建高可靠事件通知时，为什么常建议消息体中包含全局唯一事件 ID（eventId）或业务主键？",
+      "options": ["便于日志追踪全链路以及消费端做幂等去重", "为了增加消息体积", "为了绕过路由匹配", "为了禁用持久化"],
+      "answer": [0],
+      "explanation": "携带唯一事件 ID 或业务主键有助于串联上下游日志排查，也为幂等去重提供依据。"
+    },
+    {
+      "id": 68,
+      "type": "single",
+      "question": "当队列设置了 x-max-length=100 且当前已有 100 条消息，此时新来第 101 条消息，默认情况下会发生什么？",
+      "options": ["队列头部（最旧）的 1 条消息会被淘汰（丢弃或转入 DLX），新消息入队", "第 101 条消息一定插在队头", "整个队列被清空", "Broker 报错退出"],
+      "answer": [0],
+      "explanation": "超出最大长度限制时，默认从队头淘汰旧消息以腾出空间（或按配置策略处理）。"
+    },
+    {
+      "id": 69,
+      "type": "single",
+      "question": "关于持久化消息与非持久化消息在内存与磁盘上的行为，下列说法正确的是？",
+      "options": ["非持久化消息侧重内存吞吐，重启后不保证保留；持久化消息会写入磁盘以支持重启恢复，但伴随磁盘 I/O 开销", "非持久化消息永不占用内存", "持久化消息完全不占用内存", "两者没有任何区别"],
+      "answer": [0],
+      "explanation": "持久化以磁盘 I/O 开销换取重启后的数据恢复能力，非持久化则侧重内存效率。"
+    },
+    {
+      "id": 70,
+      "type": "single",
+      "question": "下列哪项不属于保障 RabbitMQ 消息可靠性的常见措施？",
+      "options": ["开启 Publisher Confirms 与 Return 监听", "关键队列、交换机与消息开启持久化", "消费者采用手动 ACK 并在业务成功后确认", "消费端完全不做任何幂等与异常处理"],
+      "answer": [3],
+      "explanation": "完全不做异常处理与幂等会在重复投递或异常场景下破坏业务可靠性。"
+    },
+    {
+      "id": 71,
+      "type": "multiple",
+      "question": "构建高可靠消息投递与消费链路时，通常需要关注哪些环节？",
+      "options": ["生产者开启发布确认（Confirms）与路由失败处理（Return）", "交换机、队列与消息本身按需配置持久化", "消费者关闭自动 ACK，业务处理成功后手动 basicAck", "消费者端做好幂等设计，防止重复投递导致重复副作用"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "生产确认、持久化、手动 ACK 与消费幂等共同构成端到端可靠性闭环。"
+    },
+    {
+      "id": 72,
+      "type": "multiple",
+      "question": "关于消费者手动确认（Manual ACK），下列说法正确的有？",
+      "options": ["业务处理成功后调用 basicAck 确认，Broker 才删除对应消息", "处理失败时可根据情况调用 basicNack / basicReject 并决定是否 requeue", "若消费者连接意外断开且消息尚未 ACK，消息会重新变为可投递状态", "应结合 basicQos 控制未确认消息的预取上限"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "手动 ACK 需配合合理的预取数与异常处理策略，防止积压或死循环重发。"
+    },
+    {
+      "id": 73,
+      "type": "multiple",
+      "question": "关于死信交换机（DLX）的配置参数，常见的队列参数包括？",
+      "options": ["x-dead-letter-exchange", "x-dead-letter-routing-key", "x-message-ttl", "x-max-length"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "x-dead-letter-exchange 指定死信交换机，x-dead-letter-routing-key 指定死信路由键，TTL 与最大长度可触发死信。"
+    },
+    {
+      "id": 74,
+      "type": "multiple",
+      "question": "消息在队列中变成“死信”的常见触发条件包括？",
+      "options": ["消费者调用 basicReject 或 basicNack 且 requeue=false", "消息生存时间（TTL）到期", "队列消息数或字节数达到上限触发淘汰", "消费者正常调用 basicAck 确认"],
+      "answer": [0, 1, 2],
+      "explanation": "正常 basicAck 会直接确认并移除消息，不会转为死信。"
+    },
+    {
+      "id": 75,
+      "type": "multiple",
+      "question": "关于“队列 TTL + 死信交换机”实现延迟消息，下列说法正确的有？",
+      "options": ["利用消息过期后自动转发到死信交换机的机制实现延迟投递", "同一队列中混用不同 TTL 时可能出现队头阻塞现象", "消费端收到延迟消息后通常仍需结合业务状态做幂等校验", "完全不存在任何延迟精度或顺序问题"],
+      "answer": [0, 1, 2],
+      "explanation": "队头阻塞与业务状态校验是该方案在工程落地时必须考虑的要点。"
+    },
+    {
+      "id": 76,
+      "type": "multiple",
+      "question": "关于 basicQos（prefetchCount），下列说法正确的有？",
+      "options": ["限制该 Channel 上尚未被 ACK 的消息最大数量", "有助于防止单个消费者被大量未确认消息压垮", "有助于多个消费者之间更均衡地分发任务", "在 autoAck=true 模式下同样能限制未确认消息数"],
+      "answer": [0, 1, 2],
+      "explanation": "prefetchCount 针对未确认消息计数；autoAck=true 时消息发出即确认，预取限制不会按预期生效。"
+    },
+    {
+      "id": 77,
+      "type": "multiple",
+      "question": "仅靠消息设置 deliveryMode=2 无法保证绝对不丢消息，常见原因包括？",
+      "options": ["Exchange 或 Queue 未声明为 durable=true", "生产者未等待 Publisher Confirms 就认为发送成功", "消费者使用 autoAck=true，处理失败时消息已自动确认移除", "Broker 磁盘或系统发生极端故障时的落盘/恢复边界"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "消息持久化只是其中一环，还需拓扑持久化、投递确认、手动 ACK 与业务补偿配合。"
+    },
+    {
+      "id": 78,
+      "type": "multiple",
+      "question": "在 Publisher Confirms 模式下，生产者可能收到的反馈结果包括？",
+      "options": ["ACK（确认已按约定接收）", "NACK（Broker 拒绝或未能正常接收确认）", "超时未收到确认（需按重发/补偿策略处理）", "自动替业务数据库提交事务"],
+      "answer": [0, 1, 2],
+      "explanation": "Broker 不负责提交业务数据库事务，业务一致性需由应用层设计保障。"
+    },
+    {
+      "id": 79,
+      "type": "multiple",
+      "question": "处理消费者消费失败（抛异常）时，常见的工程策略包括？",
+      "options": ["有限次数重试 + 退避间隔", "超过重试上限后转入死信队列或失败记录表并告警", "无限制高频立即死循环重试", "针对可恢复网络抖动与不可恢复脏数据区分处理"],
+      "answer": [0, 1, 3],
+      "explanation": "应避免无限制高频重试，区分瞬时故障与数据错误并做好死信/告警。"
+    },
+    {
+      "id": 80,
+      "type": "multiple",
+      "question": "关于 basicNack 与 basicReject，下列说法正确的有？",
+      "options": ["两者都可用于拒绝未确认的消息", "basicNack 支持 multiple 参数批量拒绝，basicReject 仅针对单条消息", "两者都可通过 requeue 参数决定是否重新入队", "两者都会自动将消息标记为已成功消费"],
+      "answer": [0, 1, 2],
+      "explanation": "拒绝消息属于否定确认，并非成功消费。"
+    },
+    {
+      "id": 81,
+      "type": "multiple",
+      "question": "关于队列过期与消息过期，下列说法正确的有？",
+      "options": ["x-message-ttl 控制消息存活时间，x-expires 控制闲置队列自动删除时间", "队列与消息同时配置 TTL 时，实际过期时间取较小值", "单条消息可通过 expiration 属性设置过期时间", "x-expires 会让有活跃消费者的队列每隔几秒自动删除"],
+      "answer": [0, 1, 2],
+      "explanation": "x-expires 针对的是闲置未使用的队列，活跃使用中的队列不会被随意过期删除。"
+    },
+    {
+      "id": 82,
+      "type": "multiple",
+      "question": "使用 rabbitmq_delayed_message_exchange 插件时，需要注意的事项包括？",
+      "options": ["需在 Broker 端安装并启用对应插件", "需关注延迟消息存储与调度对节点内存/磁盘的占用", "仍需考虑消费端的幂等性", "安装后即可完全不设任何监控与告警"],
+      "answer": [0, 1, 2],
+      "explanation": "引入插件后同样需要关注资源占用、稳定性与消费端幂等性。"
+    },
+    {
+      "id": 83,
+      "type": "multiple",
+      "question": "下列关于“未确认消息（Unacked）”的说法，正确的有？",
+      "options": ["消息已投递给消费者但尚未收到确认前处于 Unacked 状态", "Unacked 消息过多会占用 Broker 内存并可能占满消费者的预取窗口", "消费者断开连接后，其 Unacked 消息通常会回到队列等待重新投递", "Unacked 消息等同于已经永久消费完成的消息"],
+      "answer": [0, 1, 2],
+      "explanation": "Unacked 表示仍在处理或等待确认中，尚未完成确认。"
+    },
+    {
+      "id": 84,
+      "type": "multiple",
+      "question": "在异步 Publisher Confirms 中，为了妥善处理 NACK 或超时未确认消息，通常会？",
+      "options": ["维护待确认消息集合并在收到 ACK 时移除", "收到 NACK 时触发重发或记录失败并告警", "对超时未确认消息进行状态核查或补偿重发", "完全不记录任何未确认消息"],
+      "answer": [0, 1, 2],
+      "explanation": "跟踪待确认消息状态是保障生产者端投递可靠性的关键。"
+    },
+    {
+      "id": 85,
+      "type": "multiple",
+      "question": "关于死信队列（DLQ）的运维与治理建议，正确的有？",
+      "options": ["为死信队列配置独立告警，及时发现异常消息", "避免将死信队列直接无条件回流到原队列造成死循环", "对死信消息保留足够排查信息（如原因、原路由键、消息体与业务 ID）", "死信队列无需关注积压与清理策略"],
+      "answer": [0, 1, 2],
+      "explanation": "死信队列是排查异常的重要线索来源，应做好告警、隔离与归档/重放治理。"
+    },
+    {
+      "id": 86,
+      "type": "multiple",
+      "question": "关于“至少一次投递（At-Least-Once）”语义，下列说法正确的有？",
+      "options": ["目标是尽量不丢消息，但允许在异常/重连/重试下出现重复投递", "配合消费端幂等即可实现业务层面的“恰如一次效果（Effectively-Once）”", "意味着网络或进程任意崩溃都绝对不会出现重复消息", "通常需要生产者确认与消费者手动 ACK 配合"],
+      "answer": [0, 1, 3],
+      "explanation": "At-Least-Once + 幂等处理是分布式消息系统中非常务实且通用的组合。"
+    },
+    {
+      "id": 87,
+      "type": "multiple",
+      "question": "当队列设置最大长度限制（如 x-max-length）后，溢出时可能发生的情况包括？",
+      "options": ["丢弃或挤掉队列头部旧消息", "若配置了 DLX，被淘汰的消息可能转为死信进入 DLX", "若配置了拒收策略，新消息可能被拒收", "队列自动变成无限制大小"],
+      "answer": [0, 1, 2],
+      "explanation": "队列长度上限用于防止无界堆积，溢出行为取决于队列配置与 DLX 绑定。"
+    },
+    {
+      "id": 88,
+      "type": "multiple",
+      "question": "在消费者端编写消费回调时，下列哪些做法有助于提升可靠性？",
+      "options": ["在业务逻辑执行完成后再调用 basicAck", "控制单条消费耗时，避免长时间阻塞导致连接/心跳超时", "捕获并区分可重试异常与不可重试异常", "保证消费逻辑的幂等性"],
+      "answer": [0, 1, 2, 3],
+      "explanation": "稳健的消费回调需兼顾确认时机、执行耗时、异常分类与幂等性。"
+    },
+    {
+      "id": 89,
+      "type": "multiple",
+      "question": "关于 AMQP 事务机制与 Publisher Confirms 的对比，正确的有？",
+      "options": ["Publisher Confirms 吞吐量通常显著高于 AMQP 事务", "AMQP 事务涉及 txSelect / txCommit / txRollback 同步交互", "两者都用于提升发布侧可靠性，但实际高并发业务更常用 Publisher Confirms", "AMQP 事务比 Publisher Confirms 拥有更高的并发性能"],
+      "answer": [0, 1, 2],
+      "explanation": "AMQP 事务的同步阻塞特性使其在高吞吐场景下不如 Publisher Confirms。"
+    },
+    {
+      "id": 90,
+      "type": "multiple",
+      "question": "下列关于持久化配置的说法，正确的有？",
+      "options": ["Exchange 持久化由 durable 参数控制", "Queue 持久化由 durable 参数控制", "消息持久化由消息属性的 deliveryMode=2 控制", "只要消息设为 deliveryMode=2，非持久化队列重启后也会自动保留该消息"],
+      "answer": [0, 1, 2],
+      "explanation": "队列本身若非持久化，重启后队列都不存在，消息也无法随队列保留。"
+    },
+    {
+      "id": 91,
+      "type": "short",
+      "question": "请简述如何通过 RabbitMQ 实现“消息不丢失”的端到端方案？",
+      "answer": "1）生产端：启用 Publisher Confirms 监听 ACK/NACK，启用 mandatory 配合 Return 监听不可路由消息，必要时结合本地消息表/重试机制保障投递成功；2）Broker 端：Exchange 和 Queue 声明为 durable，消息设置 deliveryMode=2（持久化），并关注内存/磁盘告警与队列长度策略；3）消费端：关闭 autoAck，业务处理成功后手动 basicAck，失败按需 NACK/死信处理，同时业务侧实现幂等。",
+      "explanation": "全链路需覆盖生产、Broker 与消费三端，并配合消费端幂等保证业务正确性。"
+    },
+    {
+      "id": 92,
+      "type": "short",
+      "question": "请简述死信交换机（DLX）的工作原理及常见应用场景。",
+      "answer": "当队列中的消息因被拒绝且 requeue=false、TTL 过期或队列超长被淘汰而成为“死信”时，若该队列配置了 x-dead-letter-exchange，Broker 会将该消息按指定的死信 Routing Key（默认原 Routing Key）投递到死信交换机，进而路由到对应的死信队列。常见场景包括：异常/脏数据消息隔离与告警排查、结合 TTL 实现延迟关单或延迟提醒等。",
+      "explanation": "死信队列应独立监控与处理，避免与正常队列产生循环回流。"
+    },
+    {
+      "id": 93,
+      "type": "short",
+      "question": "为什么说“仅靠消息设置持久化（deliveryMode=2）并不能保证绝对不丢消息”？",
+      "answer": "原因主要包括：1）若 Exchange 或 Queue 未设为 durable=true，Broker 重启后拓扑与队列定义会丢失；2）生产者若未等待 Publisher Confirms 确认，在消息未到达 Broker 或未完成确认前发生网络/进程异常仍可能丢失；3）消费者若开启 autoAck，消息刚投递即被确认移除，消费端崩溃会导致消息丢失；4）极端硬件或落盘故障下仍需结合业务补偿与幂等保障最终一致。",
+      "explanation": "可靠性是一个系统工程，需要生产、Broker 与消费端协同配合。"
+    },
+    {
+      "id": 94,
+      "type": "short",
+      "question": "请说明 Publisher Confirms 机制的工作流程及异步确认下的关键实现细节。",
+      "answer": "开启 Channel 的 Confirm 模式后，生产者在该 Channel 上发布的每条消息都会获得一个递增的投递序号（deliveryTag/seqNo）；Broker 按约定接收处理消息后，会异步向生产者返回 basic.ack 或 basic.nack。异步确认的关键细节包括：维护待确认序号到业务消息的映射表，收到 ACK 时移除对应记录，收到 NACK 或连接断开/超时时对未确认消息进行重发或补偿，并确保消费端具备幂等性。",
+      "explanation": "异步确认兼顾高吞吐与可追踪性，是高并发生产端的常用选择。"
+    },
+    {
+      "id": 95,
+      "type": "short",
+      "question": "消费者手动确认（Manual ACK）时，basicAck、basicReject 与 basicNack 的区别及使用场景是什么？",
+      "answer": "basicAck 用于确认消息已成功处理（支持 multiple 批量确认）；basicReject 用于拒绝单条消息，通过 requeue 参数决定是否重新入队；basicNack 与 basicReject 类似，但增加了 multiple 参数，支持批量拒绝小于等于指定 deliveryTag 的消息。通常处理成功调 basicAck；遇到瞬时可恢复错误且控制好次数时可考虑 requeue=true，遇到不可恢复错误或达到重试上限时设 requeue=false 转入死信或丢弃/记录。",
+      "explanation": "盲目 requeue=true 容易导致高频重试死循环，需严格控制重试边界。"
+    },
+    {
+      "id": 96,
+      "type": "short",
+      "question": "basicQos（prefetchCount）的作用是什么？设置过大或过小分别会带来什么影响？",
+      "answer": "prefetchCount 限制 Channel 上尚未收到 ACK 的未确认消息上限，用于背压控制与均衡分发。设置过大可能导致单个消费者囤积大量未确认消息，占用较多内存且造成消费负载不均；设置过小则可能增加网络确认往返次数，在极高吞吐场景下影响流水线效率。需结合单条消费耗时与并发能力合理调优。",
+      "explanation": "长耗时任务通常宜设较小的 prefetchCount，短耗时高并发可适度调大。"
+    },
+    {
+      "id": 97,
+      "type": "short",
+      "question": "使用“队列 TTL + 死信交换机”实现延迟消息时，可能遇到什么缺陷？有哪些常见替代或改进思路？",
+      "answer": "常见缺陷是“队头阻塞”：队列过期检查通常从队头开始，若先入队消息 TTL 较长，后续短 TTL 消息可能被挡在前面，直到队头消息过期才被检查处理；此外同一队列中多档延迟混用也较难精细控制。改进思路包括：按固定延迟时长拆分独立队列、使用 rabbitmq_delayed_message_exchange 插件，或采用专用延迟任务/时间轮/调度服务结合 MQ 投递。",
+      "explanation": "对延迟精度或不同延迟时长混合要求较高的场景，需提前评估方案边界。"
+    },
+    {
+      "id": 98,
+      "type": "short",
+      "question": "队列级 TTL（x-message-ttl）与单条消息 TTL（expiration）同时存在时如何生效？队列闲置过期（x-expires）与它们有何不同？",
+      "answer": "当队列级 TTL 与单条消息 TTL 同时配置时，消息的实际过期时间取两者中的较小值；若仅单条消息配置 expiration，则仅对该条消息生效。而 x-expires 控制的是“队列本身”在没有消费者且在指定时间内未被使用时的自动删除时间，两者作用对象不同。",
+      "explanation": "注意区分“消息过期”与“闲置队列过期”，避免误删仍在使用的临时或低频队列。"
+    },
+    {
+      "id": 99,
+      "type": "short",
+      "question": "消费者端为什么必须在保证幂等性的前提下处理消息？常见的幂等设计手段有哪些？",
+      "answer": "在“至少一次投递”语义下，网络重连、ACK 超时、重发或消费者崩溃重投都可能导致同一条消息被消费多次；若业务不幂等，可能引发重复扣款、重复下单或状态错乱。常见手段包括：基于唯一业务单号/事件 ID 的数据库唯一索引去重、业务状态机条件更新（如仅特定状态允许流转）、去重表或原子标记结合落库兜底。",
+      "explanation": "核心账务与状态变更建议以数据库唯一约束或条件更新作为最终防线。"
+    },
+    {
+      "id": 100,
+      "type": "short",
+      "question": "当死信队列中出现大量消息时，线上的排查与处置流程通常包括哪些步骤？",
+      "answer": "1）查看死信消息头中的 x-death 信息及队列指标，确认死信原因（expired、rejected、maxlen 等）与原队列/路由键；2）结合消息体中的业务 ID 或 traceId 关联上下游日志，定位是消费代码 Bug、下游依赖异常、脏数据还是延迟/积压导致过期；3）修复根因并确保消费逻辑幂等；4）对需补处理的死信消息进行针对性重放/补偿，对无法恢复的脏数据归档隔离并完善监控告警。",
+      "explanation": "先查原因与修根因，再做重放补偿，避免盲目全量重放导致二次故障。"
+    }
+  ]
+}

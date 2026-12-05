@@ -1,0 +1,1247 @@
+{
+  "id": "spring/spring-boot-autoconfig",
+  "title": "Spring Boot 自动配置与核心机制题库（100题）",
+  "category": "spring",
+  "questions": [
+    {
+      "id": 1,
+      "type": "single",
+      "question": "在 Spring Boot 中，@SpringBootApplication 组合了哪三个核心注解？",
+      "options": [
+        "@SpringBootConfiguration、@EnableAutoConfiguration 与 @ComponentScan",
+        "@Configuration、@EnableWebMvc 与 @Import",
+        "@RestController、@Service 与 @Repository",
+        "@EnableTransactionManagement、@MapperScan 与 @Async"
+      ],
+      "answer": [0],
+      "explanation": "@SpringBootApplication 由 @SpringBootConfiguration、@EnableAutoConfiguration 与 @ComponentScan 组合而成。"
+    },
+    {
+      "id": 2,
+      "type": "single",
+      "question": "@SpringBootConfiguration 本质上与哪个 Spring 注解等价？",
+      "options": [
+        "@Configuration",
+        "@Component",
+        "@Bean",
+        "@Scope"
+      ],
+      "answer": [0],
+      "explanation": "@SpringBootConfiguration 是 @Configuration 的派生注解，标识当前类为配置类。"
+    },
+    {
+      "id": 3,
+      "type": "single",
+      "question": "@ComponentScan 在 @SpringBootApplication 中默认扫描的包范围是？",
+      "options": [
+        "主启动类所在包及其所有子包",
+        "整个 JVM classpath 下的所有包",
+        "仅扫描 org.springframework 包",
+        "仅扫描 com.example.controller 包"
+      ],
+      "answer": [0],
+      "explanation": "未显式指定 basePackages 时，@ComponentScan 默认从主启动类所在包向下扫描。"
+    },
+    {
+      "id": 4,
+      "type": "single",
+      "question": "@EnableAutoConfiguration 的核心工作机制是？",
+      "options": [
+        "借助 Spring 的自动配置导入机制（如 AutoConfigurationImportSelector），读取自动配置候选类并结合条件注解按需装配 Bean",
+        "强制将所有第三方 Jar 包中的类全部注册为单例 Bean",
+        "在编译期直接修改字节码生成 SQL 语句",
+        "替代所有 application.yml 配置文件"
+      ],
+      "answer": [0],
+      "explanation": "@EnableAutoConfiguration 通过导入自动配置候选类并评估 @Conditional 条件决定是否生效。"
+    },
+    {
+      "id": 5,
+      "type": "single",
+      "question": "在 Spring Boot 2.7 及后续版本中，自动配置候选类文件主要采用哪种约定路径？",
+      "options": [
+        "META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports",
+        "META-INF/boot/auto.config",
+        "WEB-INF/autoconfig.xml",
+        "resources/autoconfigure.properties"
+      ],
+      "answer": [0],
+      "explanation": "Spring Boot 2.7+ 引入 AutoConfiguration.imports 文件声明自动配置候选类，同时兼容历史 spring.factories 机制。"
+    },
+    {
+      "id": 6,
+      "type": "single",
+      "question": "@ConditionalOnClass(DataSource.class) 注解的含义是？",
+      "options": [
+        "当类路径（classpath）中存在指定的 DataSource 类时，该配置或 Bean 条件才满足",
+        "当类路径中不存在 DataSource 类时才生效",
+        "当容器中已经注册了 DataSource Bean 时才生效",
+        "当配置文件中开启了 datasource 属性时才生效"
+      ],
+      "answer": [0],
+      "explanation": "@ConditionalOnClass 判断类路径下是否存在目标类。"
+    },
+    {
+      "id": 7,
+      "type": "single",
+      "question": "@ConditionalOnMissingClass(\"com.example.Foo\") 注解的含义是？",
+      "options": [
+        "当类路径中不存在指定的 Foo 类时，条件才满足",
+        "当容器中缺少 Foo Bean 时才满足",
+        "当配置文件缺少 foo 属性时才满足",
+        "当 Foo 类被标记为 @Deprecated 时才满足"
+      ],
+      "answer": [0],
+      "explanation": "@ConditionalOnMissingClass 检查类路径上是否不存在指定类。"
+    },
+    {
+      "id": 8,
+      "type": "single",
+      "question": "@ConditionalOnBean(name = \"cacheManager\") 注解的含义是？",
+      "options": [
+        "当 Spring BeanFactory/ApplicationContext 中已存在符合条件的指定 Bean 时，条件才满足",
+        "当类路径存在指定类时才满足",
+        "当 Web 环境为 Servlet 时才满足",
+        "当激活了特定 Profile 时才满足"
+      ],
+      "answer": [0],
+      "explanation": "@ConditionalOnBean 检查 Spring 容器中是否已存在指定 Bean。"
+    },
+    {
+      "id": 9,
+      "type": "single",
+      "question": "@ConditionalOnMissingBean(PasswordEncoder.class) 在自动配置中最常见的用途是？",
+      "options": [
+        "当用户尚未自定义 PasswordEncoder Bean 时提供默认实现，允许用户自定义 Bean 覆盖默认装配",
+        "强制删除用户自定义的 PasswordEncoder Bean",
+        "禁止容器创建任何 PasswordEncoder 实例",
+        "仅在生产环境禁用 PasswordEncoder"
+      ],
+      "answer": [0],
+      "explanation": "@ConditionalOnMissingBean 是实现“约定优于配置、支持用户自定义覆盖”的关键注解。"
+    },
+    {
+      "id": 10,
+      "type": "single",
+      "question": "@ConditionalOnProperty(prefix = \"app.feature\", name = \"enabled\", havingValue = \"true\", matchIfMissing = false) 中 matchIfMissing = false 表示？",
+      "options": [
+        "当配置文件中未设置 app.feature.enabled 属性时，条件不满足（默认不启用）",
+        "当属性缺失时默认视为满足条件",
+        "属性缺失时直接抛出启动异常",
+        "忽略 havingValue 的值"
+      ],
+      "answer": [0],
+      "explanation": "matchIfMissing = false 表示配置项缺失时不视为匹配。"
+    },
+    {
+      "id": 11,
+      "type": "single",
+      "question": "@ConditionalOnWebApplication 的主要作用是？",
+      "options": [
+        "根据当前应用是否为 Web 应用（如 Servlet 或 Reactive Web 应用）决定配置是否生效",
+        "仅在非 Web 命令行应用时生效",
+        "自动开启 HTTPS 端口监听",
+        "限制只能处理 JSON 请求"
+      ],
+      "answer": [0],
+      "explanation": "@ConditionalOnWebApplication 用于区分 Web 应用上下文与非 Web 上下文。"
+    },
+    {
+      "id": 12,
+      "type": "single",
+      "question": "@ConditionalOnNotWebApplication 的含义是？",
+      "options": [
+        "当当前应用不是 Web 应用时，条件才满足",
+        "当当前应用是 Servlet Web 应用时才满足",
+        "当端口被占用时才满足",
+        "当未引入 spring-web 依赖时必然满足"
+      ],
+      "answer": [0],
+      "explanation": "@ConditionalOnNotWebApplication 在非 Web 应用场景下生效。"
+    },
+    {
+      "id": 13,
+      "type": "single",
+      "question": "@ConditionalOnSingleCandidate(JdbcTemplate.class) 的含义是？",
+      "options": [
+        "当容器中存在 JdbcTemplate Bean 且只有一个候选者（或有唯一主候选者）时，条件才满足",
+        "当容器中完全没有 JdbcTemplate 时才满足",
+        "当存在至少两个 JdbcTemplate 时才满足",
+        "当 JdbcTemplate 为原型作用域时才满足"
+      ],
+      "answer": [0],
+      "explanation": "@ConditionalOnSingleCandidate 要求目标类型存在唯一候选 Bean。"
+    },
+    {
+      "id": 14,
+      "type": "single",
+      "question": "@ConfigurationProperties(prefix = \"spring.datasource\") 的主要作用是？",
+      "options": [
+        "将外部配置属性按前缀批量绑定到 Java 属性类的字段上，支持松散绑定与类型转换",
+        "在启动时自动执行数据库建表 DDL",
+        "为配置类方法自动开启事务",
+        "将配置类导出为前端 TypeScript 类型"
+      ],
+      "answer": [0],
+      "explanation": "@ConfigurationProperties 用于将前缀匹配的外部配置批量绑定到强类型对象。"
+    },
+    {
+      "id": 15,
+      "type": "single",
+      "question": "@EnableConfigurationProperties(AppProperties.class) 的作用是？",
+      "options": [
+        "启用对指定 @ConfigurationProperties 类的支持并将其注册为 Spring 容器中的 Bean",
+        "加密配置文件中的明文密码",
+        "禁用所有环境变量覆盖",
+        "自动生成 OpenAPI 接口文档"
+      ],
+      "answer": [0],
+      "explanation": "@EnableConfigurationProperties 可注册并启用指定的配置属性绑定类。"
+    },
+    {
+      "id": 16,
+      "type": "single",
+      "question": "在 Spring Boot 配置属性绑定中，“松散绑定（Relaxed Binding）”支持以下哪种写法映射到驼峰属性 maxRetryCount？",
+      "options": [
+        "max-retry-count、max_retry_count、MAX_RETRY_COUNT 等多种命名风格均可按规则绑定",
+        "仅支持完全一模一样的 maxRetryCount 写法",
+        "仅支持 XML 标签写法",
+        "仅支持环境变量全小写写法"
+      ],
+      "answer": [0],
+      "explanation": "Spring Boot 支持 kebab-case、snake_case、camelCase 与 UPPER_SNAKE_CASE 等松散绑定风格。"
+    },
+    {
+      "id": 17,
+      "type": "single",
+      "question": "@Value(\"${app.name:default-app}\") 中的冒号 \":\" 含义是？",
+      "options": [
+        "当配置属性 app.name 未定义时使用的默认值（default-app）",
+        "属性类型强制转换分隔符",
+        "多环境 Profile 切换符号",
+        "正则表达式匹配符"
+      ],
+      "answer": [0],
+      "explanation": "${key:defaultValue} 用于在属性缺失时提供回退默认值。"
+    },
+    {
+      "id": 18,
+      "type": "single",
+      "question": "相比 @Value，@ConfigurationProperties 在配置管理上的常见优势是？",
+      "options": [
+        "适合成组配置项的结构化绑定、类型安全、松散绑定以及配合 @Validated 做属性校验",
+        "只能绑定单个简单字符串，不支持嵌套对象或集合",
+        "无法与配置文件属性产生关联",
+        "每次读取属性都会重新解析磁盘文件"
+      ],
+      "answer": [0],
+      "explanation": "@ConfigurationProperties 更适合结构化配置组与校验，@Value 更适合少量独立值注入。"
+    },
+    {
+      "id": 19,
+      "type": "single",
+      "question": "在 @ConfigurationProperties 类上添加 @Validated 注解的作用是？",
+      "options": [
+        "在属性绑定时对字段执行校验约束（如非空、范围限制等），不合法时启动阶段即可失败暴露问题",
+        "自动为所有字段加密存储",
+        "将字段值同步写入 ZooKeeper",
+        "禁用配置属性覆盖"
+      ],
+      "answer": [0],
+      "explanation": "结合 @Validated 可在启动或绑定阶段校验配置合法性，尽早发现错误配置。"
+    },
+    {
+      "id": 20,
+      "type": "single",
+      "question": "Spring Boot 外部化配置中，下列哪一类通常具有比默认配置文件更高的优先级（可覆盖默认配置）？",
+      "options": [
+        "命令行参数（如 --server.port=8081）或系统环境变量",
+        "类路径下最底层的默认占位属性",
+        "注释掉的配置行",
+        "未激活 Profile 的专属配置"
+      ],
+      "answer": [0],
+      "explanation": "命令行参数与环境变量通常可覆盖应用内置配置文件中的同名属性。"
+    },
+    {
+      "id": 21,
+      "type": "single",
+      "question": "在多环境配置中，若激活了 profile `prod`（如 spring.profiles.active=prod），Spring Boot 会加载哪类环境专属配置文件？",
+      "options": [
+        "application-prod.properties 或 application-prod.yml（与 application 主配置协同生效）",
+        "application-test.yml",
+        "application-dev.properties",
+        "仅加载 readme.md"
+      ],
+      "answer": [0],
+      "explanation": "激活 prod 后会加载 application-prod 对应的环境配置。"
+    },
+    {
+      "id": 22,
+      "type": "single",
+      "question": "在 Spring Boot 中，@Profile(\"dev\") 标注在配置类或 @Bean 方法上时，表示？",
+      "options": [
+        "仅当激活的环境包含 \"dev\" Profile 时，该配置类或 Bean 才会被注册与生效",
+        "仅在生产环境生效",
+        "无论何种环境都会被禁用",
+        "用于指定数据库连接池大小"
+      ],
+      "answer": [0],
+      "explanation": "@Profile 用于按环境激活条件控制配置或 Bean 的注册。"
+    },
+    {
+      "id": 23,
+      "type": "single",
+      "question": "Spring Boot 的 Starter（如 spring-boot-starter-web）本质上主要提供什么？",
+      "options": [
+        "一组经过版本协调与测试的依赖聚合（依赖传递），简化特定场景所需依赖的引入",
+        "独立的数据库服务器进程",
+        "前端打包器",
+        "自动编写业务 Service 代码的生成器"
+      ],
+      "answer": [0],
+      "explanation": "Starter 核心是依赖聚合与传递，配合自动配置实现开箱即用。"
+    },
+    {
+      "id": 24,
+      "type": "single",
+      "question": "按照 Spring Boot 官方命名规范，官方维护的 Starter 通常采用哪种命名格式？",
+      "options": [
+        "spring-boot-starter-<场景名>",
+        "<场景名>-spring-boot-starter-official",
+        "starter-boot-<场景名>",
+        "boot-<场景名>-starter"
+      ],
+      "answer": [0],
+      "explanation": "官方 Starter 命名格式为 spring-boot-starter-*，自定义 Starter 常见 *-spring-boot-starter 风格。"
+    },
+    {
+      "id": 25,
+      "type": "single",
+      "question": "第三方或自定义 Starter 命名时，为什么社区通常建议命名为 `<name>-spring-boot-starter` 而非 `spring-boot-starter-<name>`？",
+      "options": [
+        "避免与 Spring Boot 官方维护的 `spring-boot-starter-*` 命名空间混淆",
+        "因为构建工具拒绝以 spring-boot-starter 开头的名称",
+        "因为带 spring-boot-starter 前缀的包无法被 Spring 扫描",
+        "仅为了缩短文件名长度"
+      ],
+      "answer": [0],
+      "explanation": "区分官方前缀与第三方后缀有助于避免命名冲突与维护归属混淆。"
+    },
+    {
+      "id": 26,
+      "type": "single",
+      "question": "@AutoConfigureAfter(DataSourceAutoConfiguration.class) 的作用是？",
+      "options": [
+        "声明当前自动配置类应在 DataSourceAutoConfiguration 之后执行，以便依赖其已创建的 Bean 或条件状态",
+        "在 DataSourceAutoConfiguration 之前执行",
+        "彻底禁用 DataSourceAutoConfiguration",
+        "将数据源切换为只读模式"
+      ],
+      "answer": [0],
+      "explanation": "@AutoConfigureAfter 控制自动配置类之间的相对先后顺序。"
+    },
+    {
+      "id": 27,
+      "type": "single",
+      "question": "@AutoConfigureBefore(WebMvcAutoConfiguration.class) 的作用是？",
+      "options": [
+        "声明当前自动配置类应在 WebMvcAutoConfiguration 之前执行",
+        "在 WebMvcAutoConfiguration 之后执行",
+        "删除所有 WebMvc 控制器",
+        "仅在测试环境生效"
+      ],
+      "answer": [0],
+      "explanation": "@AutoConfigureBefore 用于让当前自动配置先于指定自动配置类执行。"
+    },
+    {
+      "id": 28,
+      "type": "single",
+      "question": "若希望在启动阶段排查哪些自动配置类生效、哪些被排除或因何未生效，可在配置中开启什么调试输出？",
+      "options": [
+        "开启 debug=true（或调整自动配置相关包日志级别为 DEBUG），查看 Condition Evaluation Report",
+        "将所有日志级别设为 OFF",
+        "删除主启动类上的 @SpringBootApplication",
+        "将所有 @Bean 改为 @Lazy"
+      ],
+      "answer": [0],
+      "explanation": "debug=true 会打印自动配置条件评估报告，帮助定位条件匹配与未匹配原因。"
+    },
+    {
+      "id": 29,
+      "type": "single",
+      "question": "在配置属性中，若想排除某个特定的自动配置类（如 DataSourceAutoConfiguration），可使用哪个属性？",
+      "options": [
+        "spring.autoconfigure.exclude",
+        "spring.profiles.exclude",
+        "spring.main.exclude",
+        "server.servlet.exclude"
+      ],
+      "answer": [0],
+      "explanation": "可通过 spring.autoconfigure.exclude 或注解属性排除指定自动配置类。"
+    },
+    {
+      "id": 30,
+      "type": "single",
+      "question": "SpringApplication.run(Application.class, args) 执行过程中，最核心的职责之一是？",
+      "options": [
+        "准备 Environment 与应用上下文（ApplicationContext），加载配置与 Bean，启动内嵌容器（若为 Web 应用）并触发初始化回调",
+        "直接将 Java 代码编译为原生机器码",
+        "自动清理本地磁盘临时文件",
+        "替换操作系统的网络协议栈"
+      ],
+      "answer": [0],
+      "explanation": "SpringApplication.run 负责引导启动流程、构建上下文并完成应用初始化。"
+    },
+    {
+      "id": 31,
+      "type": "single",
+      "question": "Spring Boot 嵌入式 Web 容器（如 Tomcat）相比传统独立部署 WAR 包的显著特点是？",
+      "options": [
+        "Web 服务器随应用打包进可执行 Jar，可直接通过 java -jar 启动，简化部署与环境一致性管理",
+        "必须手动安装外部容器并将 war 放入 webapps 目录才能运行",
+        "不支持配置端口或线程池参数",
+        "无法处理 HTTP 请求"
+      ],
+      "answer": [0],
+      "explanation": "内嵌容器使应用可独立打包运行，减少外部容器环境差异。"
+    },
+    {
+      "id": 32,
+      "type": "single",
+      "question": "若需要修改 Spring Boot Web 服务的监听端口为 9090，常见的配置项是？",
+      "options": [
+        "server.port=9090",
+        "spring.web.port=9090",
+        "tomcat.listen.port=9090",
+        "app.server.port=9090"
+      ],
+      "answer": [0],
+      "explanation": "server.port 是 Spring Boot 中配置服务监听端口的标准属性。"
+    },
+    {
+      "id": 33,
+      "type": "single",
+      "question": "spring-boot-starter-actuator 主要用于提供什么能力？",
+      "options": [
+        "生产级监控与运维端点（如健康检查、指标统计、环境/Bean 信息等）",
+        "自动生成前端表单页面",
+        "提供分布式事务两阶段提交协调器",
+        "替代反向代理网关"
+      ],
+      "answer": [0],
+      "explanation": "Actuator 提供健康检查、指标收集与运行状态探针等运维能力。"
+    },
+    {
+      "id": 34,
+      "type": "single",
+      "question": "在 Actuator 端点暴露与安全管理中，生产环境通常需要注意？",
+      "options": [
+        "审慎控制暴露的端点范围并做好鉴权保护，避免敏感信息泄露",
+        "默认将所有敏感端点无鉴权暴露到公网",
+        "无需关心端口隔离或访问控制",
+        "Actuator 端点只能通过 UDP 访问"
+      ],
+      "answer": [0],
+      "explanation": "Actuator 涉及系统内部状态与指标，生产环境需严格控制暴露面与访问权限。"
+    },
+    {
+      "id": 35,
+      "type": "single",
+      "question": "Spring Boot 默认使用的日志门面与底层常见实现组合是？",
+      "options": [
+        "SLF4J 门面 + Logback（默认常见组合，也支持切换其他日志实现）",
+        "仅支持 System.out.println",
+        "仅支持 java.util.logging 且无法配置级别",
+        "必须手动编写日志写入线程"
+      ],
+      "answer": [0],
+      "explanation": "Spring Boot 默认集成了 SLF4J 与 Logback，支持通过配置调整日志级别与输出格式。"
+    },
+    {
+      "id": 36,
+      "type": "single",
+      "question": "在配置中调整指定包（如 com.example.service）的日志级别为 DEBUG，常见写法是？",
+      "options": [
+        "logging.level.com.example.service=DEBUG（或 YAML 对应层级）",
+        "log.debug.package=com.example.service",
+        "spring.log.level=DEBUG",
+        "console.debug=true"
+      ],
+      "answer": [0],
+      "explanation": "logging.level.<logger-name> 用于精细控制包或类的日志级别。"
+    },
+    {
+      "id": 37,
+      "type": "single",
+      "question": "关于 @Configuration(proxyBeanMethods = true) 与 proxyBeanMethods = false，下列说法正确的是？",
+      "options": [
+        "proxyBeanMethods = true 时配置类通过代理保证配置类内 @Bean 方法互调返回同一单例；设为 false 可减少代理开销，适合无方法间依赖的轻量配置类",
+        "两者完全没有区别",
+        "proxyBeanMethods = false 会导致所有 @Bean 失效",
+        "proxyBeanMethods 只能用于 @Controller 类"
+      ],
+      "answer": [0],
+      "explanation": "proxyBeanMethods 控制配置类是否生成代理以保证类内 @Bean 调用单例语义。"
+    },
+    {
+      "id": 38,
+      "type": "single",
+      "question": "当配置类中某个 @Bean 方法内部直接调用同一配置类中的另一个 @Bean 方法时，若希望确保拿到的是容器管理的单例 Bean，应注意？",
+      "options": [
+        "在默认 proxyBeanMethods = true 的配置类中直接调用可由代理拦截返回单例；若关闭了代理（proxyBeanMethods = false），则应通过方法参数注入依赖而非直接调用方法",
+        "必须使用 static 关键字修饰所有方法",
+        "必须把配置类放在默认包下",
+        "直接调用永远不会创建新对象"
+      ],
+      "answer": [0],
+      "explanation": "关闭 proxyBeanMethods 后，直接调用 @Bean 方法会绕过容器代理，推荐通过参数注入。"
+    },
+    {
+      "id": 39,
+      "type": "single",
+      "question": "在 Spring Boot 中，ApplicationRunner 与 CommandLineRunner 的共同作用是？",
+      "options": [
+        "在 SpringApplication 启动完成、ApplicationContext 准备好之后执行自定义初始化逻辑",
+        "在解析命令行参数之前提前终止应用启动",
+        "替代定时任务执行周期性调度",
+        "用于拦截 HTTP 请求响应"
+      ],
+      "answer": [0],
+      "explanation": "两者都在应用启动收尾阶段执行，适合做缓存预热、初始化检查等任务。"
+    },
+    {
+      "id": 40,
+      "type": "single",
+      "question": "ApplicationRunner 与 CommandLineRunner 在参数形式上的主要区别是？",
+      "options": [
+        "ApplicationRunner 接收封装后的 ApplicationArguments（可区分选项参数与普通参数）；CommandLineRunner 直接接收原始字符串数组 String... args",
+        "CommandLineRunner 只能接收 int 类型参数",
+        "ApplicationRunner 无法获取命令行参数",
+        "两者执行时机相差数小时"
+      ],
+      "answer": [0],
+      "explanation": "ApplicationRunner 提供结构化的 ApplicationArguments，CommandLineRunner 提供原始 String[]。"
+    },
+    {
+      "id": 41,
+      "type": "single",
+      "question": "当需要按顺序执行多个初始化 Runner 时，常用的排序注解或接口是？",
+      "options": [
+        "@Order 注解或实现 Ordered 接口",
+        "@Transactional 注解",
+        "@RestController 注解",
+        "@CrossOrigin 注解"
+      ],
+      "answer": [0],
+      "explanation": "@Order / Ordered 可控制 Runner 或特定扩展点的执行顺序。"
+    },
+    {
+      "id": 42,
+      "type": "single",
+      "question": "在 Spring Boot 中，若某个自动配置类因缺少某个依赖类而未生效，最直接的排查方式是？",
+      "options": [
+        "检查自动配置条件评估报告（如 debug=true）查看未匹配的条件注解（如 @ConditionalOnClass），并核对依赖是否引入或被排除",
+        "重启操作系统",
+        "删除本地构建缓存中的所有包",
+        "将所有类改名为 Main"
+      ],
+      "answer": [0],
+      "explanation": "查看 Condition Evaluation Report 能快速定位条件注解未满足的具体原因。"
+    },
+    {
+      "id": 43,
+      "type": "single",
+      "question": "关于 Spring Boot 依赖管理（如 BOM 机制），其主要价值是？",
+      "options": [
+        "统一管理大量常用组件的版本号，减少依赖冲突与手动逐个指定版本的繁琐",
+        "自动修复业务代码中的空指针异常",
+        "将所有第三方库自动升级到最新测试版",
+        "替代构建工具"
+      ],
+      "answer": [0],
+      "explanation": "依赖管理统一了生态组件版本，降低版本不兼容风险。"
+    },
+    {
+      "id": 44,
+      "type": "single",
+      "question": "若项目需要引入某个不在默认依赖管理中的组件或覆盖某个依赖版本，常见做法是？",
+      "options": [
+        "在构建配置中显式声明对应版本属性或依赖项进行覆盖",
+        "修改 JDK 安装目录核心类库",
+        "只能放弃使用 Spring Boot",
+        "在注解中写死版本号"
+      ],
+      "answer": [0],
+      "explanation": "通过构建配置中的属性或依赖声明可按需覆盖或补充版本。"
+    },
+    {
+      "id": 45,
+      "type": "single",
+      "question": "在 Spring Boot 中，@Import 注解在自动配置与模块化装配中的作用是？",
+      "options": [
+        "导入指定的配置类、普通组件类、ImportSelector 或 ImportBeanDefinitionRegistrar，实现灵活按需装配",
+        "导入外部样式表",
+        "导入数据库备份文件",
+        "导入前端路由配置"
+      ],
+      "answer": [0],
+      "explanation": "@Import 是 Spring 底层重要的模块化装配机制，常被自动配置与组合注解使用。"
+    },
+    {
+      "id": 46,
+      "type": "single",
+      "question": "ImportSelector 接口在自动配置场景中的典型作用是？",
+      "options": [
+        "根据 Environment 或元数据动态计算并返回需要导入的配置类全限定名数组",
+        "负责执行查询映射",
+        "负责生成令牌",
+        "负责压缩静态资源"
+      ],
+      "answer": [0],
+      "explanation": "ImportSelector 可根据运行时环境动态决定导入哪些配置类。"
+    },
+    {
+      "id": 47,
+      "type": "single",
+      "question": "在 Spring Boot 中，配置属性优先级较高且常用于本地开发临时覆盖而不提交代码的方式之一是？",
+      "options": [
+        "命令行参数、环境变量或本地未纳入版本控制的启动参数/配置",
+        "硬编码在常量类中",
+        "写在注释里",
+        "放在已删除的配置文件中"
+      ],
+      "answer": [0],
+      "explanation": "通过启动参数或环境变量覆盖配置，既灵活又避免污染代码库。"
+    },
+    {
+      "id": 48,
+      "type": "single",
+      "question": "关于 spring.profiles.active 与 spring.profiles.group，下列理解正确的是？",
+      "options": [
+        "spring.profiles.active 用于指定激活的 Profile；spring.profiles.group 可将多个 Profile 分组打包激活",
+        "spring.profiles.active 只能写一个值且不能切换",
+        "spring.profiles.group 用于配置数据库连接池",
+        "两者都用于配置线程池大小"
+      ],
+      "answer": [0],
+      "explanation": "Profile 分组可将多个关联环境配置组合在一起统一激活。"
+    },
+    {
+      "id": 49,
+      "type": "single",
+      "question": "在 Spring Boot 中，若同时存在 application.properties 与 application.yml，关于同名配置项的最佳实践是？",
+      "options": [
+        "避免在同一配置源层级重复定义同一属性造成混淆，建议统一配置格式并明确优先级",
+        "两者会自动相加合并成一个新值",
+        "YAML 永远覆盖所有其他来源的配置",
+        "应用启动时会直接跳过两个文件"
+      ],
+      "answer": [0],
+      "explanation": "同一层级重复定义同名属性容易引发困惑，建议保持单一清晰的配置来源。"
+    },
+    {
+      "id": 50,
+      "type": "single",
+      "question": "当使用 @ConfigurationProperties 绑定集合或 List 时，YAML 中常见的写法是？",
+      "options": [
+        "使用短横线 \"- \" 列表语法逐项配置元素",
+        "只能用逗号拼接成单个字符串",
+        "必须使用 XML 标签",
+        "YAML 不支持 List 绑定"
+      ],
+      "answer": [0],
+      "explanation": "YAML 中使用 \"- \" 表示列表元素，可自然绑定到 List 或数组字段。"
+    },
+    {
+      "id": 51,
+      "type": "single",
+      "question": "当使用 @ConfigurationProperties 绑定 Map 时，配置属性中常见的写法是？",
+      "options": [
+        "通过前缀加键值（如 app.endpoints.auth=/api/auth 或对应键值对）映射到 Map 类型",
+        "Map 只能存储 int 类型键",
+        "无法绑定 Map 类型",
+        "必须使用注解 @MapBinding"
+      ],
+      "answer": [0],
+      "explanation": "配置属性中的子键可自然映射为 Map 的 key 与对应 value。"
+    },
+    {
+      "id": 52,
+      "type": "single",
+      "question": "在自定义 Starter 开发中，将自动配置类与属性类分离设计（如 XxxProperties + XxxAutoConfiguration）的好处是？",
+      "options": [
+        "职责清晰：属性类专注配置绑定与校验，自动配置类专注条件判断与 Bean 装配，便于复用与维护",
+        "让所有类都变成静态工具类",
+        "绕过 Spring 容器管理所有对象",
+        "降低代码可读性"
+      ],
+      "answer": [0],
+      "explanation": "属性类与自动配置类分离符合单一职责原则，结构更清晰。"
+    },
+    {
+      "id": 53,
+      "type": "single",
+      "question": "若自定义自动配置类希望在用户没有提供某个 Bean 时才创建默认 Bean，应使用？",
+      "options": [
+        "@ConditionalOnMissingBean",
+        "@ConditionalOnClass",
+        "@ConditionalOnProperty",
+        "@Order"
+      ],
+      "answer": [0],
+      "explanation": "@ConditionalOnMissingBean 用于在容器缺少目标 Bean 时提供默认实现。"
+    },
+    {
+      "id": 54,
+      "type": "single",
+      "question": "若自定义自动配置类仅在类路径下存在某个核心库类时才生效，应使用？",
+      "options": [
+        "@ConditionalOnClass",
+        "@ConditionalOnMissingBean",
+        "@Deprecated",
+        "@Scope(\"prototype\")"
+      ],
+      "answer": [0],
+      "explanation": "@ConditionalOnClass 可防止在缺少依赖类时触发无效装配。"
+    },
+    {
+      "id": 55,
+      "type": "single",
+      "question": "在 Spring Boot 启动时，若某个 Bean 的创建抛出了异常，最常见的现象是？",
+      "options": [
+        "SpringApplication.run 失败并抛出 BeanCreationException（或其包装异常），应用启动中止",
+        "应用忽略异常继续正常对外提供服务",
+        "自动把该 Bean 替换为 null 并继续运行",
+        "自动重启计算机"
+      ],
+      "answer": [0],
+      "explanation": "启动阶段 Bean 初始化失败通常会导致上下文启动中断并抛出异常。"
+    },
+    {
+      "id": 56,
+      "type": "single",
+      "question": "关于 @Primary 注解在自动配置与多 Bean 场景中的作用是？",
+      "options": [
+        "当存在多个同类型的候选 Bean 且未指定名称时，优先注入标记了 @Primary 的 Bean",
+        "将 Bean 设为多例作用域",
+        "禁用该 Bean 的依赖注入",
+        "延迟到请求到来时才创建 Bean"
+      ],
+      "answer": [0],
+      "explanation": "@Primary 在多个同类型候选 Bean 中指定默认首选注入对象。"
+    },
+    {
+      "id": 57,
+      "type": "single",
+      "question": "当容器中有多个同类型 Bean 时，除了 @Primary 外，还可通过什么方式精确指定要注入的 Bean？",
+      "options": [
+        "配合 @Qualifier 指定 Bean 名称（或按参数/字段名匹配）",
+        "删除其他所有同类型 Bean 的类文件",
+        "修改 JVM 启动参数",
+        "使用 @ResponseBody"
+      ],
+      "answer": [0],
+      "explanation": "@Qualifier 可按名称精准选择候选 Bean，避免注入歧义。"
+    },
+    {
+      "id": 58,
+      "type": "single",
+      "question": "@Lazy 注解标注在 @Bean 或注入点上时，常见效果是？",
+      "options": [
+        "延迟 Bean 的初始化时机（如延迟到首次被获取/使用时创建），有助于缩短部分启动耗时或缓解特定初始化顺序问题",
+        "立即在类加载之前创建对象",
+        "使 Bean 永久无法被垃圾回收",
+        "自动开启异步线程池"
+      ],
+      "answer": [0],
+      "explanation": "@Lazy 可推迟 Bean 的实例化/初始化，需注意可能把配置问题延后到首次使用时才暴露。"
+    },
+    {
+      "id": 59,
+      "type": "single",
+      "question": "在 Spring Boot 中，优雅停机（Graceful Shutdown）的主要意义是？",
+      "options": [
+        "停止接收新请求的同时，允许正在处理的请求在设定宽限期内尽量完成，降低直接强杀导致的请求中断风险",
+        "立即强制断开所有连接且不等待任何请求",
+        "自动清理业务数据",
+        "禁用所有健康检查接口"
+      ],
+      "answer": [0],
+      "explanation": "优雅停机有助于在发版或扩缩容时减少正在处理请求的 abrupt 中断。"
+    },
+    {
+      "id": 60,
+      "type": "single",
+      "question": "关于 Spring Boot 配置属性中的占位符引用（如 app.desc=${app.name}-service），其作用是？",
+      "options": [
+        "复用已有的配置属性值拼接生成新的配置值",
+        "定义一个加密密钥",
+        "声明一个数据库视图",
+        "开启调试模式"
+      ],
+      "answer": [0],
+      "explanation": "配置属性支持占位符引用，减少重复配置。"
+    },
+    {
+      "id": 61,
+      "type": "single",
+      "question": "在 Spring Boot 中，若想在应用启动时定制启动横幅（Banner），可通过以下哪种方式实现？",
+      "options": [
+        "在类路径放置自定义 banner 文件或通过配置项控制 Banner 显示模式",
+        "只能通过修改框架源码实现",
+        "Banner 只能在日志文件中查看，无法在控制台打印",
+        "使用实体类注解生成 Banner"
+      ],
+      "answer": [0],
+      "explanation": "可通过自定义 Banner 文件或配置项控制启动横幅显示行为。"
+    },
+    {
+      "id": 62,
+      "type": "single",
+      "question": "关于 Spring Boot 的“约定优于配置”，下列理解最准确的是？",
+      "options": [
+        "为常见场景提供合理默认约定与自动配置，减少样板配置；同时保留扩展点与属性覆盖机制以适应定制需求",
+        "完全禁止任何自定义配置",
+        "所有配置都必须手写大量 XML 才能运行",
+        "默认配置永远不能被修改"
+      ],
+      "answer": [0],
+      "explanation": "约定优于配置的核心在于“默认可用 + 按需可配 + 易于扩展”。"
+    },
+    {
+      "id": 63,
+      "type": "single",
+      "question": "在微服务或模块化项目中，将公共配置与自动配置抽离成独立模块时，最需要注意什么？",
+      "options": [
+        "避免把业务强耦合逻辑塞入通用自动配置，保持条件装配可控且不影响未启用该能力的服务",
+        "把所有业务实体都放进通用自动配置模块",
+        "关闭所有条件注解让所有模块无条件加载",
+        "在自动配置类中硬编码敏感凭证"
+      ],
+      "answer": [0],
+      "explanation": "通用自动配置模块应保持边界清晰、低侵入与可配置。"
+    },
+    {
+      "id": 64,
+      "type": "single",
+      "question": "当配置类中使用 @Bean 方法声明组件时，方法参数可以直接声明为所需的依赖类型，Spring 会？",
+      "options": [
+        "自动从容器中查找并注入对应类型的 Bean 作为方法参数传入",
+        "要求必须手动调用上下文查找方法",
+        "忽略参数并将所有参数传为 null",
+        "把参数当成字符串字面量处理"
+      ],
+      "answer": [0],
+      "explanation": "@Bean 方法参数支持自动依赖注入，是推荐的声明依赖方式。"
+    },
+    {
+      "id": 65,
+      "type": "single",
+      "question": "若某自动配置类带有字符串形式的类名条件注解（如 @ConditionalOnClass(name = \"com.example.OptionalLib\")），其好处是？",
+      "options": [
+        "即使当前类路径不存在目标类，也不会在加载该自动配置类字节码时过早触发类缺失错误",
+        "性能比直接写类字面量慢 100 倍",
+        "只能用于基本数据类型",
+        "会自动从网络下载缺少的依赖包"
+      ],
+      "answer": [0],
+      "explanation": "以字符串形式指定类名可避免类加载阶段过早触发类缺失错误。"
+    },
+    {
+      "id": 66,
+      "type": "single",
+      "question": "关于 Spring Boot 中的 Environment 抽象，下列描述正确的是？",
+      "options": [
+        "统一封装了激活的 Profiles 与配置属性源，提供统一的属性查询与环境判断能力",
+        "仅用于获取系统环境变量，不包含配置文件属性",
+        "只能在接口层使用",
+        "是一个数据库表名"
+      ],
+      "answer": [0],
+      "explanation": "Environment 统一管理 Profile 与多来源属性解析。"
+    },
+    {
+      "id": 67,
+      "type": "single",
+      "question": "在 Spring Boot 应用中，若希望在配置属性绑定失败或类型转换出错时快速发现问题，最佳实践之一是？",
+      "options": [
+        "结合强类型 @ConfigurationProperties 与校验约束，并在各环境配置中充分验证",
+        "全部使用无类型或无校验的字符串拼接",
+        "上线后再靠人工翻看无级别区分的日志",
+        "关闭所有类型转换器"
+      ],
+      "answer": [0],
+      "explanation": "强类型绑定配合校验与多环境验证能尽早暴露配置问题。"
+    },
+    {
+      "id": 68,
+      "type": "single",
+      "question": "在 Spring Boot 中，关于自动配置类的加载与执行，下列说法最准确的是？",
+      "options": [
+        "自动配置类在满足条件注解评估后才会生效注册相关 Bean，且可通过条件注解与排序注解精确控制装配时机",
+        "所有自动配置类都会无条件创建所有可能的 Bean",
+        "自动配置类一旦生效就无法被自定义 Bean 覆盖",
+        "自动配置只对单体应用有效，对 Web 应用无效"
+      ],
+      "answer": [0],
+      "explanation": "条件装配与顺序控制让自动配置既强大又具备良好的可控性。"
+    },
+    {
+      "id": 69,
+      "type": "single",
+      "question": "关于 Spring Boot 自动配置与开发效率的整体关系，下列说法最准确的是？",
+      "options": [
+        "自动配置通过条件化默认装配降低了起步与集成成本，同时结合属性外部化与自定义 Bean 机制兼顾了灵活性与可维护性",
+        "自动配置消除了所有架构设计需求",
+        "使用自动配置后就不需要理解容器与条件装配原理",
+        "自动配置仅用于生成测试报告"
+      ],
+      "answer": [0],
+      "explanation": "理解自动配置原理有助于在享受开箱即用便利的同时高效排查与定制。"
+    },
+    {
+      "id": 70,
+      "type": "single",
+      "question": "在 Spring Boot 中，若某个自动配置预期生效但实际未生效，以下哪项不是常规排查方向？",
+      "options": [
+        "将所有源码文件重命名为文本后缀",
+        "查看自动配置条件评估报告",
+        "检查是否存在同名自定义 Bean 覆盖或条件冲突",
+        "排查条件注解是否满足、依赖是否引入、配置属性是否正确、是否被排除"
+      ],
+      "answer": [0],
+      "explanation": "重命名源码文件会导致无法正常编译运行，不属于正常排查方向。"
+    },
+    {
+      "id": 71,
+      "type": "multiple",
+      "question": "关于 @SpringBootApplication 组合注解，下列说法正确的有？",
+      "options": [
+        "包含 @SpringBootConfiguration，表明主配置类本质上是 @Configuration",
+        "包含 @EnableAutoConfiguration，启用 Spring Boot 自动配置机制",
+        "包含 @ComponentScan，默认扫描主启动类所在包及子包",
+        "自动为所有类添加事务注解"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "@SpringBootApplication 聚合了配置声明、自动配置启用与组件扫描三大核心能力。"
+    },
+    {
+      "id": 72,
+      "type": "multiple",
+      "question": "关于 Spring Boot 条件注解（@Conditional*），下列说法正确的有？",
+      "options": [
+        "@ConditionalOnClass 与 @ConditionalOnMissingClass 根据类路径是否存在指定类做判断",
+        "@ConditionalOnBean 与 @ConditionalOnMissingBean 根据容器中是否存在指定 Bean 做判断",
+        "@ConditionalOnProperty 可根据配置属性是否存在或值是否匹配决定是否生效",
+        "所有条件注解都只能在接口层类上使用"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "条件注解是实现按需自动装配与支持用户自定义覆盖的核心机制。"
+    },
+    {
+      "id": 73,
+      "type": "multiple",
+      "question": "关于 @ConditionalOnMissingBean 在自动配置中的作用，下列说法正确的有？",
+      "options": [
+        "当容器中尚未存在目标类型或名称的 Bean 时，提供默认 Bean 实例",
+        "允许开发者通过自定义同名或同类型 Bean 覆盖默认自动配置",
+        "有助于实现“约定优于配置”与灵活扩展",
+        "会阻止开发者在业务代码中手动注入该类型的 Bean"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "@ConditionalOnMissingBean 让默认配置既开箱即用又可被业务定制覆盖。"
+    },
+    {
+      "id": 74,
+      "type": "multiple",
+      "question": "关于 @ConfigurationProperties 与 @Value，下列说法正确的有？",
+      "options": [
+        "@ConfigurationProperties 适合将同一前缀下的多个属性批量绑定到结构化对象",
+        "@ConfigurationProperties 支持松散绑定（如 kebab-case、snake_case、camelCase 等）",
+        "@ConfigurationProperties 可结合 @Validated 进行配置属性校验",
+        "@Value 只能用于注入基本类型，完全不能注入字符串"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "两者各有适用场景，成组配置与校验优先考虑 @ConfigurationProperties。"
+    },
+    {
+      "id": 75,
+      "type": "multiple",
+      "question": "关于 Spring Boot 外部化配置与多环境 Profile，下列说法正确的有？",
+      "options": [
+        "支持通过配置文件、环境变量、命令行参数等多种来源提供配置",
+        "可通过 Profile 激活指定环境配置（如 dev、test、prod）",
+        "不同来源的配置存在优先级顺序，高优先级来源可覆盖低优先级来源",
+        "敏感密钥与生产环境配置应注意安全管理，避免随意提交到代码仓库"
+      ],
+      "answer": [0, 1, 2, 3],
+      "explanation": "外部化配置与 Profile 机制支撑多环境隔离与灵活覆盖，同时需注意配置安全。"
+    },
+    {
+      "id": 76,
+      "type": "multiple",
+      "question": "关于 Spring Boot Starter，下列说法正确的有？",
+      "options": [
+        "Starter 主要用于聚合特定功能场景所需的依赖，简化依赖管理",
+        "引入 Starter 后通常结合自动配置完成组件默认装配",
+        "官方 Starter 命名通常遵循 spring-boot-starter-* 规范",
+        "引入 Starter 后就不再需要任何配置属性"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "Starter 简化了依赖引入与默认装配，但连接地址、凭证等场景配置仍需按需填写。"
+    },
+    {
+      "id": 77,
+      "type": "multiple",
+      "question": "在控制自动配置顺序与排查自动配置问题时，常见手段包括？",
+      "options": [
+        "使用 @AutoConfigureBefore / @AutoConfigureAfter 协调自动配置类先后顺序",
+        "通过配置属性或注解属性排除不需要的自动配置类",
+        "开启 debug=true 查看自动配置条件评估报告",
+        "随意修改第三方依赖包内的字节码"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "善用排序注解、排除机制与条件评估报告可高效掌控自动配置行为。"
+    },
+    {
+      "id": 78,
+      "type": "multiple",
+      "question": "关于 @Configuration 的 proxyBeanMethods 属性，下列说法正确的有？",
+      "options": [
+        "默认情况下启用代理，可保证配置类内部 @Bean 方法相互调用时返回容器管理的同一实例",
+        "设为 false 可省去部分代理开销，适用于无配置类方法间互调的轻量配置场景",
+        "若关闭代理，配置类内直接调用另一个 @Bean 方法不会经过容器代理",
+        "开启代理后所有 Bean 都会变成多例"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "根据配置类内是否存在 @Bean 方法互调以及性能需求合理设置 proxyBeanMethods。"
+    },
+    {
+      "id": 79,
+      "type": "multiple",
+      "question": "关于 ApplicationRunner 与 CommandLineRunner，下列说法正确的有？",
+      "options": [
+        "均在 SpringApplication 启动完成、上下文准备好后执行",
+        "可用于执行启动后初始化逻辑（如预热、状态校验等）",
+        "可通过排序注解或接口控制多个 Runner 的执行顺序",
+        "会在依赖注入完成之前、配置加载之前执行"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "两者是应用启动完成后执行初始化任务的常用扩展点。"
+    },
+    {
+      "id": 80,
+      "type": "multiple",
+      "question": "在 Spring Boot 生产与运维实践中，下列做法正确的有？",
+      "options": [
+        "合理配置日志级别与输出，便于问题定位与审计",
+        "审慎控制监控/运维端点的暴露范围与访问安全",
+        "关注优雅停机配置，减少发版或扩缩容时的请求中断",
+        "将密码、密钥等敏感信息明文硬编码并公开提交"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "日志规范、端点安全与优雅停机是保障生产稳定运行的重要环节。"
+    },
+    {
+      "id": 81,
+      "type": "multiple",
+      "question": "关于 Spring Boot 自动配置类的加载与声明，下列说法正确的有？",
+      "options": [
+        "可通过约定路径的候选配置声明文件注册自动配置候选类",
+        "自动配置类上通常会结合 @Conditional* 注解实现按需加载",
+        "可通过 @AutoConfigureBefore 与 @AutoConfigureAfter 调整自动配置类之间的排序",
+        "自动配置类一旦打包就会无条件注册所有 Bean"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "候选声明、条件评估与顺序控制共同决定了自动配置类的实际生效行为。"
+    },
+    {
+      "id": 82,
+      "type": "multiple",
+      "question": "关于配置属性绑定与类型转换，下列说法正确的有？",
+      "options": [
+        "松散绑定允许使用 kebab-case、snake_case、camelCase 等多种命名方式映射到字段",
+        "支持绑定基本类型、字符串、时间间隔、集合/列表以及键值映射等多种类型",
+        "结合校验注解可以在属性绑定时校验字段合法性",
+        "配置属性只能写全大写字母"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "灵活的类型转换与松散绑定降低了配置书写与维护成本。"
+    },
+    {
+      "id": 83,
+      "type": "multiple",
+      "question": "关于多 Bean 注入与冲突处理，下列说法正确的有？",
+      "options": [
+        "当存在多个同类型候选 Bean 时，可使用 @Primary 指定默认首选 Bean",
+        "可使用 @Qualifier 按名称精确指定需要注入的目标 Bean",
+        "在自动配置中常使用 @ConditionalOnMissingBean 避免与用户自定义 Bean 冲突",
+        "存在多个同类型 Bean 时只能通过删除类文件解决"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "合理运用 @Primary、@Qualifier 与 @ConditionalOnMissingBean 可有效避免装配歧义。"
+    },
+    {
+      "id": 84,
+      "type": "multiple",
+      "question": "在 Spring Boot 应用启动引导过程中，常见的扩展点包括？",
+      "options": [
+        "ApplicationRunner 与 CommandLineRunner（应用启动完成后执行）",
+        "ApplicationListener（监听不同阶段的生命周期事件）",
+        "ApplicationContextInitializer（在上下文刷新前对上下文进行定制）",
+        "数据库触发器"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "不同扩展点对应启动前、刷新前、运行期与启动后等不同时机。"
+    },
+    {
+      "id": 85,
+      "type": "multiple",
+      "question": "关于 Spring Boot 内嵌容器与打包部署，下列说法正确的有？",
+      "options": [
+        "可将内嵌容器与业务代码打包为可执行包，通过命令行直接运行",
+        "可通过配置项调整端口、线程池、优雅停机宽限期等运行参数",
+        "有利于保持开发、测试与生产环境的运行一致性",
+        "内嵌容器完全不支持配置日志或运行参数"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "可执行包结合外部化参数使部署与运维更加标准化。"
+    },
+    {
+      "id": 86,
+      "type": "multiple",
+      "question": "在编写自定义 Starter 时，下列做法正确的有？",
+      "options": [
+        "将配置属性类与自动配置类分离，保持职责单一",
+        "使用恰当的条件注解控制装配时机并允许业务自定义覆盖",
+        "注意命名规范，避免与官方 Starter 命名空间混淆",
+        "把所有业务实体与业务接口硬编码进通用 Starter"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "清晰的模块边界与可控的条件装配是高质量自定义 Starter 的关键。"
+    },
+    {
+      "id": 87,
+      "type": "multiple",
+      "question": "关于外部化配置安全与治理，下列做法正确的有？",
+      "options": [
+        "区分不同环境的配置，避免将敏感凭证明文提交到公共代码库",
+        "通过环境变量、启动参数或安全配置中心注入敏感信息",
+        "对关键配置项增加校验与默认值兜底，减少因漏配导致的启动或运行故障",
+        "在日志中肆意打印完整的密钥或令牌"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "配置安全与健壮性校验是工程化落地的重要保障。"
+    },
+    {
+      "id": 88,
+      "type": "multiple",
+      "question": "关于 Spring Boot 日志管理，下列说法正确的有？",
+      "options": [
+        "支持通过配置调整包或类级别的日志输出级别",
+        "默认集成了主流日志门面与实现，便于统一日志接口",
+        "合理控制日志级别与敏感信息脱敏有助于兼顾排查效率与安全合规",
+        "应用运行期间完全无法调整任何日志级别"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "规范的日志配置有助于快速定位问题并防范敏感信息泄露。"
+    },
+    {
+      "id": 89,
+      "type": "multiple",
+      "question": "关于 @Lazy 延迟初始化，下列说法正确的有？",
+      "options": [
+        "可延迟 Bean 的初始化时机，直到首次被获取或使用时再创建",
+        "在特定场景下有助于缩短部分启动耗时或缓解初始化顺序问题",
+        "使用 @Lazy 时需注意原本在启动阶段暴露的配置或依赖问题可能推迟到运行时才出现",
+        "@Lazy 会让 Bean 变成瞬态无状态对象"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "延迟初始化是一把双刃剑，需权衡启动速度与问题暴露时机。"
+    },
+    {
+      "id": 90,
+      "type": "multiple",
+      "question": "关于 Spring Boot 自动配置的整体设计思想，下列说法正确的有？",
+      "options": [
+        "通过条件化默认装配实现“约定优于配置”，降低起步门槛",
+        "允许通过外部化属性、排除机制与自定义 Bean 灵活覆盖默认行为",
+        "配合条件评估报告提升自动配置的可观测性与可排查性",
+        "完全屏蔽底层容器能力，不允许任何自定义扩展"
+      ],
+      "answer": [0, 1, 2],
+      "explanation": "可观测、可覆盖、可定制是 Spring Boot 自动配置的核心优势。"
+    },
+    {
+      "id": 91,
+      "type": "short",
+      "question": "请简述 Spring Boot 自动配置的核心原理（@EnableAutoConfiguration 与条件注解如何协同工作）。",
+      "answer": "主启动类上的 @SpringBootApplication 包含 @EnableAutoConfiguration，它会触发导入自动配置候选类列表。随后 Spring 根据各类上的 @Conditional* 条件注解（如 @ConditionalOnClass、@ConditionalOnMissingBean、@ConditionalOnProperty、@ConditionalOnWebApplication 等）进行评估：只有满足条件的配置类与 @Bean 才会被注册到容器中。若开发者自定义了同名或同类型 Bean，配合 @ConditionalOnMissingBean 即可实现默认配置被业务自定义覆盖。",
+      "explanation": "核心机制是“候选自动配置导入 + @Conditional 条件评估 + 默认与自定义共存/覆盖”。"
+    },
+    {
+      "id": 92,
+      "type": "short",
+      "question": "请简述 @ConfigurationProperties 与 @Value 的区别及各自适用场景。",
+      "answer": "@ConfigurationProperties 适合将具有相同前缀的一组配置批量绑定到结构化对象，支持松散绑定（多种命名风格映射）、复杂类型/集合/嵌套对象以及配合 @Validated 做属性校验；@Value 适合注入少量零散的配置项或表达式。当配置项较多、结构较复杂或需要统一校验时，推荐使用 @ConfigurationProperties。",
+      "explanation": "成组结构化配置与校验用 @ConfigurationProperties，零散少量值用 @Value。"
+    },
+    {
+      "id": 93,
+      "type": "short",
+      "question": "请简述 @ConditionalOnClass 与 @ConditionalOnMissingBean 的作用及配合方式。",
+      "answer": "@ConditionalOnClass 用于判断类路径中是否存在指定类，只有存在时才启用相关配置，避免缺少依赖时出错；@ConditionalOnMissingBean 用于判断容器中是否尚未存在指定 Bean，若不存在才创建默认 Bean。两者常配合使用：先确认底层依赖类存在，再在容器缺少自定义 Bean 时提供默认实现，从而兼顾“开箱即用”与“支持用户自定义覆盖”。",
+      "explanation": "先看依赖类是否存在（@ConditionalOnClass），再看容器是否缺默认 Bean（@ConditionalOnMissingBean）。"
+    },
+    {
+      "id": 94,
+      "type": "short",
+      "question": "什么是 Spring Boot Starter？官方 Starter 与自定义 Starter 的命名规范有何建议？",
+      "answer": "Starter 是将某一功能场景所需依赖打包聚合的依赖描述器，配合自动配置实现快速集成与默认装配。官方 Starter 通常命名为 spring-boot-starter-<场景名>；自定义或第三方 Starter 建议命名为 <名称>-spring-boot-starter，以避免与官方命名空间混淆并清晰标识归属。",
+      "explanation": "Starter 聚合依赖并配合自动配置，命名上注意区分官方前缀与自定义后缀。"
+    },
+    {
+      "id": 95,
+      "type": "short",
+      "question": "如何在 Spring Boot 中排查某个自动配置类未生效的原因？",
+      "answer": "可按以下步骤排查：1）开启 debug=true 查看自动配置条件评估报告，检查目标自动配置类处于匹配还是未匹配状态，以及具体是哪个 @Conditional* 条件未通过；2）核对相关依赖是否已正确引入且未被排除；3）检查配置属性前缀、属性名及值是否符合预期；4）确认是否存在自定义 Bean 或配置顺序（@AutoConfigureBefore / @AutoConfigureAfter）影响。",
+      "explanation": "借助条件评估报告定位未满足的 @Conditional 条件，再核对依赖与配置。"
+    },
+    {
+      "id": 96,
+      "type": "short",
+      "question": "请简述 Spring Boot 多环境配置与 Profile 的常见用法及注意事项。",
+      "answer": "可通过环境专属配置文件维护不同环境配置，并使用激活属性或分组激活对应环境；也可结合 @Profile 控制特定配置类或 Bean 仅在指定环境生效。使用时需注意不同配置来源的优先级覆盖规则，避免敏感信息硬编码或误提交，并对各环境配置做好启动与联调验证。",
+      "explanation": "按环境拆分配置与控制 Bean 生效，注意优先级覆盖与敏感信息安全。"
+    },
+    {
+      "id": 97,
+      "type": "short",
+      "question": "请简述 @Configuration 中 proxyBeanMethods 的作用及设置建议。",
+      "answer": "proxyBeanMethods 控制是否为 @Configuration 配置类生成代理。当设为 true（默认）时，配置类内部 @Bean 方法之间直接调用会经过代理拦截，确保返回容器管理的单例实例；当设为 false 时，不生成该代理，可减少启动与运行期代理开销，适合配置类内部没有 @Bean 方法互调的轻量配置类。若关闭代理，应通过方法参数注入依赖而非直接调用方法。",
+      "explanation": "有类内 @Bean 方法互调或需单例拦截时保留默认 true，轻量无互调场景可考虑 false。"
+    },
+    {
+      "id": 98,
+      "type": "short",
+      "question": "请简述 ApplicationRunner 与 CommandLineRunner 的作用、区别及常见使用场景。",
+      "answer": "两者都在 Spring Boot 应用启动完成、上下文初始化结束后执行，常用于启动后初始化任务（如缓存预热、基础数据校验、状态上报等）。区别在于参数形式：ApplicationRunner 接收封装后的参数对象，可区分具名选项参数与普通参数；CommandLineRunner 接收原始字符串数组。多个 Runner 可通过排序机制指定执行顺序。",
+      "explanation": "均在启动完成后执行初始化逻辑，主要差异在于参数封装形式与顺序控制。"
+    },
+    {
+      "id": 99,
+      "type": "short",
+      "question": "在编写自定义自动配置类时，有哪些常见的设计规范与最佳实践？",
+      "answer": "常见实践包括：1）将属性绑定类与自动配置类分离，属性类可结合校验注解校验配置合法性；2）合理使用 @ConditionalOnClass、@ConditionalOnMissingBean、@ConditionalOnProperty 等条件注解控制装配时机与覆盖能力；3）必要时使用 @AutoConfigureBefore / @AutoConfigureAfter 明确装配顺序；4）保持低侵入与清晰边界，避免无条件创建重量级资源或暴露敏感默认信息。",
+      "explanation": "职责分离、条件可控、顺序明确与低侵入是编写自动配置的核心要点。"
+    },
+    {
+      "id": 100,
+      "type": "short",
+      "question": "请简述 Spring Boot “约定优于配置”理念在实际开发中的体现与权衡。",
+      "answer": "约定优于配置通过提供默认依赖管理、默认自动配置与默认约定，让开发者能够快速搭建可运行应用，减少重复样板配置；同时通过外部化配置、条件注解与自定义 Bean 保留了充足的定制空间。权衡上需避免过度依赖默认约定而忽视显式校验与安全配置，做到默认省心、关键处可控可查。",
+      "explanation": "默认省心降低起步门槛，显式配置与校验保障关键场景可控。"
+    }
+  ]
+}

@@ -19,7 +19,7 @@
 </template>
 
 <script setup lang="ts">
-import { siteConfig } from '@/data/articles'
+import { siteConfig } from '@/data/site'
 </script>
 
 <style scoped lang="scss">

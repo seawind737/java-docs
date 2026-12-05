@@ -1,0 +1,21 @@
+{
+  "site": {
+    "title": "技术笔记与随笔",
+    "subtitle": "沉淀后端架构、JVM 底层、前端工程化与日常开发实践",
+    "avatar": "/avatar.png"
+  },
+  "articles": [
+    {
+      "id": "java-jvm",
+      "title": "JVM 内存模型与垃圾回收深度解析",
+      "category": "java",
+      "categoryLabel": "Java",
+      "slug": "jvm",
+      "path": "java/jvm.md",
+      "date": "2026-11-18",
+      "readTime": "12 分钟阅读",
+      "summary": "系统梳理运行时数据区、对象创建与分配机制、常见 GC 算法以及 G1 / ZGC 在生产环境中的排查与调优思路。",
+      "tags": ["JVM", "GC", "性能调优"]
+    }
+  ]
+}

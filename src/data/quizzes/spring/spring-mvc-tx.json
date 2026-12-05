@@ -1,0 +1,1473 @@
+{
+  "id": "spring/spring-mvc-tx",
+  "title": "Spring MVC 与事务管理题库（100题）",
+  "category": "spring",
+  "questions": [
+    {
+      "id": 1,
+      "type": "single",
+      "question": "在 Spring MVC 中，DispatcherServlet 在请求处理生命周期中的核心角色是？",
+      "options": [
+        "作为前端控制器（Front Controller），统一接收请求并协调 HandlerMapping、HandlerAdapter、ViewResolver、异常解析器等组件完成处理",
+        "直接替代所有业务 Service 层执行 SQL 查询",
+        "仅负责静态图片压缩与 CDN 推送",
+        "负责管理 JVM 垃圾回收策略"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "DispatcherServlet 是 Spring MVC 的核心前端控制器，负责请求分发与组件协调。"
+    },
+    {
+      "id": 2,
+      "type": "single",
+      "question": "在 Spring MVC 中，HandlerMapping 的主要职责是？",
+      "options": [
+        "根据请求 URL、HTTP 方法、请求头或媒体类型等信息查找对应的处理器（Handler）及拦截器链（HandlerExecutionChain）",
+        "将 Java 对象序列化为 JSON 字符串",
+        "开启数据库本地事务",
+        "创建数据库连接池"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "HandlerMapping 负责将请求映射到具体的 Handler 及其拦截器链。"
+    },
+    {
+      "id": 3,
+      "type": "single",
+      "question": "在 Spring MVC 中，HandlerAdapter 的主要作用是？",
+      "options": [
+        "适配并调用不同形式的处理器（如 @RequestMapping 方法、Controller 接口实现等），解析参数并执行目标处理器",
+        "配置跨域允许的源域名",
+        "定义数据库表主键自增策略",
+        "管理定时任务 Cron 表达式"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "HandlerAdapter 让 DispatcherServlet 无需关心不同 Handler 的具体调用细节。"
+    },
+    {
+      "id": 4,
+      "type": "single",
+      "question": "@RestController 注解组合了哪两个核心注解？",
+      "options": [
+        "@Controller 与 @ResponseBody",
+        "@Controller 与 @RequestMapping",
+        "@Service 与 @ResponseBody",
+        "@Component 与 @RequestBody"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@RestController 表示 REST 控制器，方法返回值默认写入响应体。"
+    },
+    {
+      "id": 5,
+      "type": "single",
+      "question": "@GetMapping(\"/users/{id}\") 等价于以下哪种写法？",
+      "options": [
+        "@RequestMapping(value = \"/users/{id}\", method = RequestMethod.GET)",
+        "@RequestMapping(value = \"/users/{id}\", method = RequestMethod.POST)",
+        "@PostMapping(\"/users/{id}\")",
+        "@DeleteMapping(\"/users/{id}\")"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@GetMapping 是 HTTP GET 方法对应的 @RequestMapping 快捷注解。"
+    },
+    {
+      "id": 6,
+      "type": "single",
+      "question": "在请求路径 /orders/{orderId} 中，获取 orderId 路径参数应使用？",
+      "options": [
+        "@PathVariable(\"orderId\")",
+        "@RequestBody",
+        "@CookieValue",
+        "@SessionAttribute"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@PathVariable 用于提取 URI 模板路径中的占位符变量。"
+    },
+    {
+      "id": 7,
+      "type": "single",
+      "question": "在请求 /items?page=2&size=20 中，绑定查询参数 page 和 size 通常使用？",
+      "options": [
+        "@RequestParam",
+        "@PathVariable",
+        "@MatrixVariable",
+        "@RequestPart"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@RequestParam 用于绑定查询参数（Query Parameter）或表单字段。"
+    },
+    {
+      "id": 8,
+      "type": "single",
+      "question": "接收 POST 请求 JSON 请求体并反序列化为 DTO 对象，应使用？",
+      "options": [
+        "@RequestBody",
+        "@RequestParam",
+        "@PathVariable",
+        "@ModelAttribute"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@RequestBody 配合消息转换器将请求体反序列化为 Java 对象。"
+    },
+    {
+      "id": 9,
+      "type": "single",
+      "question": "读取 HTTP 请求头中的 Authorization 字段，可使用哪个注解？",
+      "options": [
+        "@RequestHeader(\"Authorization\")",
+        "@RequestParam(\"Authorization\")",
+        "@PathVariable(\"Authorization\")",
+        "@ResponseBody"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@RequestHeader 用于提取指定名称的 HTTP 请求头。"
+    },
+    {
+      "id": 10,
+      "type": "single",
+      "question": "@CookieValue(\"JSESSIONID\") 注解在 Spring MVC 中的作用是？",
+      "options": [
+        "获取请求 Cookie 中名为 JSESSIONID 的值并绑定到控制器方法参数",
+        "向响应头写入新的 Cookie",
+        "删除客户端所有 Cookie",
+        "设置 Cookie 有效期"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@CookieValue 用于获取请求中指定名称的 Cookie 值。"
+    },
+    {
+      "id": 11,
+      "type": "single",
+      "question": "@SessionAttribute(\"currentUser\") 注解的主要作用是？",
+      "options": [
+        "获取 HTTP Session 中已存在的属性并注入到控制器方法参数",
+        "创建新的会话 ID",
+        "配置会话超时时间",
+        "将会话序列化到磁盘"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@SessionAttribute 用于绑定 HttpSession 中已有的属性。"
+    },
+    {
+      "id": 12,
+      "type": "single",
+      "question": "在文件上传接口（multipart/form-data）中，接收上传文件参数常用哪个注解？",
+      "options": [
+        "@RequestParam(\"file\") 或 @RequestPart(\"file\")",
+        "@RequestBody",
+        "@PathVariable",
+        "@CrossOrigin"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "MultipartFile 参数通常配合 @RequestParam 或 @RequestPart 接收。"
+    },
+    {
+      "id": 13,
+      "type": "single",
+      "question": "@RequestPart 与 @RequestParam 在 multipart 请求中的常见差异在于？",
+      "options": [
+        "@RequestPart 适合处理带独立 Content-Type 的复杂部件（如 JSON 部件或文件），可结合消息转换器反序列化",
+        "@RequestPart 只能用于 GET 请求",
+        "@RequestParam 无法绑定文件",
+        "两者完全不能出现在同一个控制器方法中"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "混合上传文件与 JSON 部件时，@RequestPart 结合消息转换器较为便捷。"
+    },
+    {
+      "id": 14,
+      "type": "single",
+      "question": "@RequestMapping 的 consumes 属性用于？",
+      "options": [
+        "限制仅处理请求头 Content-Type 匹配指定媒体类型的请求（如 \"application/json\"）",
+        "指定接口返回的状态码",
+        "开启方法级缓存",
+        "指定事务传播行为"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "consumes 限定请求体媒体类型，不匹配时通常返回 415 状态码。"
+    },
+    {
+      "id": 15,
+      "type": "single",
+      "question": "@RequestMapping 的 produces 属性用于？",
+      "options": [
+        "指定接口可生成的响应媒体类型（如 \"application/json;charset=UTF-8\"）",
+        "限制请求参数必须为正整数",
+        "指定数据库表名",
+        "配置异步线程池"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "produces 声明接口生成的响应媒体类型。"
+    },
+    {
+      "id": 16,
+      "type": "single",
+      "question": "@ResponseStatus(HttpStatus.CREATED) 标注在控制器方法或异常类上时，通常用于？",
+      "options": [
+        "指定默认返回的 HTTP 响应状态码（如 201 Created）",
+        "设置响应体字符编码为 GBK",
+        "禁用缓存控制头",
+        "重定向到外部链接"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@ResponseStatus 可定制方法正常返回或异常抛出时的 HTTP 状态码。"
+    },
+    {
+      "id": 17,
+      "type": "single",
+      "question": "当控制器方法返回 ResponseEntity<T> 时，其主要优势在于？",
+      "options": [
+        "可灵活自定义 HTTP 响应状态码、响应头（Headers）以及响应体（Body）",
+        "只能返回静态 HTML 页面",
+        "自动开启数据库事务",
+        "跳过所有拦截器与过滤器"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "ResponseEntity 提供了对状态码、响应头与响应体的完整控制能力。"
+    },
+    {
+      "id": 18,
+      "type": "single",
+      "question": "@CrossOrigin 注解的主要作用是？",
+      "options": [
+        "在控制器类或方法上配置跨域资源共享（CORS）规则，控制允许跨域访问的源、方法与请求头等",
+        "开启 HTTPS 双向证书认证",
+        "压缩响应体大小",
+        "配置数据库连接池"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@CrossOrigin 用于声明类或方法粒度的跨域规则。"
+    },
+    {
+      "id": 19,
+      "type": "single",
+      "question": "@RestControllerAdvice 与 @ExceptionHandler 配合使用的主要目的是？",
+      "options": [
+        "全局统一捕获并处理控制器层抛出的异常，返回规范的错误响应结构",
+        "替代数据库连接池配置",
+        "自动为所有接口添加分页参数",
+        "将所有 GET 请求转为 POST 请求"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@RestControllerAdvice 组合了 @ControllerAdvice 与 @ResponseBody，便于集中处理异常。"
+    },
+    {
+      "id": 20,
+      "type": "single",
+      "question": "在 Spring MVC 中，若想在全局响应写出前统一包装或修改响应体，可实现 ResponseBodyAdvice 并配合？",
+      "options": [
+        "@ControllerAdvice / @RestControllerAdvice",
+        "@Entity",
+        "@Scheduled",
+        "@MapperScan"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "实现 ResponseBodyAdvice 的类通常标注 @RestControllerAdvice 在响应写出前统一处理。"
+    },
+    {
+      "id": 21,
+      "type": "single",
+      "question": "@InitBinder 注解在 Spring MVC 中的作用是？",
+      "options": [
+        "在控制器中自定义 WebDataBinder，用于注册自定义属性编辑器、格式化器或局部校验器",
+        "初始化整个 Spring Boot 应用上下文",
+        "配置全局异常处理器",
+        "开启异步任务调度"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@InitBinder 用于在控制器内定制数据绑定与类型转换/格式化行为。"
+    },
+    {
+      "id": 22,
+      "type": "single",
+      "question": "@ModelAttribute 标注在控制器方法参数上时，常见作用是？",
+      "options": [
+        "将请求参数或模型属性绑定到目标对象，也可在方法上提前向 Model 放入共享属性",
+        "将返回值直接作为二进制文件流下载",
+        "开启数据库事务",
+        "声明切面切点"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@ModelAttribute 可用于表单/查询对象绑定或为模型预置属性。"
+    },
+    {
+      "id": 23,
+      "type": "single",
+      "question": "在 Spring MVC 拦截器（HandlerInterceptor）中，preHandle 返回 false 通常表示？",
+      "options": [
+        "拦截器拦截当前请求，不再继续执行后续拦截器及目标处理器方法（通常需自行写入响应或处理返回）",
+        "放行请求并继续执行目标处理器",
+        "重启 DispatcherServlet",
+        "自动回滚数据库事务"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "preHandle 返回 false 会中断后续处理器执行链。"
+    },
+    {
+      "id": 24,
+      "type": "single",
+      "question": "HandlerInterceptor 的 postHandle 与 afterCompletion 的执行时机区别在于？",
+      "options": [
+        "postHandle 在处理器执行后、视图渲染前执行（若处理器抛异常通常不触发）；afterCompletion 在整个请求完成（含视图渲染或异常处理）后执行，适合资源清理",
+        "两者完全等价，执行时机完全相同",
+        "afterCompletion 在请求到达 Controller 之前执行",
+        "postHandle 仅在数据库事务提交后执行"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "afterCompletion 类似 finally 阶段，适合清理 ThreadLocal 等请求级资源。"
+    },
+    {
+      "id": 25,
+      "type": "single",
+      "question": "Filter（Servlet 过滤器）与 HandlerInterceptor（Spring MVC 拦截器）相比，下列描述正确的是？",
+      "options": [
+        "Filter 属于 Servlet 规范层，位于 DispatcherServlet 之外，可处理更早期的请求/响应包装与编码；HandlerInterceptor 属于 Spring MVC 层，可获取 Handler 元数据并深度融入 Spring 容器",
+        "Filter 只能拦截 @RestController 方法，不能处理任何请求",
+        "HandlerInterceptor 在 Servlet 容器启动前执行",
+        "两者完全相同，只是名称不同"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Filter 位于 Servlet 层，HandlerInterceptor 位于 Spring MVC 分发链路中。"
+    },
+    {
+      "id": 26,
+      "type": "single",
+      "question": "@Valid 与 @Validated 在参数校验中，@Validated 相比 @Valid 的一个额外特性是？",
+      "options": [
+        "支持分组校验（Groups，如校验新增组与更新组）",
+        "只能校验基本数据类型",
+        "不能用于 @RequestBody 参数",
+        "会自动把校验失败的字段设为 null"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@Validated 支持分组校验，适合不同业务场景下的差异化规则。"
+    },
+    {
+      "id": 27,
+      "type": "single",
+      "question": "@NotBlank 注解相比 @NotNull 和 @NotEmpty，对字符串的校验特点是？",
+      "options": [
+        "不能为 null，长度必须大于 0，且去除首尾空白字符后必须包含至少一个非空白字符",
+        "允许纯空格字符串 \"   \" 通过",
+        "只适用于 Integer 类型",
+        "仅在前端表单提交时生效"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@NotBlank 要求字符串非空且至少包含一个非空白字符。"
+    },
+    {
+      "id": 28,
+      "type": "single",
+      "question": "@NotNull 注解对空字符串 \"\" 和空白字符串 \"   \" 的校验结果是？",
+      "options": [
+        "校验通过（因为它们不为 null）",
+        "校验不通过",
+        "自动将其转换为 null",
+        "抛出空指针异常"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@NotNull 仅判断引用是否为 null；\"\" 与 \"   \" 均非 null。"
+    },
+    {
+      "id": 29,
+      "type": "single",
+      "question": "@NotEmpty 注解适用于哪些类型，且对空集合 [] 的校验结果是？",
+      "options": [
+        "适用于集合、数组、Map 和字符串；对空集合 [] 校验不通过",
+        "仅适用于数值类型；对空集合校验通过",
+        "仅适用于字符串；允许空字符串 \"\" 通过",
+        "仅适用于布尔类型"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@NotEmpty 要求不为 null 且长度/大小大于 0。"
+    },
+    {
+      "id": 30,
+      "type": "single",
+      "question": "@Size(min = 2, max = 20) 注解可用于校验？",
+      "options": [
+        "字符串长度、集合/数组/Map 的元素数量是否在指定区间内",
+        "数值大小必须介于 2 和 20 之间",
+        "文件上传大小限制为 2MB~20MB",
+        "数据库连接池最小/最大连接数"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@Size 校验长度或元素数量边界；数值大小边界用 @Min / @Max。"
+    },
+    {
+      "id": 31,
+      "type": "single",
+      "question": "@Min(18) 与 @Max(120) 注解常用于校验？",
+      "options": [
+        "数值型字段或参数的最小值与最大值边界",
+        "字符串的最短与最长字符数",
+        "集合元素的最少与最多数量",
+        "文件上传的大小限制"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@Min 与 @Max 用于限定数值字段或参数的上下限。"
+    },
+    {
+      "id": 32,
+      "type": "single",
+      "question": "@Positive 注解适用于校验？",
+      "options": [
+        "严格大于 0 的数值（正数，不含 0）",
+        "大于等于 0 的非负数",
+        "负数",
+        "非空字符串"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@Positive 要求数值严格大于 0；允许 0 应使用 @PositiveOrZero。"
+    },
+    {
+      "id": 33,
+      "type": "single",
+      "question": "@Email 注解主要用于校验？",
+      "options": [
+        "字符串是否符合合法的电子邮件地址格式",
+        "字符串是否包含 @ 符号即可（不考虑任何格式规则）",
+        "字段是否为正整数",
+        "日期格式是否为 yyyy-MM-dd"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@Email 用于校验电子邮箱格式。"
+    },
+    {
+      "id": 34,
+      "type": "single",
+      "question": "@Pattern(regexp = \"^1[3-9]\\\\d{9}$\") 注解的作用是？",
+      "options": [
+        "使用正则表达式校验字符串格式是否匹配指定规则",
+        "定义数据库索引模式",
+        "配置 URL 路径通配符",
+        "指定日志输出格式"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@Pattern 按指定正则表达式校验字符串格式。"
+    },
+    {
+      "id": 35,
+      "type": "single",
+      "question": "若 DTO 中嵌套了一个子对象 Address address，且希望在校验主 DTO 时一并对 address 内部字段执行校验，需在 address 字段上加上？",
+      "options": [
+        "@Valid",
+        "@RequestBody",
+        "@PathVariable",
+        "@Cacheable"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@Valid 可用于嵌套对象或集合元素的级联校验。"
+    },
+    {
+      "id": 36,
+      "type": "single",
+      "question": "在参数校验失败时，@RequestParam 或 @PathVariable 触发的约束违反通常会抛出哪类异常？",
+      "options": [
+        "ConstraintViolationException（或对应参数校验异常，需在全局异常处理器中补充捕获）",
+        "NoSuchMethodError",
+        "SocketTimeoutException",
+        "InterruptedException"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "方法级参数校验违反约束时会抛出 ConstraintViolationException。"
+    },
+    {
+      "id": 37,
+      "type": "single",
+      "question": "在 Spring MVC 中，@RequestBody 配合 @Validated 校验失败时，通常会抛出哪类异常？",
+      "options": [
+        "MethodArgumentNotValidException",
+        "ClassCastException",
+        "OutOfMemoryError",
+        "FileNotFoundException"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "请求体绑定并校验失败时通常会抛出 MethodArgumentNotValidException。"
+    },
+    {
+      "id": 38,
+      "type": "single",
+      "question": "在文件上传接口中，若希望限制单个文件或单次请求总上传大小，通常通过？",
+      "options": [
+        "Spring Boot 配置文件属性（如 spring.servlet.multipart.max-file-size）配置",
+        "@RequestBody 注解属性配置",
+        "@Transactional 注解配置",
+        "@Autowired 注解配置"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Multipart 上传文件大小上限通常通过配置文件属性控制。"
+    },
+    {
+      "id": 39,
+      "type": "single",
+      "question": "@MatrixVariable 注解用于获取？",
+      "options": [
+        "URI 路径段中的矩阵变量（Matrix Variables，如 /cars;color=red;year=2025）",
+        "请求体中的 XML 节点",
+        "HTTP 响应状态码",
+        "环境变量"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@MatrixVariable 用于解析 URI 路径段中的矩阵变量。"
+    },
+    {
+      "id": 40,
+      "type": "single",
+      "question": "@ExceptionHandler(BusinessException.class) 标注在方法上时，表示？",
+      "options": [
+        "该方法专门用于处理抛出的 BusinessException 及其子类异常",
+        "该方法会在每次正常请求前执行",
+        "该方法会吞掉所有异常且不记录任何信息",
+        "该方法只能写在 Service 接口上"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@ExceptionHandler 指定其处理的异常类型。"
+    },
+    {
+      "id": 41,
+      "type": "single",
+      "question": "@EnableTransactionManagement 注解的作用是？",
+      "options": [
+        "开启 Spring 注解驱动的声明式事务管理支持（Spring Boot 自动配置在合适条件下会自动启用）",
+        "自动为所有数据库表创建索引",
+        "禁用所有事务回滚",
+        "将所有查询结果缓存在本地内存"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@EnableTransactionManagement 启用基于 @Transactional 的声明式事务切面。"
+    },
+    {
+      "id": 42,
+      "type": "single",
+      "question": "@Transactional 注解默认情况下，遇到哪类异常会触发事务回滚？",
+      "options": [
+        "RuntimeException 与 Error",
+        "所有 Exception（包括受检异常如 IOException）",
+        "仅 SQLException",
+        "任何异常都不会回滚"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Spring 声明式事务默认对 RuntimeException 与 Error 回滚。"
+    },
+    {
+      "id": 43,
+      "type": "single",
+      "question": "若希望 @Transactional 在遇到所有 Exception 时都回滚，应配置？",
+      "options": [
+        "@Transactional(rollbackFor = Exception.class)",
+        "@Transactional(noRollbackFor = Exception.class)",
+        "@Transactional(readOnly = true)",
+        "@Transactional(propagation = Propagation.NEVER)"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "rollbackFor = Exception.class 可将回滚触发范围扩展到受检异常。"
+    },
+    {
+      "id": 44,
+      "type": "single",
+      "question": "若希望 @Transactional 在遇到某个特定异常时不回滚，可配置？",
+      "options": [
+        "noRollbackFor 属性",
+        "timeout 属性",
+        "isolation 属性",
+        "readOnly 属性"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "noRollbackFor 用于指定遇到特定异常时不触发回滚。"
+    },
+    {
+      "id": 45,
+      "type": "single",
+      "question": "@Transactional 默认的事务传播行为（propagation）是？",
+      "options": [
+        "Propagation.REQUIRED",
+        "Propagation.REQUIRES_NEW",
+        "Propagation.NOT_SUPPORTED",
+        "Propagation.NESTED"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "REQUIRED 表示当前存在事务则加入，不存在则新建事务。"
+    },
+    {
+      "id": 46,
+      "type": "single",
+      "question": "若希望某个子操作始终在独立的新事务中执行，即使外层已有事务也挂起外层事务，应使用？",
+      "options": [
+        "Propagation.REQUIRES_NEW",
+        "Propagation.SUPPORTS",
+        "Propagation.MANDATORY",
+        "Propagation.NEVER"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "REQUIRES_NEW 挂起当前事务并开启独立新事务。"
+    },
+    {
+      "id": 47,
+      "type": "single",
+      "question": "在 Spring 事务中，Propagation.MANDATORY 传播行为的含义是？",
+      "options": [
+        "当前必须已经存在一个事务，否则抛出 IllegalTransactionStateException 异常",
+        "当前存在事务则挂起，不存在则新建事务",
+        "始终以非事务方式执行",
+        "总是开启独立新事务"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "MANDATORY 强制要求调用方已处于事务中，否则抛异常。"
+    },
+    {
+      "id": 48,
+      "type": "single",
+      "question": "在 Spring 事务中，Propagation.NEVER 传播行为的含义是？",
+      "options": [
+        "当前必须以非事务方式执行，若当前已存在事务则抛出异常",
+        "当前存在事务则加入该事务",
+        "总是开启新事务",
+        "允许嵌套回滚点"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "NEVER 禁止在事务中运行，检测到现有事务时会抛异常。"
+    },
+    {
+      "id": 49,
+      "type": "single",
+      "question": "在 Spring 事务中，Propagation.SUPPORTS 传播行为的含义是？",
+      "options": [
+        "如果当前存在事务则加入该事务；如果当前没有事务，则以非事务方式执行",
+        "总是开启新事务",
+        "没有事务时抛异常",
+        "有事务时抛异常"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "SUPPORTS 随缘支持现有事务，无事务时非事务执行。"
+    },
+    {
+      "id": 50,
+      "type": "single",
+      "question": "在 Spring 事务中，Propagation.NOT_SUPPORTED 传播行为的含义是？",
+      "options": [
+        "以非事务方式执行操作，如果当前存在事务，则把当前事务挂起",
+        "总是开启独立新事务",
+        "强制要求必须存在事务",
+        "自动将只读事务改为读写事务"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "NOT_SUPPORTED 以非事务方式运行，存在事务时会将其挂起。"
+    },
+    {
+      "id": 51,
+      "type": "single",
+      "question": "在 Spring 事务中，Propagation.NESTED 传播行为的典型语义是？",
+      "options": [
+        "如果当前存在事务，则在嵌套事务（通常基于保存点 Savepoint）内执行；若当前无事务，则按 REQUIRED 新建事务",
+        "总是挂起外层事务并新建独立事务",
+        "完全忽略外层事务的回滚",
+        "仅在内存数据库中生效"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "NESTED 在支持保存点的事务机制下可形成嵌套回滚点。"
+    },
+    {
+      "id": 52,
+      "type": "single",
+      "question": "@Transactional 默认的事务隔离级别（isolation）是？",
+      "options": [
+        "Isolation.DEFAULT（使用底层数据库/数据源的默认隔离级别）",
+        "Isolation.SERIALIZABLE",
+        "Isolation.READ_UNCOMMITTED",
+        "Isolation.REPEATABLE_READ"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Isolation.DEFAULT 表示遵循底层数据源或数据库的默认隔离级别。"
+    },
+    {
+      "id": 53,
+      "type": "single",
+      "question": "在并发事务中，“脏读（Dirty Read）”指的是？",
+      "options": [
+        "一个事务读取到了另一个尚未提交的事务修改的数据，若对方回滚则读到无效数据",
+        "同一事务内前后两次相同查询结果不一致",
+        "一个事务读取到了另一个已提交事务的新增数据",
+        "数据库磁盘发生坏道"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "脏读指读取未提交事务的数据。"
+    },
+    {
+      "id": 54,
+      "type": "single",
+      "question": "在并发事务中，“不可重复读（Non-Repeatable Read）”通常指的是？",
+      "options": [
+        "同一事务内多次读取同一行数据时，由于其他已提交事务的修改或删除，导致两次读取结果不一致",
+        "读取到未提交的数据",
+        "由于锁等待导致死锁",
+        "连接池连接耗尽"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "不可重复读强调同一事务内同一数据前后读取值发生变化。"
+    },
+    {
+      "id": 55,
+      "type": "single",
+      "question": "在并发事务中，“幻读（Phantom Read）”通常指的是？",
+      "options": [
+        "同一事务内按相同条件查询时，由于其他事务插入或删除了符合条件的行，导致结果集行数发生变化",
+        "字段值为 null",
+        "JSON 序列化失败",
+        "HTTP 状态码为 404"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "幻读侧重同一查询条件下结果集行数因增删而变化。"
+    },
+    {
+      "id": 56,
+      "type": "single",
+      "question": "在查询类 Service 方法上标注 @Transactional(readOnly = true)，主要目的是？",
+      "options": [
+        "提示事务管理器与驱动/数据库当前为只读事务，便于做只读优化或只读库路由",
+        "自动为查询结果加悲观锁",
+        "禁止方法内部执行任何查询",
+        "把查询结果缓存在 Redis 中"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "readOnly = true 传达只读意图，有助于优化与只读库路由。"
+    },
+    {
+      "id": 57,
+      "type": "single",
+      "question": "@Transactional(timeout = 5) 中 timeout 属性的单位与含义是？",
+      "options": [
+        "以秒为单位，指定事务超时时间（若超过设定时间仍未完成则可能触发超时回滚/异常）",
+        "以毫秒为单位，指定数据库连接数",
+        "以分钟为单位，指定缓存过期时间",
+        "指定重试次数为 5 次"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "timeout 属性单位为秒，用于限制事务最长执行时间。"
+    },
+    {
+      "id": 58,
+      "type": "single",
+      "question": "在同类内部方法 A 直接调用同类中的 @Transactional 方法 B（this.B()），事务通常会？",
+      "options": [
+        "失效，因为 this 指向目标对象而非代理对象，未经过事务拦截器",
+        "正常生效并开启新事务",
+        "自动转为异步执行",
+        "直接抛出循环依赖异常"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "同类自调用绕过代理，事务拦截器不会执行。"
+    },
+    {
+      "id": 59,
+      "type": "single",
+      "question": "若 @Transactional 标注在 private 私有方法上，常见风险或限制是？",
+      "options": [
+        "基于代理的 Spring 声明式事务默认主要拦截 public 方法，标注在 private 方法上通常不会按预期生效",
+        "自动提升为全局系统事务",
+        "将所有 SQL 转为异步执行",
+        "没有风险，与 public 方法完全一致"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Spring 代理事务默认只对 public 方法生效，非 public 方法易失效。"
+    },
+    {
+      "id": 60,
+      "type": "single",
+      "question": "在 @Transactional 方法内部使用 try-catch 捕获了异常但未重新抛出，也未调用 TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()，会发生什么？",
+      "options": [
+        "事务管理器通常认为方法正常完成，从而提交事务，导致预期回滚的操作被提交",
+        "事务一定会强制回滚",
+        "自动重启整个应用",
+        "抛出编译期语法错误"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "异常被吞掉且未标记回滚时，事务默认会尝试提交。"
+    },
+    {
+      "id": 61,
+      "type": "single",
+      "question": "编程式事务管理中，TransactionTemplate 的核心作用是？",
+      "options": [
+        "以编程方式在回调中执行事务逻辑，可精细控制事务边界与回滚时机，减少模板代码",
+        "替代所有 Controller 路由映射",
+        "生成前端组件代码",
+        "自动配置日志级别"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "TransactionTemplate 适合需要精细控制事务范围或避免自调用代理问题的场景。"
+    },
+    {
+      "id": 62,
+      "type": "single",
+      "question": "在 Spring 事务中，TransactionSynchronizationManager.isActualTransactionActive() 可用于？",
+      "options": [
+        "判断当前线程是否处于实际活跃的事务上下文中",
+        "获取当前客户端 IP 地址",
+        "清理 Redis 缓存",
+        "关闭 HTTP 连接"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "可用于调试或排查当前执行线程是否真正开启了事务。"
+    },
+    {
+      "id": 63,
+      "type": "single",
+      "question": "@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT) 的特点是？",
+      "options": [
+        "在关联的事务提交之后再触发事件监听方法，避免事务尚未提交或最终回滚时提前执行下游动作",
+        "在事务开始之前执行",
+        "无论事务是否回滚都会在提交后执行",
+        "只能在没有事务的环境下使用"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "AFTER_COMMIT 确保下游逻辑仅在事务真正提交后触发。"
+    },
+    {
+      "id": 64,
+      "type": "single",
+      "question": "在 @Transactional 方法中执行数据库写入后，若紧接着在同一个未提交事务内发送 MQ 消息，可能存在什么隐患？",
+      "options": [
+        "事务若随后回滚，消息可能已发出导致数据与消息不一致（常见做法是在事务提交后发送或结合可靠消息/事务机制）",
+        "MQ 消息会自动撤回数据库修改",
+        "数据库会自动禁用索引",
+        "没有任何潜在风险"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "事务未提交就发消息存在回滚后不一致的风险。"
+    },
+    {
+      "id": 65,
+      "type": "single",
+      "question": "为了避免大事务带来的连接占用与锁竞争问题，下列做法正确的是？",
+      "options": [
+        "将非事务性查询、远程调用或耗时计算移出事务边界，仅让核心写操作处于事务中",
+        "在循环中逐条执行大量写操作并把整个批处理塞进一个超长事务且不设超时",
+        "为所有只读接口去掉查询逻辑",
+        "将事务隔离级别全部改为最高且不释放连接"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "缩小事务范围、避免事务内做耗时外部调用是治理大事务的核心思路。"
+    },
+    {
+      "id": 66,
+      "type": "single",
+      "question": "在 Spring MVC 中，若同时存在全局异常处理（@RestControllerAdvice）与局部 @ExceptionHandler，通常？",
+      "options": [
+        "按异常匹配度与组件顺序解析，更具体的异常类型匹配优先",
+        "全局异常处理器永远不会生效",
+        "所有异常都会直接跳过 @ExceptionHandler",
+        "只能处理 RuntimeException"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Spring 会根据异常类型继承层级与处理器优先级匹配最合适的 @ExceptionHandler。"
+    },
+    {
+      "id": 67,
+      "type": "single",
+      "question": "当请求体 JSON 格式错误或字段类型无法反序列化（如把字母传给 Integer 字段）时，Spring MVC 通常会抛出？",
+      "options": [
+        "HttpMessageNotReadableException",
+        "ArithmeticException",
+        "NullPointerException",
+        "SQLException"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "请求体反序列化/读取失败时常见 HttpMessageNotReadableException。"
+    },
+    {
+      "id": 68,
+      "type": "single",
+      "question": "当客户端请求的 HTTP 方法（如用 GET 请求仅支持 POST 的接口）不被允许时，Spring MVC 通常返回？",
+      "options": [
+        "405 Method Not Allowed（对应 HttpRequestMethodNotSupportedException）",
+        "201 Created",
+        "301 Moved Permanently",
+        "500 Internal Server Error"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "请求方法不支持时通常会触发 HttpRequestMethodNotSupportedException 并返回 405。"
+    },
+    {
+      "id": 69,
+      "type": "single",
+      "question": "在 Spring MVC 中，若希望统一为响应添加自定义响应头（如 Trace-Id），下列哪种方式比较常见？",
+      "options": [
+        "结合 Filter、HandlerInterceptor 或 ResponseBodyAdvice 在响应写出前设置响应头",
+        "只能在实体类字段上加 @Column",
+        "只能在数据库触发器中设置",
+        "无法为响应添加自定义头"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Filter、Interceptor 或 ResponseBodyAdvice 均可在响应阶段补充响应头。"
+    },
+    {
+      "id": 70,
+      "type": "single",
+      "question": "关于 Spring MVC 与声明式事务的协同使用，下列说法最准确的是？",
+      "options": [
+        "事务边界通常建议放在 Service 业务层而非 Controller 层，以保持控制层轻量并清晰界定业务原子性",
+        "必须把所有 @Transactional 写在 @RestController 方法上",
+        "Controller 层不能注入 Service 层 Bean",
+        "开启事务后就不需要做参数校验"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "将 @Transactional 放在 Service 层更符合分层架构与事务边界设计。"
+    },
+    {
+      "id": 71,
+      "type": "multiple",
+      "question": "关于 Spring MVC 核心组件与请求处理流程，下列说法正确的有？",
+      "options": [
+        "DispatcherServlet 负责统一调度请求处理流程",
+        "HandlerMapping 负责查找匹配的处理器与拦截器链",
+        "HandlerAdapter 负责适配并调用处理器完成参数解析与执行",
+        "异常解析机制可配合全局异常处理返回统一错误响应"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "DispatcherServlet、HandlerMapping、HandlerAdapter 与异常解析共同支撑 MVC 请求处理。"
+    },
+    {
+      "id": 72,
+      "type": "multiple",
+      "question": "在 Spring MVC 控制器中，下列哪些注解常用于获取请求中的不同来源参数？",
+      "options": [
+        "@PathVariable（路径占位符）",
+        "@RequestParam（查询参数或表单参数）",
+        "@RequestBody（请求体 JSON 等载荷）",
+        "@RequestHeader（请求头）"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "四个注解分别对应路径变量、查询/表单参数、请求体与请求头。"
+    },
+    {
+      "id": 73,
+      "type": "multiple",
+      "question": "关于 @RestController 与 @Controller，下列说法正确的有？",
+      "options": [
+        "@RestController 组合了 @Controller 与 @ResponseBody",
+        "标注 @RestController 的类，其方法返回值默认经消息转换器序列化写入响应体",
+        "传统返回视图名称的页面控制器通常使用 @Controller",
+        "@RestController 无法处理路径参数或查询参数"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "@RestController 面向 REST API，默认将返回值写入响应体。"
+    },
+    {
+      "id": 74,
+      "type": "multiple",
+      "question": "关于 @RequestMapping 及其快捷派生注解（@GetMapping、@PostMapping、@PutMapping、@DeleteMapping 等），下列说法正确的有？",
+      "options": [
+        "派生注解本质上是指定了对应 HTTP 方法的 @RequestMapping 快捷写法",
+        "可用于映射请求路径、HTTP 方法、请求头、参数条件以及 consumes / produces",
+        "合理使用 HTTP 方法语义有助于规范 RESTful 接口设计",
+        "所有接口都只能使用 @GetMapping"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "派生注解提升了路由声明的简洁性与可读性。"
+    },
+    {
+      "id": 75,
+      "type": "multiple",
+      "question": "关于 @RequestParam 与 @PathVariable 的区别，下列说法正确的有？",
+      "options": [
+        "@PathVariable 提取的是 URI 路径模板中的占位符变量（如 /users/{id}）",
+        "@RequestParam 提取的是查询字符串（?a=1）或表单提交参数",
+        "@RequestParam 支持 required 与 defaultValue 等属性配置",
+        "两者完全相同，可以随意互换且语义不变"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "两者针对的请求参数位置与语义不同，需按接口契约正确选用。"
+    },
+    {
+      "id": 76,
+      "type": "multiple",
+      "question": "关于参数校验注解（@Valid / @Validated 与约束注解），下列说法正确的有？",
+      "options": [
+        "@NotNull、@NotBlank、@NotEmpty、@Size、@Min、@Max、@Email、@Pattern 等是常见的约束注解",
+        "@Validated 支持分组校验（Groups）",
+        "@Valid 常用于嵌套对象或集合元素的级联校验",
+        "有了后端参数校验注解后，业务层就不需要再做任何状态或权限校验了"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "入参校验与业务规则/权限校验分工协作，缺一不可。"
+    },
+    {
+      "id": 77,
+      "type": "multiple",
+      "question": "下列关于 @NotNull、@NotEmpty 与 @NotBlank 的说法，正确的有？",
+      "options": [
+        "@NotNull 仅校验不为 null，可作用于任意对象类型",
+        "@NotEmpty 要求不为 null 且长度/大小大于 0（适用于集合、数组、Map、字符串等）",
+        "@NotBlank 专用于字符串，要求不为 null 且至少包含一个非空白字符",
+        "纯空格字符串 \"   \" 可以通过 @NotBlank 校验"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "三者校验范围与空白处理规则不同，应按业务语义精确选用。"
+    },
+    {
+      "id": 78,
+      "type": "multiple",
+      "question": "关于 @RestControllerAdvice 全局异常处理，下列说法正确的有？",
+      "options": [
+        "可集中捕获业务异常、参数校验异常与系统异常",
+        "有助于避免在每个 Controller 方法中编写重复的 try-catch",
+        "应避免向外部客户端直接暴露敏感内部堆栈或数据库细节",
+        "只能捕获 GET 请求抛出的异常"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "全局异常处理统一了错误出口，同时需做好信息脱敏与服务端日志记录。"
+    },
+    {
+      "id": 79,
+      "type": "multiple",
+      "question": "关于 @CrossOrigin 跨域配置，下列说法正确的有？",
+      "options": [
+        "可用于控制允许跨域访问的源、请求方法与请求头等",
+        "可标注在 Controller 类或具体方法上，也可结合全局配置统一管理",
+        "浏览器预检请求（OPTIONS）与跨域响应头需协同配合",
+        "配置 @CrossOrigin 后就完全不需要关心任何安全与认证边界"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "跨域配置需结合业务前端域名与安全策略审慎设置。"
+    },
+    {
+      "id": 80,
+      "type": "multiple",
+      "question": "在文件上传与 multipart 请求处理中，常见的注解与配置关注点包括？",
+      "options": [
+        "使用 MultipartFile 配合 @RequestParam 或 @RequestPart 接收文件",
+        "在配置中合理设置单文件大小与总请求大小上限",
+        "对上传文件类型、大小与存储路径做安全校验，防止恶意文件上传",
+        "将文件参数放在 @GetMapping 的查询字符串中直接传输"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "文件上传需兼顾参数接收、大小限制与安全防护。"
+    },
+    {
+      "id": 81,
+      "type": "multiple",
+      "question": "关于 Filter 与 HandlerInterceptor 的常见差异，下列说法正确的有？",
+      "options": [
+        "Filter 基于 Servlet 规范，HandlerInterceptor 基于 Spring MVC",
+        "Filter 位于 DispatcherServlet 之外，HandlerInterceptor 在 Spring MVC 请求分发链路中执行",
+        "两者在请求处理顺序与可访问上下文对象上有所不同",
+        "Filter 永远无法读取或修改请求/响应相关属性"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "理解两者的层级与执行时机有助于合理放置横切逻辑。"
+    },
+    {
+      "id": 82,
+      "type": "multiple",
+      "question": "在设计统一接口返回结构时，常见的良好实践包括？",
+      "options": [
+        "统一包含状态码、提示信息与业务数据等字段",
+        "在异常时返回清晰且安全的错误提示，并在服务端完整记录异常日志",
+        "对敏感字段做好脱敏控制",
+        "每次接口返回都随意变更字段名称"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "稳定的响应结构与安全脱敏能提升接口可用性与可维护性。"
+    },
+    {
+      "id": 83,
+      "type": "multiple",
+      "question": "关于 @Transactional 声明式事务，下列说法正确的有？",
+      "options": [
+        "默认传播行为为 Propagation.REQUIRED",
+        "默认隔离级别为 Isolation.DEFAULT（遵循底层数据源/数据库默认级别）",
+        "默认仅对 RuntimeException 与 Error 触发回滚，受检异常可通过 rollbackFor 指定",
+        "同类内部通过 this 直接调用事务方法会导致代理失效"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "传播行为、默认回滚异常类型与代理机制是 @Transactional 的核心要点。"
+    },
+    {
+      "id": 84,
+      "type": "multiple",
+      "question": "关于 @Transactional 事务传播行为，下列说法正确的有？",
+      "options": [
+        "Propagation.REQUIRED：有事务则加入，无事务则新建",
+        "Propagation.REQUIRES_NEW：挂起当前事务并开启独立新事务",
+        "Propagation.MANDATORY：要求当前必须存在事务，否则抛异常",
+        "Propagation.NEVER：要求当前必须非事务执行，存在事务则抛异常"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "掌握常见传播行为有助于编排子事务与独立事务边界。"
+    },
+    {
+      "id": 85,
+      "type": "multiple",
+      "question": "关于 @Transactional 事务失效的常见原因，下列说法正确的有？",
+      "options": [
+        "同类内部通过 this 直接调用事务方法，绕过了代理对象",
+        "事务方法内部捕获了异常但未抛出，也未手动标记回滚",
+        "抛出了受检异常（如 IOException），但未配置 rollbackFor 扩大回滚范围",
+        "方法修饰符不符合代理拦截要求或底层数据库/存储引擎不支持事务"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "代理绕过、异常吞没/类型不匹配以及存储引擎不支持都会导致事务失效。"
+    },
+    {
+      "id": 86,
+      "type": "multiple",
+      "question": "关于数据库事务隔离级别与并发读现象，下列说法正确的有？",
+      "options": [
+        "脏读指读取到其他事务尚未提交的数据",
+        "不可重复读指同一事务内多次读取同一行数据结果发生变化",
+        "幻读指同一事务内按相同条件查询时结果集行数因其他事务增删发生变化",
+        "更高的隔离级别通常意味着更强的并发控制与更高的锁/冲突开销，需结合业务权衡"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "隔离级别与并发性能之间存在权衡，需根据业务一致性要求选择。"
+    },
+    {
+      "id": 87,
+      "type": "multiple",
+      "question": "为了避免大事务带来的风险，使用 @Transactional 时通常建议？",
+      "options": [
+        "将事务范围控制在真正需要原子性的核心写操作内，尽量缩短事务时长",
+        "避免在 @Transactional 方法中调用耗时较长的外部 RPC/HTTP 接口或循环处理海量数据",
+        "合理设置事务超时时间（timeout）与只读属性（readOnly）",
+        "把整个系统的所有方法全部加上 @Transactional"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "控制事务粒度与时长有助于减少连接占用与锁等待。"
+    },
+    {
+      "id": 88,
+      "type": "multiple",
+      "question": "在事务提交前执行异步或外部副作用操作时，常见的潜在风险包括？",
+      "options": [
+        "事务若最终回滚，外部消息或异步任务可能已触发，导致状态不一致",
+        "事务尚未提交时，其他隔离级别较低的事务可能看到未提交状态",
+        "长耗时外部调用会占用数据库连接导致连接池紧张",
+        "使用事务后就完全不会发生任何并发或一致性问题"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "合理安排副作用触发时机（如事务提交后）有助于降低不一致风险。"
+    },
+    {
+      "id": 89,
+      "type": "multiple",
+      "question": "关于声明式事务（@Transactional）与编程式事务（如 TransactionTemplate），下列说法正确的有？",
+      "options": [
+        "声明式事务侵入性低、配置直观，适合大多数常规业务方法",
+        "编程式事务可将事务边界精确缩小到某一段代码或回调中",
+        "当需要精细控制回滚或规避方法级代理限制时，编程式事务是重要补充",
+        "两者完全互斥，同一个项目中不能同时使用"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "声明式与编程式事务可按场景互补使用。"
+    },
+    {
+      "id": 90,
+      "type": "multiple",
+      "question": "在 Spring Boot Web 项目中，关于异常处理与安全边界，下列说法正确的有？",
+      "options": [
+        "全局异常处理应区分客户端可理解提示与内部调试信息，避免泄露敏感堆栈",
+        "参数校验异常与业务异常应有清晰的状态码或业务码约定",
+        "接口输入与输出都应注意校验、过滤与脱敏",
+        "只要有了全局异常处理器，任何错误都可以直接返回 200 成功状态码"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "规范的错误码与安全脱敏是高质量 Web 接口的重要组成部分。"
+    },
+    {
+      "id": 91,
+      "type": "short",
+      "question": "请简述 Spring MVC 核心请求处理流程（DispatcherServlet 协调的主要组件）。",
+      "answer": "客户端请求到达 DispatcherServlet 后，由 HandlerMapping 根据请求信息查找匹配的处理器（Handler）及拦截器链（HandlerExecutionChain）；随后通过 HandlerAdapter 适配并调用目标处理器，完成参数解析与业务执行；处理器返回结果或模型后，若为 REST 接口通常经消息转换器（HttpMessageConverter）序列化写入响应体（或经视图解析渲染）；整个过程中若发生异常，由异常解析机制（如 @RestControllerAdvice / @ExceptionHandler）统一处理，最后触发拦截器的 afterCompletion 完成收尾清理。",
+      "explanation": "核心主线为：分发 -> 映射 -> 适配执行 -> 响应/异常 -> 收尾清理。"
+    },
+    {
+      "id": 92,
+      "type": "short",
+      "question": "请简述 @RequestParam、@PathVariable 与 @RequestBody 的区别及常见使用场景。",
+      "answer": "@RequestParam 用于绑定查询参数（Query String）或表单参数，支持 required 与 defaultValue；@PathVariable 用于提取 URI 路径模板中的占位符变量（如 /orders/{id}）；@RequestBody 用于读取请求体载荷（常见为 JSON）并通过消息转换器反序列化为 Java 对象。三者分别对应查询/表单参数、路径参数与请求体数据。",
+      "explanation": "根据参数在 HTTP 请求中的位置与载体选择对应注解。"
+    },
+    {
+      "id": 93,
+      "type": "short",
+      "question": "@Valid 与 @Validated 有何异同？在请求体与嵌套对象校验中如何配合使用？",
+      "answer": "两者都可触发 Bean Validation 校验，但 @Validated 是 Spring 注解，支持“分组校验（Groups）”，适合区分新增、更新等不同校验规则；@Valid 属于标准校验规范，常用于嵌套对象或集合元素的级联校验。实践中常在控制器参数上使用 @Validated（按需传入分组类），在嵌套 DTO 字段上使用 @Valid 触发级联校验。",
+      "explanation": "分组校验选 @Validated，嵌套级联校验常用 @Valid。"
+    },
+    {
+      "id": 94,
+      "type": "short",
+      "question": "请简述 @NotNull、@NotEmpty 与 @NotBlank 的区别与适用类型。",
+      "answer": "@NotNull 仅判断引用不为 null，可作用于任意类型，但空字符串 \"\"、空白串 \"   \" 与空集合 [] 均会通过；@NotEmpty 要求不为 null 且长度/大小大于 0，适用于字符串、集合、数组与 Map，但纯空格字符串 \"   \" 长度大于 0 会通过；@NotBlank 专用于字符串，要求不为 null 且去首尾空白后至少含一个非空白字符。",
+      "explanation": "按字段类型与“是否允许空串/纯空白/空集合”精准选用。"
+    },
+    {
+      "id": 95,
+      "type": "short",
+      "question": "请简述 @RestControllerAdvice 全局异常处理的设计思路与注意事项。",
+      "answer": "@RestControllerAdvice（组合 @ControllerAdvice 与 @ResponseBody）通过 @ExceptionHandler 集中捕获业务异常、参数校验异常、请求解析异常与系统未预期异常，转换为统一的响应结构。设计时需注意：1）覆盖常见校验与绑定异常，保证错误格式统一；2）对外返回清晰且安全的提示，避免暴露内部类路径、堆栈或敏感细节；3）服务端做好异常日志记录，便于排查问题。",
+      "explanation": "统一错误出口、安全脱敏与完整日志是核心要点。"
+    },
+    {
+      "id": 96,
+      "type": "short",
+      "question": "请简述 Filter 与 HandlerInterceptor 的区别及各自适合放置的逻辑。",
+      "answer": "Filter 属于 Servlet 规范层，位于 DispatcherServlet 之外，在 Servlet 容器层面拦截请求与响应，适合处理编码、请求/响应包装、早期跨域或通用过滤；HandlerInterceptor 属于 Spring MVC 层，在 DispatcherServlet 分发链路中执行（preHandle、postHandle、afterCompletion），可获取 Handler 信息并更自然地使用 Spring 容器组件，适合登录态/权限校验、请求耗时统计或上下文清理。",
+      "explanation": "Servlet 早期通用处理放 Filter，MVC 业务链路相关处理放 HandlerInterceptor。"
+    },
+    {
+      "id": 97,
+      "type": "short",
+      "question": "请简述 Spring @Transactional 的默认回滚规则及如何扩展到受检异常。",
+      "answer": "Spring 声明式事务默认仅在抛出 RuntimeException 或 Error 时触发回滚，对受检异常（Checked Exception，如 IOException）默认不回滚。若希望遇到所有 Exception 都回滚，可在 @Transactional 上配置 rollbackFor = Exception.class（也可按需配置 noRollbackFor 排除特定异常）。同时需注意事务方法内若捕获异常未抛出且未标记回滚，事务也不会自动回滚。",
+      "explanation": "默认对 RuntimeException 与 Error 回滚，受检异常需显式配置 rollbackFor。"
+    },
+    {
+      "id": 98,
+      "type": "short",
+      "question": "请简述 Spring 事务常见传播行为（REQUIRED、REQUIRES_NEW、MANDATORY、NEVER）的区别。",
+      "answer": "REQUIRED（默认）：当前有事务则加入，无事务则新建；REQUIRES_NEW：无论当前是否有事务，都挂起当前事务并开启独立的新事务，内外事务提交/回滚相对独立；MANDATORY：当前必须已有事务，否则抛出异常；NEVER：当前必须以非事务方式执行，若存在事务则抛出异常。合理选用可精确划分业务原子边界。",
+      "explanation": "理解“加入、新建/挂起、强制有事务、强制无事务”四类语义即可清晰区分。"
+    },
+    {
+      "id": 99,
+      "type": "short",
+      "question": "请简述 @Transactional 事务失效的常见原因及对应的规避方式。",
+      "answer": "常见原因包括：1）同类内部通过 this 自调用绕过代理，可通过拆分 Service 或通过代理调用解决；2）方法内捕获异常未抛出也未标记回滚，需合理抛出或显式设置回滚；3）抛出受检异常但未配置 rollbackFor，应按需配置 rollbackFor；4）方法可见性不符合代理拦截要求或底层数据库/表引擎不支持事务。此外还需注意避免大事务影响并发与连接资源。",
+      "explanation": "从代理机制、异常处理、回滚配置与存储引擎四个维度排查。"
+    },
+    {
+      "id": 100,
+      "type": "short",
+      "question": "什么是大事务？大事务有哪些潜在危害，如何进行治理与优化？",
+      "answer": "大事务通常指执行时间较长或涉及较多数据读写/锁持有的事务。其潜在危害包括：长时间占用数据库连接导致连接池耗尽、行锁/表锁持有时间过长引发阻塞甚至死锁、回滚段压力增大以及事务失败时回滚成本高。优化治理思路包括：将事务范围收敛到核心写操作、把远程 RPC/HTTP 调用与耗时计算移出事务、合理设置 timeout 与拆分批处理任务等。",
+      "explanation": "缩短事务时长、剥离非核心/耗时操作是治理大事务的关键。"
+    }
+  ]
+}

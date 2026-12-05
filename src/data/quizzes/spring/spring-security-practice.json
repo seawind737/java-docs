@@ -1,0 +1,1470 @@
+{
+  "id": "spring/spring-security-practice",
+  "title": "Spring Security 安全架构与实战题库（100题）",
+  "category": "spring",
+  "questions": [
+    {
+      "id": 1,
+      "type": "single",
+      "question": "在 Spring Security 中，认证（Authentication）与授权（Authorization）的核心区别是？",
+      "options": [
+        "认证验证“你是谁（身份合法性）”，授权决定“你能做什么（访问权限控制）”",
+        "认证负责加密数据库，授权负责压缩静态资源",
+        "认证只在注销时触发，授权只在登录时触发",
+        "两者完全等价，没有概念区分"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Authentication 确认主体身份，Authorization 判断已认证主体是否具备访问资源的权限。"
+    },
+    {
+      "id": 2,
+      "type": "single",
+      "question": "Spring Security 在 Servlet Web 应用中实现安全拦截的核心机制是基于什么？",
+      "options": [
+        "Servlet Filter 过滤器链（如 DelegatingFilterProxy 与 FilterChainProxy）",
+        "仅依赖数据库触发器",
+        "仅依赖前端路由守卫",
+        "通过修改 JVM 字节码指令集"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Spring Security 通过委托过滤器代理将请求交由 SecurityFilterChain 中的一系列安全过滤器处理。"
+    },
+    {
+      "id": 3,
+      "type": "single",
+      "question": "DelegatingFilterProxy 在 Spring Security 架构中的主要作用是？",
+      "options": [
+        "作为标准 Servlet Filter 注册到 Web 容器中，并将请求委托给 Spring 容器管理的 FilterChainProxy Bean",
+        "直接替代所有业务 Controller 处理 JSON 序列化",
+        "负责生成 JWT 签名密钥",
+        "用于连接 Redis 缓存服务器"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "DelegatingFilterProxy 连接了 Servlet 容器生命周期与 Spring ApplicationContext 中的安全过滤器链。"
+    },
+    {
+      "id": 4,
+      "type": "single",
+      "question": "FilterChainProxy 的核心职责是？",
+      "options": [
+        "管理并按顺序执行匹配当前请求的 SecurityFilterChain 及其内部安全过滤器列表",
+        "管理数据库连接池连接回收",
+        "编译 Thymeleaf 模板文件",
+        "生成 Swagger 接口文档"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "FilterChainProxy 维护多条 SecurityFilterChain，并根据请求匹配规则分发执行对应过滤器链。"
+    },
+    {
+      "id": 5,
+      "type": "single",
+      "question": "在现代 Spring Security（如 Spring Security 6+ / Spring Boot 3+）中，配置 HTTP 安全规则的推荐方式是？",
+      "options": [
+        "注册一个配置了 HttpSecurity 的 SecurityFilterChain Bean，并使用 Lambda DSL 进行配置",
+        "必须继承已废弃的 WebSecurityConfigurerAdapter 类",
+        "只能编写数百行 XML 配置文件",
+        "在每个 Controller 方法内部手写 if-else 判断 Session"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "新版 Spring Security 推荐基于组件的 SecurityFilterChain Bean 配合 Lambda DSL 配置安全规则。"
+    },
+    {
+      "id": 6,
+      "type": "single",
+      "question": "在 Spring Security 中，SecurityContextHolder 默认采用哪种策略存储当前线程的安全上下文？",
+      "options": [
+        "ThreadLocal（MODE_THREADLOCAL），使同一请求线程内可随时获取当前 Authentication",
+        "全局静态单例变量（所有用户共享同一个登录态）",
+        "浏览器 LocalStorage",
+        "数据库临时表"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "SecurityContextHolder 默认基于 ThreadLocal 绑定当前执行线程的 SecurityContext。"
+    },
+    {
+      "id": 7,
+      "type": "single",
+      "question": "SecurityContext 中保存的核心对象是？",
+      "options": [
+        "Authentication 对象（包含 Principal 主体信息、Credentials 凭证及 Authorities 权限集合）",
+        "HttpServletResponse 输出流",
+        "DataSource 连接池配置",
+        "Maven 依赖树"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "SecurityContext 持有当前已认证或待认证用户的 Authentication 对象。"
+    },
+    {
+      "id": 8,
+      "type": "single",
+      "question": "UserDetailsService 接口在 Spring Security 认证流程中的核心职责是？",
+      "options": [
+        "根据用户名（username）从数据源加载用户信息并封装为 UserDetails 对象返回",
+        "直接生成 HTTP 响应头",
+        "负责渲染登录失败页面模板",
+        "管理定时任务线程池"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "UserDetailsService 提供 loadUserByUsername 方法，解耦用户数据存储与认证校验逻辑。"
+    },
+    {
+      "id": 9,
+      "type": "single",
+      "question": "当 UserDetailsService.loadUserByUsername 未找到对应用户时，规范的做法是抛出哪个异常？",
+      "options": [
+        "UsernameNotFoundException",
+        "NullPointerException",
+        "SQLException",
+        "OutOfMemoryError"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "抛出 UsernameNotFoundException 可被认证框架统一捕获并转化为标准认证失败流程。"
+    },
+    {
+      "id": 10,
+      "type": "single",
+      "question": "PasswordEncoder 接口的主要作用是？",
+      "options": [
+        "对密码进行单向哈希编码（encode）以及校验明文与密文是否匹配（matches）",
+        "对密码进行可逆对称加密以便随时明文查看用户密码",
+        "压缩用户头像图片",
+        "生成数据库主键 ID"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "密码存储应采用不可逆哈希加盐算法（如 BCrypt），通过 PasswordEncoder 统一编码与比对。"
+    },
+    {
+      "id": 11,
+      "type": "single",
+      "question": "以下哪种 PasswordEncoder 实现是 Spring Security 生产环境中广泛推荐的自适应单向哈希算法？",
+      "options": [
+        "BCryptPasswordEncoder（或 Argon2PasswordEncoder）",
+        "明文存储（NoOpPasswordEncoder）",
+        "MD5 简单无盐哈希",
+        "Base64 编码"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "BCrypt 与 Argon2 具备内置随机盐与可调计算成本，能有效抵御彩虹表与暴力破解。"
+    },
+    {
+      "id": 12,
+      "type": "single",
+      "question": "DelegatingPasswordEncoder 的设计优势是？",
+      "options": [
+        "通过密码前缀标识（如 {bcrypt}、{argon2}）支持多种编码格式共存与平滑密码算法升级迁移",
+        "将所有密码统一转为明文存储",
+        "禁止任何密码校验",
+        "只能在单元测试环境使用"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "DelegatingPasswordEncoder 可兼容旧哈希算法并将新密码无缝迁移到更安全的算法。"
+    },
+    {
+      "id": 13,
+      "type": "single",
+      "question": "DaoAuthenticationProvider 在用户名密码认证中的工作流程是？",
+      "options": [
+        "调用 UserDetailsService 获取 UserDetails，校验账户状态后使用 PasswordEncoder.matches 验证密码，成功则返回已认证的 Authentication",
+        "跳过密码校验直接颁发管理员权限",
+        "只检查请求 IP 是否为内网",
+        "将用户密码明文写入日志"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "DaoAuthenticationProvider 是基于数据库/持久化用户存储的经典认证提供者。"
+    },
+    {
+      "id": 14,
+      "type": "single",
+      "question": "AuthenticationManager 的核心作用是？",
+      "options": [
+        "接收未认证的 Authentication 请求对象，协调注册的 AuthenticationProvider 列表完成身份认证并返回完整的 Authentication",
+        "直接处理静态资源缓存",
+        "管理数据库连接事务提交",
+        "发送电子邮件通知"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "AuthenticationManager（常见实现 ProviderManager）负责调度认证逻辑。"
+    },
+    {
+      "id": 15,
+      "type": "single",
+      "question": "在 Spring Security 权限表达中，hasRole(\"ADMIN\") 与 hasAuthority(\"ROLE_ADMIN\") 的关系是？",
+      "options": [
+        "hasRole(\"ADMIN\") 默认会自动补全 \"ROLE_\" 前缀，等价于检查 \"ROLE_ADMIN\" 权限标识",
+        "hasRole 忽略大小写且不加任何前缀",
+        "hasAuthority 只能用于匿名用户",
+        "两者没有任何关联"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Spring Security 默认角色前缀为 ROLE_，hasRole(\"ADMIN\") 内部对应 ROLE_ADMIN。"
+    },
+    {
+      "id": 16,
+      "type": "single",
+      "question": "在配置请求路径授权规则（authorizeHttpRequests）时，规则匹配遵循什么顺序原则？",
+      "options": [
+        "自上而下按声明顺序匹配，先匹配到的规则生效，因此更具体的路径规则应放在通用兜底规则（如 anyRequest()）之前",
+        "随机顺序匹配",
+        "总是最后一条规则覆盖前面所有规则",
+        "按字母表顺序自动排序"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "路径规则按注册顺序依次匹配，具体规则在前、anyRequest() 在后是重要原则。"
+    },
+    {
+      "id": 17,
+      "type": "single",
+      "question": "permitAll() 与 anonymous() 在路径授权配置中的区别是？",
+      "options": [
+        "permitAll() 允许所有请求（无论是否已登录）访问；anonymous() 仅允许未登录的匿名用户访问（已认证用户访问会被拒绝）",
+        "两者完全一模一样",
+        "permitAll() 仅允许管理员访问",
+        "anonymous() 允许所有已登录用户访问"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "登录接口或注册接口若只希望未登录用户访问可用 anonymous()，公开接口（如健康检查/公告）常用 permitAll()。"
+    },
+    {
+      "id": 18,
+      "type": "single",
+      "question": "启用方法级安全注解（如 @PreAuthorize、@PostAuthorize）通常需要在配置类上添加哪个注解？",
+      "options": [
+        "@EnableMethodSecurity（新版推荐，替代旧版 @EnableGlobalMethodSecurity）",
+        "@EnableScheduling",
+        "@EnableCaching",
+        "@EnableAsync"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@EnableMethodSecurity 启用基于 AOP 的方法级安全拦截，默认开启 prePostEnabled。"
+    },
+    {
+      "id": 19,
+      "type": "single",
+      "question": "@PreAuthorize(\"hasAuthority('system:user:delete')\") 的执行时机是？",
+      "options": [
+        "在目标业务方法执行之前评估 SpEL 表达式，不满足条件则抛出 AccessDeniedException 阻止方法执行",
+        "在目标方法执行完成后才检查权限",
+        "仅在方法抛出异常时检查",
+        "只在应用启动时检查一次"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@PreAuthorize 在方法调用前进行权限校验，适合绝大多数接口与服务方法鉴权。"
+    },
+    {
+      "id": 20,
+      "type": "single",
+      "question": "@PostAuthorize(\"returnObject.ownerId == authentication.name\") 的典型适用场景是？",
+      "options": [
+        "需要根据方法返回值内容决定当前用户是否有权读取该结果的场景",
+        "在登录前验证验证码",
+        "用于修改数据库表结构",
+        "用于配置跨域域名"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@PostAuthorize 可通过 returnObject 引用返回值，实现细粒度数据归属校验。"
+    },
+    {
+      "id": 21,
+      "type": "single",
+      "question": "在 @PreAuthorize 表达式中，若要引用方法的入参（如 userId），正确写法是？",
+      "options": [
+        "@PreAuthorize(\"#userId == authentication.principal.id\")（使用 #参数名 引用）",
+        "@PreAuthorize(\"$userId\")",
+        "@PreAuthorize(\"returnObject.userId\")",
+        "@PreAuthorize(\"this.userId\")"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "SpEL 中通过 #参数名 访问目标方法参数（需确保编译保留参数名或使用 @P 注解）。"
+    },
+    {
+      "id": 22,
+      "type": "single",
+      "question": "AuthenticationEntryPoint 与 AccessDeniedHandler 在异常处理上的分工分别是？",
+      "options": [
+        "AuthenticationEntryPoint 处理“未认证（401）”访问受保护资源的情况；AccessDeniedHandler 处理“已认证但权限不足（403）”的情况",
+        "两者都只处理 500 数据库异常",
+        "AccessDeniedHandler 处理未登录跳转，AuthenticationEntryPoint 处理 404",
+        "两者用于处理静态图片加载失败"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "区分 401（未登录/凭证无效）与 403（已登录但无权限）是前后端分离鉴权的基础规范。"
+    },
+    {
+      "id": 23,
+      "type": "single",
+      "question": "在前后端分离（REST API + Token/JWT）架构中，配置 Spring Security 会话管理（SessionCreationPolicy）通常应设为？",
+      "options": [
+        "SessionCreationPolicy.STATELESS（无状态，不创建也不使用 HttpSession 存储安全上下文）",
+        "SessionCreationPolicy.ALWAYS",
+        "强制将所有 Token 存入 ServletContext 全局属性",
+        "禁用所有过滤器"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "无状态 API 场景下设为 STATELESS 可避免服务器维护 Session 状态，便于水平扩展。"
+    },
+    {
+      "id": 24,
+      "type": "single",
+      "question": "在前后端分离纯 Token 鉴权（不使用 Cookie 携带凭证）场景中，CSRF 防护通常如何处理？",
+      "options": [
+        "由于不依赖浏览器自动附带 Cookie 认证，通常可关闭 CSRF（csrf.disable()）；若使用 Cookie 存 Token 则仍需保留 CSRF 防护",
+        "无论任何情况都必须开启 CSRF 且禁止关闭",
+        "CSRF 只能通过防火墙硬件实现",
+        "关闭 CSRF 会导致密码加密失效"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "CSRF 攻击利用浏览器自动携带 Cookie 的特性，无 Cookie 的纯 Header Token 鉴权通常可禁用 CSRF。"
+    },
+    {
+      "id": 25,
+      "type": "single",
+      "question": "当浏览器前端跨域请求携带 Authorization 请求头访问 Spring Security 保护的后端接口时，必须确保？",
+      "options": [
+        "在 Spring Security 中启用 CORS 支持（http.cors(...)）并正确配置允许的 Origin、Methods、Headers（如 Authorization）及放行 OPTIONS 预检请求",
+        "将所有接口改为 GET 请求并把 Token 拼在 URL 后",
+        "关闭浏览器同源策略",
+        "禁用所有响应头"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "若未在 Security 过滤器链层配置 CORS，安全过滤器可能会先于 MVC 拦截掉浏览器 OPTIONS 预检请求。"
+    },
+    {
+      "id": 26,
+      "type": "single",
+      "question": "自定义 JWT 认证过滤器（如继承 OncePerRequestFilter）在 Spring Security 过滤器链中的典型放置位置是？",
+      "options": [
+        "放在 UsernamePasswordAuthenticationFilter 之前（addFilterBefore），以便在进入标准认证拦截前先解析 Token 并填充 SecurityContextHolder",
+        "放在所有过滤器之后的业务代码最后一行",
+        "放在数据库连接池初始化之前",
+        "完全不需要加入过滤器链"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "继承 OncePerRequestFilter 可确保每次请求仅执行一次 Token 解析，置于认证过滤器前即可为后续授权提供上下文。"
+    },
+    {
+      "id": 27,
+      "type": "single",
+      "question": "在自定义 JWT 认证过滤器中，成功解析并验证 Token 后，应将构建好的已认证 Authentication 对象放入哪里？",
+      "options": [
+        "SecurityContextHolder.getContext().setAuthentication(authentication)",
+        "HttpSession.setMaxInactiveInterval",
+        "System.setProperty",
+        "ServletContext.setInitParameter"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "将已认证对象存入当前线程的 SecurityContextHolder 后，后续授权过滤器与 @PreAuthorize 即可识别用户身份与权限。"
+    },
+    {
+      "id": 28,
+      "type": "single",
+      "question": "在自定义认证过滤器中，若使用 ThreadLocal 存储扩展上下文（如自定义 UserContext），请求处理完毕后为什么必须在 finally 块中清理？",
+      "options": [
+        "因为 Web 容器使用线程池复用工作线程，若不清理会导致线程复用时发生用户信息串号或内存泄漏",
+        "因为清理后才能让数据库提交事务",
+        "为了加快 JVM 类加载速度",
+        "不清理会自动重启 Tomcat"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "线程池环境下复用线程时残留的 ThreadLocal 数据是严重的安全隐患（越权/串号）与内存泄漏源。"
+    },
+    {
+      "id": 29,
+      "type": "single",
+      "question": "在 JWT 实战中，以下哪项信息绝对不应该放入 JWT Payload（载荷）中？",
+      "options": [
+        "用户密码、身份证号、银行卡号等高度敏感隐私数据（因为标准 JWT Payload 仅做 Base64Url 编码而非加密，任何人解码即可看到）",
+        "用户唯一标识（sub / userId）",
+        "签发时间（iat）与过期时间（exp）",
+        "非敏感的令牌类型标识"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "JWT 签名防篡改但不防查看，敏感数据绝不能明文放入 Payload。"
+    },
+    {
+      "id": 30,
+      "type": "single",
+      "question": "为了降低 JWT 长期有效带来的被盗用风险，生产环境中常见的双令牌机制是？",
+      "options": [
+        "短效 Access Token（用于业务接口鉴权） + 长效 Refresh Token（仅用于安全换取新的 Access Token，并支持服务端吊销）",
+        "同时生成两个完全一模一样的永久 Token",
+        "每次请求都要求用户输入数据库管理员密码",
+        "将 Access Token 有效期设为 10 年"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "短效 Access Token 缩小泄露窗口期，配合可管控的 Refresh Token 兼顾安全性与用户体验。"
+    },
+    {
+      "id": 31,
+      "type": "single",
+      "question": "在 Spring Security 中，WebSecurityCustomizer（ignoring）与 permitAll() 的关键区别是？",
+      "options": [
+        "ignoring() 使请求完全绕过整个 Spring Security 过滤器链（包括安全响应头、CSRF、SecurityContext 等）；permitAll() 仍经过安全过滤器链，只是允许匿名访问",
+        "两者底层实现完全相同",
+        "ignoring() 只对 POST 请求有效",
+        "permitAll() 会绕过所有过滤器"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "官方建议：对于动态接口放行优先使用 permitAll()，仅对纯静态资源（如图片、CSS、JS）考虑 ignoring()。"
+    },
+    {
+      "id": 32,
+      "type": "single",
+      "question": "Spring Security 默认添加的安全响应头（如 X-Content-Type-Options、X-Frame-Options、Cache-Control）的作用是？",
+      "options": [
+        "防范 MIME 类型嗅探、点击劫持（Clickjacking）及敏感响应被浏览器缓存等常见 Web 安全风险",
+        "提升 SQL 查询执行速度",
+        "自动压缩 JSON 响应体积",
+        "替代 HTTPS 证书"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "开箱即用的安全响应头为 Web 应用提供基础纵深防御。"
+    },
+    {
+      "id": 33,
+      "type": "single",
+      "question": "当需要将系统嵌入同源 iframe 中展示，但被 Spring Security 默认的 X-Frame-Options: DENY 拦截时，合理的配置方式是？",
+      "options": [
+        "配置 headers(h -> h.frameOptions(f -> f.sameOrigin()))（或结合 CSP frame-ancestors），仅允许同源或受信任源嵌入，而非简单粗暴完全禁用",
+        "将所有接口设为 permitAll()",
+        "关闭密码加密",
+        "删除所有安全过滤器"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "采用 sameOrigin() 或受控的 CSP 策略既满足业务嵌入需求，又保留对恶意第三方网站点击劫持的防护。"
+    },
+    {
+      "id": 34,
+      "type": "single",
+      "question": "关于 OAuth2 / OIDC 在 Spring Security 生态中的角色分工，下列描述正确的是？",
+      "options": [
+        "Spring Security 原生提供 OAuth2 Client、OAuth2 Resource Server 能力，并可通过 Spring Authorization Server 构建独立的授权服务器",
+        "Spring Security 完全不支持 OAuth2 协议",
+        "OAuth2 Resource Server 只能用于连接 MySQL",
+        "OIDC 是用来替代 TCP/IP 的网络层协议"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Spring Security 对 OAuth2 客户端、资源服务器（JWT/Opaque Token 校验）及授权服务器均有完善支持。"
+    },
+    {
+      "id": 35,
+      "type": "single",
+      "question": "在 OAuth2 Resource Server 模式下，资源服务器校验传入 JWT 的常见方式是？",
+      "options": [
+        "通过配置的 JWK Set URI（公钥端点）或本地公钥验证 JWT 签名、有效期（exp）及签发者（iss），并将 scope/roles 映射为 GrantedAuthority",
+        "每次请求都把用户明文密码发给第三方验证",
+        "跳过签名校验直接信任请求头中的明文 JSON",
+        "只校验请求体长度是否为偶数"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "基于公钥（RS256/ES256）与 JWK Set 的验签无需在资源服务器暴露私钥，适合微服务体系。"
+    },
+    {
+      "id": 36,
+      "type": "single",
+      "question": "在实现 RBAC（基于角色的访问控制）权限模型时，推荐的权限粒度设计是？",
+      "options": [
+        "采用“用户 -> 角色 -> 权限（资源:操作，如 user:create）”解耦设计，业务代码鉴权尽量面向具体权限标识而非硬编码角色名",
+        "在业务代码中大量硬编码 if (userId == 1001 || role.equals(\"MANAGER_A\"))",
+        "所有用户共用同一个超级管理员账号",
+        "把权限列表写死在前端 JavaScript 变量中且后端不做任何校验"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "面向细粒度权限标识（Authority）编程使角色权限动态调整时无需修改业务代码。"
+    },
+    {
+      "id": 37,
+      "type": "single",
+      "question": "为什么前端路由守卫和按钮显隐控制不能替代后端 Spring Security 权限校验？",
+      "options": [
+        "因为前端代码运行在用户可控环境中，攻击者可直接通过 curl、Postman 或修改脚本绕过前端限制直接调用后端 API",
+        "因为前端框架不支持 if 判断",
+        "因为后端校验比前端渲染更快",
+        "因为浏览器会自动拦截所有非法请求"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "前端控制仅用于优化用户体验，所有安全边界与数据权限必须在后端严格校验。"
+    },
+    {
+      "id": 38,
+      "type": "single",
+      "question": "在处理水平越权（IDOR，如普通用户 A 尝试修改订单 ID 为 B 的数据）时，最核心的防护原则是？",
+      "options": [
+        "服务端始终从当前已认证的 SecurityContext 获取当前用户标识，并在查询或更新数据时强制校验资源归属权（如 WHERE id = ? AND user_id = ?）",
+        "仅依赖前端隐藏其他用户的订单链接",
+        "使用自增数字 ID 而不做任何归属校验",
+        "关闭接口日志记录"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "防范水平越权的关键是“不信任客户端传入的身份/归属参数，始终以服务端认证主体为准绑定数据范围”。"
+    },
+    {
+      "id": 39,
+      "type": "single",
+      "question": "对于登录接口防暴力破解，以下哪项组合措施在 Spring Security 实践中较为合理？",
+      "options": [
+        "结合登录失败次数限制/临时锁定、IP/账号维度限流、验证码挑战以及统一模糊错误提示（如“用户名或密码错误”）",
+        "明确提示“该用户名存在但密码第3位错误”",
+        "允许同一 IP 每秒无限次尝试密码",
+        "将所有登录失败密码明文打印到公开控制台"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "模糊错误提示可防账号枚举，限流与失败锁定可有效遏制撞库与暴力破解。"
+    },
+    {
+      "id": 40,
+      "type": "single",
+      "question": "在微服务架构中，关于网关（如 Spring Cloud Gateway）与下游业务微服务的安全校验协作，推荐的最佳实践是？",
+      "options": [
+        "网关统一完成认证、黑名单拦截与基础路由鉴权后，将受信任的用户上下文/签名令牌传递给下游，下游微服务仍保留必要的细粒度方法级与数据级鉴权",
+        "网关放行后下游微服务完全关闭一切鉴权且直接信任未签名的普通请求头",
+        "每个微服务各自维护一套互不兼容的独立登录界面",
+        "将数据库密码放在网关路由路径中"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "纵深防御原则要求下游服务不能盲目信任未经校验的普通透传 Header，仍需保障数据与接口安全。"
+    },
+    {
+      "id": 41,
+      "type": "single",
+      "question": "在 Spring Security 中，如何正确实现程序化登出（Logout）？",
+      "options": [
+        "清理服务端会话或使当前 Token 失效（如加入黑名单/删除 Refresh Token），并调用 SecurityContextHolder.clearContext()",
+        "仅在前端删除本地变量而服务端不做任何状态清理",
+        "重启整个后端服务器集群",
+        "修改用户数据库密码为空"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "完整的登出需同时清理当前线程上下文并使服务端会话或可吊销令牌失效。"
+    },
+    {
+      "id": 42,
+      "type": "single",
+      "question": "在编写 Spring Security 单元测试或集成测试时，官方提供的 spring-security-test 常用注解是？",
+      "options": [
+        "@WithMockUser 或 @WithUserDetails（用于在测试中模拟已认证用户及权限上下文）",
+        "@SpringBootTest(webEnvironment = NONE) 即可自动跳过所有安全逻辑",
+        "@IgnoreSecurity",
+        "@MockBean(DataSource.class)"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "@WithMockUser 可快速模拟指定用户名、角色与权限的认证环境，方便验证受保护接口。"
+    },
+    {
+      "id": 43,
+      "type": "single",
+      "question": "使用 MockMvc 测试受 Spring Security 保护的 Controller 时，必须配合哪个配置才能使安全过滤器链生效？",
+      "options": [
+        "MockMvcBuilders.webAppContextSetup(context).apply(SecurityMockMvcConfigurers.springSecurity()).build()（或使用 @AutoConfigureMockMvc）",
+        "无需任何配置，standaloneSetup 默认加载全部安全过滤器",
+        "只需导入 JUnit 4 即可",
+        "关闭所有安全配置类"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "standaloneSetup 默认不包含容器级 SecurityFilterChain，需通过 webAppContextSetup 并应用 springSecurity()。"
+    },
+    {
+      "id": 44,
+      "type": "single",
+      "question": "关于 PasswordEncoder.upgradeEncoding(String encodedPassword) 方法的用途是？",
+      "options": [
+        "判断已存储的密码哈希是否需要升级（例如工作因子 cost 过低或属于旧算法），以便在用户成功登录时顺便用新参数重新哈希存储",
+        "将哈希密码还原为明文密码",
+        "强制所有用户立即重置密码",
+        "检查密码是否包含特殊字符"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "利用用户登录成功瞬间持有明文密码的时机，可无感完成密码哈希强度升级。"
+    },
+    {
+      "id": 45,
+      "type": "single",
+      "question": "在 Spring Security 中，SecurityContextPersistenceFilter / SecurityContextHolderFilter 的核心职责是？",
+      "options": [
+        "在请求进入时从存储库（如 HttpSessionSecurityContextRepository 或 NullSecurityContextRepository）加载 SecurityContext 到 SecurityContextHolder，并在请求结束时保存与清理",
+        "负责解析 multipart/form-data 文件上传",
+        "负责执行 Hibernate 二级缓存刷新",
+        "负责生成 PDF 报表"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "该过滤器管理请求生命周期内 SecurityContext 的加载、持久化与最终清理。"
+    },
+    {
+      "id": 46,
+      "type": "single",
+      "question": "当异步线程（如 @Async 方法）中需要访问当前登录用户的 SecurityContext 时，默认 ThreadLocal 策略会遇到什么问题，如何解决？",
+      "options": [
+        "子线程默认无法继承父线程的 ThreadLocal 上下文；可通过 DelegatingSecurityContextAsyncTaskExecutor 包装线程池或使用 MODE_INHERITABLETHREADLOCAL 解决",
+        "异步线程默认拥有所有管理员权限",
+        "Spring Security 禁止使用 @Async",
+        "只需在 Controller 上加 @Transactional 即可"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "线程池复用场景下推荐使用 DelegatingSecurityContextExecutor / TaskExecutor 安全传递上下文并在任务结束后自动清理。"
+    },
+    {
+      "id": 47,
+      "type": "single",
+      "question": "在 Spring Security 中，AuthenticationSuccessHandler 与 AuthenticationFailureHandler 的常见用途是？",
+      "options": [
+        "在表单或自定义登录认证成功/失败后执行自定义逻辑（如记录登录审计日志、更新最后登录时间、返回统一 JSON 响应或签发 Token）",
+        "用于拦截数据库慢查询",
+        "用于配置 Tomcat 最大连接数",
+        "用于编译前端 TypeScript 代码"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "认证回调处理器非常适合封装审计日志记录与统一响应格式输出。"
+    },
+    {
+      "id": 48,
+      "type": "single",
+      "question": "在实现“记住我（Remember-Me）”功能时，相比简单的基于哈希的令牌（TokenBasedRememberMeServices），持久化令牌方案（PersistentTokenBasedRememberMeServices）的优势是？",
+      "options": [
+        "使用系列号（series）与每次刷新变化的随机 token 存入数据库，一旦检测到 series 相同但 token 不匹配即可识别令牌可能被盗用并立即撤销该用户所有持久化登录",
+        "将用户明文密码直接保存在 Cookie 中",
+        "令牌永久有效且永远无法撤销",
+        "不需要任何存储即可记录登录历史"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "PersistentToken 机制能有效检测 Cookie 盗用重放攻击并强制全端下线。"
+    },
+    {
+      "id": 49,
+      "type": "single",
+      "question": "配置 HTTP Basic 认证（httpBasic）时，它在现代生产 Web 应用中的典型定位是？",
+      "options": [
+        "仅适用于内部简单工具、内网监控端点或配合 HTTPS 的轻量机器间通信，不建议作为面向公众互联网用户的交互式登录方案（缺乏原生登出与精细会话控制）",
+        "是所有大型电商网站前端登录的首选方案",
+        "可以在明文 HTTP 下安全传输密码而无需 TLS",
+        "会自动防止所有 XSS 攻击"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "HTTP Basic 每次请求都会携带 Base64 编码的凭证，必须配合 HTTPS 且更适合简单内部接口。"
+    },
+    {
+      "id": 50,
+      "type": "single",
+      "question": "在 Spring Security 6 中，授权管理器（AuthorizationManager）逐步取代旧版 AccessDecisionManager 与投票器（AccessDecisionVoter）的主要原因是？",
+      "options": [
+        "提供更简洁、类型安全、支持 Lambda 组合（如 allOf、anyOf）且同时适配 Servlet 与 Reactive 栈的统一授权抽象",
+        "为了取消所有基于角色的权限控制",
+        "因为旧版完全不支持注解鉴权",
+        "为了强制所有项目迁移到 XML 配置"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "AuthorizationManager 简化了自定义授权逻辑的编写与组合，架构更加清晰统一。"
+    },
+    {
+      "id": 51,
+      "type": "single",
+      "question": "在自定义基于数据库的动态 URL 权限控制时，现代 Spring Security 推荐实现哪个核心接口？",
+      "options": [
+        "AuthorizationManager<RequestAuthorizationContext>（在 authorizeHttpRequests 中通过 anyRequest().access(customAuthorizationManager) 接入）",
+        "DataSource",
+        "HandlerInterceptor 替代所有过滤器",
+        "InitializingBean"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "通过自定义 AuthorizationManager 可在每次请求时动态查询数据库或缓存中的最新路由权限规则。"
+    },
+    {
+      "id": 52,
+      "type": "single",
+      "question": "关于 GrantedAuthority 接口，以下说法正确的是？",
+      "options": [
+        "它代表授予 Authentication 主体的单个权限或角色字符串（通过 getAuthority() 返回），Spring Security 内置默认实现为 SimpleGrantedAuthority",
+        "它代表一个数据库连接会话",
+        "每个用户最多只能拥有一个 GrantedAuthority",
+        "它只能存储数字类型的 ID"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Authentication.getAuthorities() 返回 GrantedAuthority 集合，供授权决策时匹配比对。"
+    },
+    {
+      "id": 53,
+      "type": "single",
+      "question": "当使用 @Secured(\"ROLE_ADMIN\") 注解时，与 @PreAuthorize 相比，它的主要特点是？",
+      "options": [
+        "@Secured 仅支持简单的角色/权限名称列表匹配，不支持复杂的 SpEL 表达式（如方法参数引用或逻辑组合），功能较基础",
+        "@Secured 支持任意复杂的 SpEL 表达式",
+        "@Secured 只能在数据库存储过程上使用",
+        "@Secured 不需要开启任何方法安全配置即可生效"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "实际项目中更推荐使用表达能力更强的 @PreAuthorize 注解。"
+    },
+    {
+      "id": 54,
+      "type": "single",
+      "question": "在Spring Security 中，若希望某个业务方法在执行过程中临时以“系统管理员”或特定身份执行（例如定时任务调用受 @PreAuthorize 保护的内部服务），应注意？",
+      "options": [
+        "在任务执行前手动构建并设置临时 SecurityContext，且必须在 try-finally 块中执行 SecurityContextHolder.clearContext() 防止上下文泄漏",
+        "直接把所有受保护方法的 @PreAuthorize 删掉",
+        "把定时任务线程设为永远不结束",
+        "在配置文件中关闭所有权限校验"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "受控地设置临时上下文并严格在 finally 中清理，既满足内部复用又不破坏接口安全边界。"
+    },
+    {
+      "id": 55,
+      "type": "single",
+      "question": "在 Spring Security 中，防火墙组件 StrictHttpFirewall 的主要作用是？",
+      "options": [
+        "在请求进入过滤器链最早期校验并拦截包含恶意特征的 HTTP 请求（如路径穿越 ../、分号矩阵变量、非法字符编码、异常 HTTP 方法等）",
+        "替代操作系统 iptables 防火墙",
+        "自动阻断所有外部 IP 访问",
+        "对响应 JSON 进行 GZIP 压缩"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "StrictHttpFirewall 有效防御利用 URL 解析差异（如路径规范化绕过）导致的权限绕过漏洞。"
+    },
+    {
+      "id": 56,
+      "type": "single",
+      "question": "为什么在权限规则配置中绝对不能依赖路径末尾斜杠或后缀差异来做安全隔离（例如仅拦截 /admin 而忽略 /admin/ 或 /admin.json）？",
+      "options": [
+        "攻击者可能通过添加尾随斜杠、路径参数或 URL 编码变体绕过不严谨的路径匹配规则，因此路径匹配配置与后端路由解析策略必须保持严格一致",
+        "因为 Spring 不支持带斜杠的 URL",
+        "因为浏览器会自动删除所有斜杠",
+        "因为数据库不允许存储斜杠"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "Spring Security 6 进一步收紧了 MvcRequestMatcher 与路径匹配行为，避免因路径解析不一致引发安全绕过。"
+    },
+    {
+      "id": 57,
+      "type": "single",
+      "question": "在多租户（Multi-Tenant）SaaS 系统中集成 Spring Security 时，用户主体（Principal）设计上通常需要额外包含什么？",
+      "options": [
+        "除 userId、username、authorities 外，还需包含当前认证上下文绑定的 tenantId（租户标识），并在每次请求校验资源归属该租户",
+        "不需要区分租户，所有租户共用同一张用户表且无 tenantId 字段",
+        "允许前端随意在请求参数中修改 tenantId 切换租户数据",
+        "将所有租户数据合并展示给任意登录用户"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "跨租户越权是 SaaS 系统高危风险，认证主体必须强绑定 tenantId 并结合数据隔离校验。"
+    },
+    {
+      "id": 58,
+      "type": "single",
+      "question": "在 Spring Security 异常处理体系中，ExceptionTranslationFilter 的核心作用是？",
+      "options": [
+        "捕获过滤器链后续环节抛出的 AuthenticationException 与 AccessDeniedException，并分别委托给 AuthenticationEntryPoint 或 AccessDeniedHandler 处理",
+        "将所有 SQL 异常翻译成中文提示",
+        "自动重试失败的 HTTP 请求 10 次",
+        "捕获所有 OutOfMemoryError 并忽略"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "ExceptionTranslationFilter 是连接安全异常与 HTTP 401/403 响应转换的关键桥梁。"
+    },
+    {
+      "id": 59,
+      "type": "single",
+      "question": "若开发者在全局异常处理器（@RestControllerAdvice）中捕获了 AccessDeniedException，可能会导致什么现象？",
+      "options": [
+        "在进入 Controller 切面（如 @PreAuthorize）抛出 AccessDeniedException 时，若被 @RestControllerAdvice 提前捕获处理，请求将直接由全局异常处理器返回响应而不再触发过滤器链中的 AccessDeniedHandler",
+        "会导致 Spring Boot 应用立即崩溃退出",
+        "会自动把 403 变成 200 成功状态",
+        "没有任何影响，两者同时执行"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "理解过滤器链异常与 Spring MVC 控制器切面异常的捕获顺序，有助于避免 403 响应格式不一致的问题。"
+    },
+    {
+      "id": 60,
+      "type": "single",
+      "question": "在集成登录验证码（如图形验证码或短信验证码）到 Spring Security 时，常见的工程实现方式是？",
+      "options": [
+        "在 UsernamePasswordAuthenticationFilter 之前添加自定义 CaptchaValidationFilter 校验验证码，或自定义 AuthenticationDetailsSource 配合 AuthenticationProvider 进行校验",
+        "在前端 JavaScript 中比对验证码答案",
+        "把正确答案放在响应头中返回给前端",
+        "仅在用户登出时校验验证码"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "在认证前过滤器或自定义 AuthenticationProvider 中校验验证码，可保证未通过验证码校验时绝不触发密码比对。"
+    },
+    {
+      "id": 61,
+      "type": "single",
+      "question": "关于账号状态检查（UserDetails 中的 isEnabled、isAccountNonLocked、isAccountNonExpired、isCredentialsNonExpired），下列描述正确的是？",
+      "options": [
+        "Spring Security 的 UserDetailsChecker 会在认证过程中自动检查这些布尔状态，若任一项为 false 将抛出对应异常（如 DisabledException、LockedException）阻止登录",
+        "这些方法仅用于前端页面展示，认证时完全不会检查",
+        "即使 isEnabled() 返回 false 也能正常登录成功",
+        "只有管理员账号才会检查这些状态"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "合理利用 UserDetails 状态位可规范实现账号禁用、锁定、过期与强制改密机制。"
+    },
+    {
+      "id": 62,
+      "type": "single",
+      "question": "在前后分离应用中，当需要支持“踢人下线”或“修改角色权限后立即生效”时，纯自包含无状态 JWT 面临的最大挑战及常见解决方案是？",
+      "options": [
+        "JWT 在过期前默认自包含有效；常见方案为结合 Redis 存储令牌白名单/黑名单或版本号（tokenVersion），每次请求校验版本号或缩短 Access Token 有效期",
+        "JWT 每次请求都会自动去签发者服务器销毁自己",
+        "只需修改前端 localStorage 即可让所有已泄露的 Token 失效",
+        "无状态 JWT 原生支持无需任何存储的实时吊销"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "引入轻量级状态校验（如 Redis 令牌状态或版本号）是解决 JWT 实时吊销与权限即时刷新最务实的工程折中。"
+    },
+    {
+      "id": 63,
+      "type": "single",
+      "question": "在使用 Spring Security 配置多个独立的安全过滤链（例如 /api/** 走无状态 JWT 鉴权，/admin/** 走 Session 表单登录）时，关键配置要点是？",
+      "options": [
+        "定义多个 SecurityFilterChain Bean，通过 securityMatcher(...) 限定各自的匹配路径范围，并使用 @Order 指定匹配优先级",
+        "在一个 SecurityFilterChain 里同时开启无状态和有状态会话",
+        "不允许在一个项目中定义超过一个 SecurityFilterChain",
+        "把两个端口绑定到同一个 Tomcat 实例上"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "多条 SecurityFilterChain 配合 securityMatcher 与 @Order 可清晰隔离不同端点的认证策略。"
+    },
+    {
+      "id": 64,
+      "type": "single",
+      "question": "关于敏感操作（如修改绑定手机、导出全量数据、修改密码）的二次认证（Step-up Authentication）实践，以下做法最合理的是？",
+      "options": [
+        "即使主会话已登录，在执行高危敏感操作前仍要求重新校验当前密码或动态验证码，并颁发短时效敏感操作凭证",
+        "只要 7 天前登录过就允许直接修改密码和解绑手机",
+        "把二次校验逻辑写在前端弹窗确认框中",
+        "完全取消高危操作的权限控制"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "二次认证能有效防范会话劫持或用户短暂离开电脑带来的高危操作风险。"
+    },
+    {
+      "id": 65,
+      "type": "single",
+      "question": "在 Spring Security 中，关于 CorsConfigurationSource 的配置，若设置了 allowCredentials(true)（允许携带 Cookie/认证凭据），则 allowedOrigins 配置必须注意？",
+      "options": [
+        "不能直接设为通配符 \"*\"（否则浏览器和 Spring CORS 校验会拒绝），必须指定具体的允许域名列表或使用 allowedOriginPatterns",
+        "必须设为 \"*\" 才能生效",
+        "allowCredentials(true) 只能在 HTTP 协议下使用",
+        "无需配置任何 Origin"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "这是前后端联调跨域时最常见的配置坑点，携带凭据时须明确允许来源或使用 allowedOriginPatterns。"
+    },
+    {
+      "id": 66,
+      "type": "single",
+      "question": "在设计统一权限注解或自定义安全表达式时，若希望在 SpEL 中编写更简洁的业务权限判断（如 @PreAuthorize(\"@ss.hasPerm('user:edit')\")），其原理是？",
+      "options": [
+        "利用 SpEL 的 @beanName 语法直接调用 Spring 容器中名为 ss 的权限校验 Bean 方法，实现自定义灵活鉴权逻辑",
+        "这是一种非法的语法错误",
+        "必须修改 JDK 编译器源码",
+        "只能用于静态方法调用"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "通过 @beanName.method(...) 引用自定义安全服务 Bean 是企业级项目中封装复杂权限逻辑的常用技巧。"
+    },
+    {
+      "id": 67,
+      "type": "single",
+      "question": "对于公开接口的防刷与安全防护，Spring Security 通常需要与哪些机制协同配合？",
+      "options": [
+        "结合网关/拦截器限流（Rate Limiting）、参数校验（Validation）、防重放时间戳/Nonce 签名以及审计日志",
+        "只要配置了 permitAll() 就天然防刷防注入",
+        "关闭所有日志以提升抗压能力",
+        "将所有异常堆栈直接返回给客户端"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "安全是一个体系，认证授权需与限流、参数校验、脱敏及审计协同构建纵深防御。"
+    },
+    {
+      "id": 68,
+      "type": "single",
+      "question": "在 Spring Security 日志与审计实践中，以下哪项行为属于严重安全反模式？",
+      "options": [
+        "在 DEBUG 日志或认证失败日志中直接打印完整请求体（含明文密码）或完整的 Authorization Bearer Token",
+        "记录用户登录时间、来源 IP、认证结果及操作类型",
+        "对日志中的手机号、身份证号和令牌进行脱敏掩码处理",
+        "对异常登录行为触发安全告警"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "日志脱敏是安全合规基本要求，明文记录密码或 Token 会导致严重的凭证泄露风险。"
+    },
+    {
+      "id": 69,
+      "type": "single",
+      "question": "在升级旧项目到 Spring Boot 3 / Spring Security 6 时，以下哪项变更是最常见且必须注意的？",
+      "options": [
+        "antMatchers / mvcMatchers 统一整合为 requestMatchers，authorizeRequests 替换为 authorizeHttpRequests，且默认基于 AuthorizationManager 模型",
+        "彻底移除了所有过滤器概念",
+        "强制所有项目只能使用 Basic 认证",
+        "不再支持 BCrypt 密码加密"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "了解版本演进中的 API 迁移规范有助于平滑升级并避免已废弃方法带来的安全语义变化。"
+    },
+    {
+      "id": 70,
+      "type": "single",
+      "question": "总结而言，落地 Spring Security 生产实践的核心原则是？",
+      "options": [
+        "默认拒绝（Deny by Default）、最小权限原则、前后端双重校验、敏感凭证加密与脱敏、以及结合具体业务场景选择有状态或无状态架构",
+        "默认放行所有接口，仅对个别接口做黑名单限制",
+        "完全信任客户端传入的所有参数与请求头",
+        "所有环境共用同一套固定测试密钥"
+      ],
+      "answer": [
+        0
+      ],
+      "explanation": "“默认拒绝 + 最小权限 + 纵深防御”是构建可靠企业级安全架构的基石。"
+    },
+    {
+      "id": 71,
+      "type": "multiple",
+      "question": "关于 Spring Security 的核心架构组件，下列说法正确的有？",
+      "options": [
+        "DelegatingFilterProxy 负责将 Servlet 容器过滤器请求桥接到 Spring 管理的 Bean",
+        "FilterChainProxy 维护多条 SecurityFilterChain 并分发请求到匹配的过滤器链",
+        "SecurityContextHolder 默认基于 ThreadLocal 存储当前线程的 SecurityContext",
+        "SecurityFilterChain 只能包含一个过滤器"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "理解过滤器桥接、多链分发与上下文存储是掌握 Spring Security 运行机制的关键。"
+    },
+    {
+      "id": 72,
+      "type": "multiple",
+      "question": "关于密码安全存储与 PasswordEncoder，下列说法正确的有？",
+      "options": [
+        "生产环境应使用 BCryptPasswordEncoder 或 Argon2PasswordEncoder 等自适应单向哈希算法",
+        "DelegatingPasswordEncoder 支持通过算法前缀实现多种哈希算法共存与平滑升级",
+        "绝对不能以明文或无盐 MD5/SHA-1 直接存储用户密码",
+        "密码哈希加密后可以通过解密函数还原出用户原始明文密码"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "密码存储必须是不可逆的加盐慢哈希，并通过升级机制持续保持加密强度。"
+    },
+    {
+      "id": 73,
+      "type": "multiple",
+      "question": "关于 Spring Security 路径授权配置（authorizeHttpRequests），下列说法正确的有？",
+      "options": [
+        "规则按声明顺序自上而下匹配，具体路径应写在通用兜底规则之前",
+        "permitAll() 允许所有请求访问，anonymous() 仅允许未认证的匿名请求访问",
+        "hasRole(\"ADMIN\") 默认对应检查 \"ROLE_ADMIN\" 权限标识",
+        "anyRequest().authenticated() 应放在第一行以优先匹配所有请求"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "规则顺序错误是导致路径放行或拦截失效的常见原因，anyRequest() 必须放在最后。"
+    },
+    {
+      "id": 74,
+      "type": "multiple",
+      "question": "关于方法级安全控制（@EnableMethodSecurity），下列说法正确的有？",
+      "options": [
+        "@PreAuthorize 在方法执行前评估权限表达式，支持 SpEL 与方法参数引用",
+        "@PostAuthorize 在方法执行后评估权限表达式，可通过 returnObject 访问返回值",
+        "可以通过 @beanName.method(...) 调用 Spring 容器中的自定义权限校验 Bean",
+        "@PreAuthorize 校验失败时会静默返回 null 而不会抛出异常"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "方法级安全适合实现细粒度的操作权限与数据归属校验。"
+    },
+    {
+      "id": 75,
+      "type": "multiple",
+      "question": "在前后端分离（REST API + JWT）项目中集成 Spring Security，常见正确实践包括？",
+      "options": [
+        "将 SessionCreationPolicy 设置为 STATELESS",
+        "自定义继承 OncePerRequestFilter 的 Token 解析过滤器并置于认证过滤器之前",
+        "分别配置 AuthenticationEntryPoint（处理 401）与 AccessDeniedHandler（处理 403）返回统一 JSON",
+        "在自定义过滤器或线程上下文使用完毕后于 finally 块中清理 ThreadLocal"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "无状态会话、统一 401/403 JSON 响应与严格的线程上下文清理是 REST API 鉴权的核心要点。"
+    },
+    {
+      "id": 76,
+      "type": "multiple",
+      "question": "关于 JWT 的安全使用与风险防范，下列说法正确的有？",
+      "options": [
+        "不在 JWT Payload 中存放密码、密钥等敏感隐私信息",
+        "采用短效 Access Token 配合可吊销的 Refresh Token 降低令牌泄露风险",
+        "如需实现踢人下线或权限即时生效，可结合 Redis 黑白名单或 tokenVersion 机制",
+        "客户端可以自行修改 JWT Payload 中的 userId 而不会影响签名校验"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "JWT 签名可防篡改，但需结合短有效期与服务端状态校验弥补其难以实时吊销的短板。"
+    },
+    {
+      "id": 77,
+      "type": "multiple",
+      "question": "关于跨域（CORS）与跨站请求伪造（CSRF）在 Spring Security 中的配置，下列说法正确的有？",
+      "options": [
+        "在 Spring Security 中启用 http.cors(...) 可确保安全过滤器链正确处理浏览器 OPTIONS 预检请求",
+        "当 CORS 配置 allowCredentials(true) 时，不能将 allowedOrigins 设为通配符 \"*\"",
+        "纯 Header 携带 Token 且不使用 Cookie 的无状态 API 通常可以关闭 CSRF 防护",
+        "只要使用 Cookie 携带认证信息，就仍应保留 CSRF 防护机制"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "CORS 与 CSRF 均涉及浏览器安全模型，需根据凭证传递方式正确配置。"
+    },
+    {
+      "id": 78,
+      "type": "multiple",
+      "question": "关于防范水平越权与垂直越权，下列说法正确的有？",
+      "options": [
+        "水平越权防护需在服务端根据当前登录用户 ID 或租户 ID 校验目标数据的归属权",
+        "垂直越权防护需严格校验当前用户是否具备访问管理端接口或高权限操作的 Authority",
+        "前后端分离项目中必须以服务端 Spring Security 校验为准，不能仅依赖前端隐藏按钮",
+        "只要接口 URL 足够复杂难猜，后端就不需要做任何权限校验"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "隐蔽式安全（Security by Obscurity）不可靠，所有接口和数据访问都必须经过严格的后端授权校验。"
+    },
+    {
+      "id": 79,
+      "type": "multiple",
+      "question": "关于 Spring Security 默认安全响应头与防火墙机制，下列说法正确的有？",
+      "options": [
+        "StrictHttpFirewall 可在早期拦截包含路径穿越、非法编码字符等特征的恶意请求",
+        "默认响应头包含防点击劫持（X-Frame-Options）与防 MIME 嗅探（X-Content-Type-Options）等防护",
+        "若需允许同源 iframe 嵌入，应配置 sameOrigin() 而非直接关闭所有安全响应头",
+        "安全响应头会自动加密数据库中的所有表字段"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "合理保留和微调框架内置的防火墙与安全响应头能有效抵御常见 Web 攻击。"
+    },
+    {
+      "id": 80,
+      "type": "multiple",
+      "question": "关于多认证方式共存（多条 SecurityFilterChain），下列说法正确的有？",
+      "options": [
+        "可在同一个应用中定义多个 SecurityFilterChain Bean 应对不同路径或端点的安全需求",
+        "每条链应通过 securityMatcher(...) 明确限定其匹配的请求范围",
+        "需配合 @Order 注解明确多条过滤器链的匹配先后优先级",
+        "未匹配任何前面链路的请求才会落入后续兜底的 SecurityFilterChain"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "多过滤器链架构非常适合同时提供后台管理页面、开放 API 与内部监控端点的复杂系统。"
+    },
+    {
+      "id": 81,
+      "type": "multiple",
+      "question": "关于 Spring Security 认证成功/失败与登出处理，下列说法正确的有？",
+      "options": [
+        "可通过 AuthenticationSuccessHandler 与 AuthenticationFailureHandler 统一封装响应并记录审计日志",
+        "登出时应清理 SecurityContextHolder 并使服务端会话或可吊销令牌失效",
+        "登录失败提示宜采用统一模糊文案，避免暴露账号是否存在",
+        "登录失败时应将用户输入的密码与数据库正确密码一同返回方便用户核对"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "规范的认证回调与登出清理能兼顾用户体验、可审计性与账号安全性。"
+    },
+    {
+      "id": 82,
+      "type": "multiple",
+      "question": "关于 Spring Security 中的异步与多线程上下文传递，下列说法正确的有？",
+      "options": [
+        "默认 MODE_THREADLOCAL 策略下，新启动的异步线程无法自动获取父线程的 Authentication",
+        "可使用 DelegatingSecurityContextAsyncTaskExecutor 包装异步线程池实现上下文安全传递",
+        "线程池任务执行完毕后必须确保清理线程上的 SecurityContext，避免线程复用串号",
+        "在异步线程中可以直接通过前端传入的 userId 参数替代认证校验"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "多线程与线程池场景下的安全上下文传播与清理是高并发系统容易忽视的细节。"
+    },
+    {
+      "id": 83,
+      "type": "multiple",
+      "question": "关于 Spring Security 自动化测试，下列说法正确的有？",
+      "options": [
+        "引入 spring-security-test 可在单元测试和集成测试中便捷模拟安全上下文",
+        "@WithMockUser 可指定模拟用户名、角色与权限列表测试方法或接口鉴权",
+        "使用 MockMvc 测试受保护接口时需应用 SecurityMockMvcConfigurers.springSecurity()",
+        "安全配置无需编写任何测试，上线后人工点击一次即可"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "针对核心权限边界编写自动化安全测试用例可有效防止后续重构引入越权漏洞。"
+    },
+    {
+      "id": 84,
+      "type": "multiple",
+      "question": "关于 OAuth2 Resource Server 与微服务鉴权，下列说法正确的有？",
+      "options": [
+        "资源服务器可通过 JWK Set 公钥端点或本地公钥验证 JWT 签名与声明",
+        "可将 JWT 中的权限声明（如 scope 或 roles）自定义转换为 Spring Security 的 GrantedAuthority",
+        "网关完成统一鉴权后，下游微服务仍应保留必要的服务级与数据级权限校验",
+        "资源服务器验签必须持有授权服务器的私钥才能验证 RS256 签名"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "非对称签名（如 RS256）的核心优势正是签发方持有私钥签名、各资源方仅用公钥验签。"
+    },
+    {
+      "id": 85,
+      "type": "multiple",
+      "question": "在 Spring Security 6 / Spring Boot 3 升级实践中，下列做法正确的有？",
+      "options": [
+        "使用基于组件化的 SecurityFilterChain Bean 替代已移除的 WebSecurityConfigurerAdapter",
+        "使用 requestMatchers(...) 替代旧版 antMatchers(...) 与 mvcMatchers(...)",
+        "使用 authorizeHttpRequests(...) 配合 Lambda DSL 编写清晰的授权规则",
+        "继续继承 WebSecurityConfigurerAdapter 并强制降级安全依赖版本"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "紧跟官方最新 Lambda DSL 与 AuthorizationManager 模型可获得更清晰的配置与更强的安全保障。"
+    },
+    {
+      "id": 86,
+      "type": "multiple",
+      "question": "关于登录防爆破与接口防刷实践，下列说法正确的有？",
+      "options": [
+        "对登录接口实施账号维度与 IP 维度的失败次数限制或冷却锁定",
+        "在高风险或异常登录场景引入验证码或二次验证挑战",
+        "对核心业务接口结合限流组件控制请求频率",
+        "允许同一账号每分钟进行数万次密码尝试"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "限流、失败锁定与人机挑战是抵御自动化撞库与暴力破解的有效组合。"
+    },
+    {
+      "id": 87,
+      "type": "multiple",
+      "question": "关于企业级 RBAC 权限模型设计，下列说法正确的有？",
+      "options": [
+        "通常包含用户、角色、权限（菜单/按钮/API 权限标识）及关联关系",
+        "代码中推荐基于细粒度权限标识（如 order:approve）进行 @PreAuthorize 鉴权",
+        "应支持为超级管理员或系统内置角色设置防误删保护",
+        "所有普通员工默认拥有全部系统管理权限以方便协作"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "最小权限原则要求每个角色仅获得完成职责所必需的最小权限集合。"
+    },
+    {
+      "id": 88,
+      "type": "multiple",
+      "question": "关于数据库动态权限加载（自定义 AuthorizationManager），下列说法正确的有？",
+      "options": [
+        "可结合缓存（如 Redis 或本地缓存）存储接口路径与所需权限的映射关系，避免每次请求频繁直查数据库",
+        "当后台管理端修改角色权限配置后，应及时刷新或失效对应权限缓存",
+        "未配置任何权限规则的受保护接口应遵循“默认拒绝”或“需认证”原则",
+        "动态权限变更后必须重启所有应用服务器才能生效"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "“内存/Redis 缓存 + 事件刷新”既保证了动态权限的实时性，又兼顾了高并发鉴权性能。"
+    },
+    {
+      "id": 89,
+      "type": "multiple",
+      "question": "关于安全审计与日志脱敏规范，下列说法正确的有？",
+      "options": [
+        "关键安全事件（登录成功/失败、权限变更、敏感数据导出）应记录完整审计日志",
+        "日志输出前应对密码、Token、密钥、身份证号等敏感字段进行脱敏处理",
+        "生产环境异常返回给前端的错误信息应经过统一封装，避免暴露内部堆栈或 SQL 细节",
+        "应将完整堆栈信息和数据库表结构直接展示在前端错误弹窗中"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "规范的审计与脱敏机制既满足安全合规溯源要求，又防止信息泄露助长攻击。"
+    },
+    {
+      "id": 90,
+      "type": "multiple",
+      "question": "总结 Spring Security 生产落地的核心安全设计原则，下列说法正确的有？",
+      "options": [
+        "坚持“默认拒绝（Deny by Default）”与“最小权限原则”",
+        "坚持“纵深防御”，综合运用安全过滤器链、方法鉴权、数据归属校验与安全响应头",
+        "高度重视线程上下文（SecurityContextHolder）在同步与异步场景下的隔离与清理",
+        "安全控制越简单越好，生产环境可直接关闭所有过滤器以提升吞吐量"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "构建安全的系统需要在安全性、性能与可维护性之间取得稳健平衡。"
+    },
+    {
+      "id": 91,
+      "type": "short",
+      "question": "请简述 Spring Security 的核心认证流程（从请求进入过滤器链到认证成功存入上下文）。",
+      "answer": "1）请求进入 Servlet 容器后经 DelegatingFilterProxy 委托给 FilterChainProxy，按顺序执行匹配的 SecurityFilterChain；2）认证过滤器（如 UsernamePasswordAuthenticationFilter 或自定义 Token 过滤器）提取请求中的凭证并封装为未认证的 Authentication 对象；3）交由 AuthenticationManager（如 ProviderManager）调度具体的 AuthenticationProvider（如 DaoAuthenticationProvider）；4）Provider 调用 UserDetailsService 加载用户信息并通过 PasswordEncoder 校验密码及账户状态；5）认证成功后返回填充了主体与权限集合的已认证 Authentication，存入 SecurityContextHolder 供后续授权流程使用。",
+      "explanation": "核心链路为：过滤器提取凭证 -> AuthenticationManager/Provider 校验 -> 填充 SecurityContextHolder。"
+    },
+    {
+      "id": 92,
+      "type": "short",
+      "question": "在前后端分离（REST API + JWT）项目中，如何基于 Spring Security 设计无状态鉴权方案？",
+      "answer": "1）配置 SessionCreationPolicy.STATELESS 关闭服务端 Session，并根据凭证传递方式合理配置 CORS 与 CSRF；2）编写继承 OncePerRequestFilter 的 JWT 认证过滤器并置于 UsernamePasswordAuthenticationFilter 之前，解析并校验请求头中的 Token，将认证信息写入 SecurityContextHolder，并在 finally 中确保清理；3）自定义 AuthenticationEntryPoint（返回 401 JSON）与 AccessDeniedHandler（返回 403 JSON）；4）结合短效 Access Token + Refresh Token 及 Redis 黑名单/版本号实现令牌刷新与实时吊销。",
+      "explanation": "无状态架构的关键在于过滤器链前置验签、统一 401/403 响应及配合缓存解决实时吊销问题。"
+    },
+    {
+      "id": 93,
+      "type": "short",
+      "question": "请简述 permitAll()、anonymous() 与 WebSecurityCustomizer.ignoring() 的区别及各自适用场景。",
+      "answer": "1）permitAll()：请求仍经过完整的 Spring Security 过滤器链（保留安全响应头、上下文加载等），但允许任何用户（包括匿名与已登录）访问，适合登录接口、公开查询接口；2）anonymous()：仅允许未登录的匿名用户访问，已登录用户访问会被拒绝，适合注册页或仅限未登录访问的入口；3）ignoring()：请求完全绕过整个安全过滤器链，不生成安全响应头也无 SecurityContext，仅建议用于纯静态资源（CSS/JS/图片），不应用于动态接口。",
+      "explanation": "动态接口优先用 permitAll()，纯静态资源可考虑 ignoring()。"
+    },
+    {
+      "id": 94,
+      "type": "short",
+      "question": "请简述 @PreAuthorize 与 @PostAuthorize 的作用、区别及常见使用场景。",
+      "answer": "两者均属于基于 AOP 的方法级安全注解（需开启 @EnableMethodSecurity）。@PreAuthorize 在目标方法执行前评估 SpEL 表达式，常用于检查操作权限（如 hasAuthority('user:delete')）或校验方法入参（如 #userId == authentication.principal.id）；@PostAuthorize 在方法执行后评估表达式，可通过 returnObject 访问返回值，常用于查询单条详情后校验返回对象的归属权（如 returnObject.ownerId == authentication.name）。",
+      "explanation": "@PreAuthorize 侧重调用前操作与入参拦截，@PostAuthorize 侧重调用后基于返回值的数据归属校验。"
+    },
+    {
+      "id": 95,
+      "type": "short",
+      "question": "什么是水平越权与垂直越权？在 Spring Security 项目中如何有效防范？",
+      "answer": "垂直越权指低权限用户访问了高权限角色（如管理员）才允许操作的功能；水平越权指同级别用户 A 访问或修改了用户 B 的私有数据。防范垂直越权需严格遵循最小权限原则，在请求路径与 @PreAuthorize 方法级别校验具体 Authority；防范水平越权必须以服务端 SecurityContext 中的当前认证用户 ID/租户 ID 为准，在查询和更新 SQL 中强制绑定归属条件，绝不信任客户端传入的身份或归属参数。",
+      "explanation": "垂直越权靠功能权限控制，水平越权靠服务端认证主体强绑定数据归属。"
+    },
+    {
+      "id": 96,
+      "type": "short",
+      "question": "为什么在线程池或 @Async 异步任务中使用 SecurityContextHolder 会出现问题，如何解决？",
+      "answer": "因为 SecurityContextHolder 默认采用 ThreadLocal（MODE_THREADLOCAL）存储上下文，子线程或线程池工作线程无法自动继承父线程的 ThreadLocal 数据，且线程池复用线程时若不清理会导致用户信息串号。解决方案是使用 Spring Security 提供的 DelegatingSecurityContextAsyncTaskExecutor（或 DelegatingSecurityContextExecutorService）包装线程池，它会在提交任务时捕获当前 SecurityContext 传递给执行线程，并在任务结束后自动清理。",
+      "explanation": "使用 DelegatingSecurityContextExecutor 包装线程池，安全传递并自动清理上下文。"
+    },
+    {
+      "id": 97,
+      "type": "short",
+      "question": "在 Spring Security 中，AuthenticationEntryPoint 与 AccessDeniedHandler 分别解决什么问题？如何避免全局异常处理器覆盖 403 响应？",
+      "answer": "AuthenticationEntryPoint 用于处理未认证（匿名）用户访问受保护资源时的异常（返回 401）；AccessDeniedHandler 用于处理已认证用户访问超出其权限范围资源时的异常（返回 403）。当使用 @PreAuthorize 等方法切面鉴权时，抛出的 AccessDeniedException 发生在 Controller 层，若项目中有捕获 Exception 的 @RestControllerAdvice，会提前拦截该异常导致走不到过滤器链的 AccessDeniedHandler；因此应在全局异常处理器中显式捕获 AccessDeniedException 并返回统一的 403 响应，或将其重新抛出交由安全过滤器处理。",
+      "explanation": "401 管未登录，403 管无权限；注意控制器切面异常与过滤器链异常的捕获层级差异。"
+    },
+    {
+      "id": 98,
+      "type": "short",
+      "question": "请简述 PasswordEncoder 与 DelegatingPasswordEncoder 在企业密码管理中的最佳实践。",
+      "answer": "密码严禁明文或弱哈希存储，应使用 BCryptPasswordEncoder 或 Argon2PasswordEncoder 等内置随机盐、抗 GPU 暴力破解的自适应哈希算法。使用 DelegatingPasswordEncoder 可以在密文前添加算法标识（如 {bcrypt}），从而支持系统从旧哈希算法（如历史遗留的 MD5/SHA256）向新算法平滑迁移：校验旧用户密码时按旧算法比对，认证通过后利用 upgradeEncoding 检测并立即用新算法重新哈希更新数据库。",
+      "explanation": "自适应慢哈希保障存储安全，DelegatingPasswordEncoder 保障算法平滑演进。"
+    },
+    {
+      "id": 99,
+      "type": "short",
+      "question": "如何基于 Spring Security 实现动态路由/接口权限控制（权限规则存储在数据库并支持实时变更）？",
+      "answer": "在 Spring Security 6 中，可在 authorizeHttpRequests 中配置 anyRequest().access(customAuthorizationManager)，实现自定义的 AuthorizationManager<RequestAuthorizationContext>。该管理器根据当前请求的 URI 和 HTTP 方法，从 Redis 或本地缓存中匹配所需权限标识集合，并与当前 Authentication 的 GrantedAuthority 集合比对；同时在后台修改角色或菜单权限后主动刷新缓存，实现无需重启服务的动态实时鉴权。",
+      "explanation": "通过自定义 AuthorizationManager 结合缓存路由权限表，实现动态、高性能的实时鉴权。"
+    },
+    {
+      "id": 100,
+      "type": "short",
+      "question": "在将老项目升级到 Spring Boot 3 / Spring Security 6 时，安全配置方面有哪些关键注意事项？",
+      "answer": "1）移除已废弃的 WebSecurityConfigurerAdapter 继承写法，改为声明 SecurityFilterChain Bean 并使用 Lambda DSL 配置；2）将 antMatchers / mvcMatchers 统一替换为 requestMatchers，将 authorizeRequests 替换为 authorizeHttpRequests；3）将 @EnableGlobalMethodSecurity 迁移为 @EnableMethodSecurity；4）注意新版默认启用 AuthorizationManager 模型且对路径匹配与安全上下文保存更加严格，升级后需重点回归测试跨域、放行路径、401/403 响应及异步上下文传递。",
+      "explanation": "组件化 Bean 配置、Lambda DSL 与 requestMatchers/authorizeHttpRequests 是升级的核心迁移点。"
+    }
+  ]
+}
