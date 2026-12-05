@@ -90,7 +90,6 @@
           </header>
 
           <div
-            ref="markdownBodyRef"
             class="markdown-body"
             @click="handleMarkdownClick"
             v-html="renderedHtml"
@@ -153,7 +152,6 @@ const copied = ref(false)
 const readProgress = ref(0)
 const activeHeadingId = ref('')
 const toastMsg = ref('')
-const markdownBodyRef = ref<HTMLElement | null>(null)
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined
 
